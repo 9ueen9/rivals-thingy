@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>No Shake</title>
+<link rel="stylesheet" href="../../../shared/ui.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="../../../shared/rpanel.css">
+</head>
+<body>
+<div id="app">
+  <div class="pagebar">
+    <div class="title"><span>No Shake</span><span id="crumb-state" class="pill"></span><span class="seg" id="tabs" role="tablist"><button type="button" data-tab="build" class="on">Main</button><button type="button" data-tab="edit" id="tab-edit">Edit<span class="star" id="tab-star" hidden> *</span></button></span></div>
+    <div class="actions">
+      <div id="progress" hidden><div class="bar"><i id="bar-fill"></i></div><span id="progress-label" class="mono small muted"></span></div>
+      <button id="btn-stop" class="btn danger" hidden title="Stops the running build. The installed mod stays as it was.">Cancel build</button>
+      <button id="btn-refresh" class="btn refresh" title="Stops a running scan and reads the game again"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-3.97"/><path d="M13.5 2.5v3h-3"/></svg>Scan</button>
+      <button id="btn-mods" class="btn">Open mods</button>
+      <button id="btn-build" class="btn primary" disabled><span id="build-label">Build mod</span><span class="kbd mono">Ctrl B</span></button>
+    </div>
+  </div>
+  <div id="banner" hidden></div>
+  <section id="edit" hidden>
+    <aside id="ed-side"><div class="label">Heroes</div><input id="ed-hq" class="minisearch" type="search" placeholder="Search heroes" autocomplete="off" spellcheck="false" aria-label="Search heroes"><div id="ed-heroes"></div></aside>
+    <main id="ed-main">
+      <div class="edbar">
+        <select id="ed-mod" class="input mono" aria-label="Installed mod"></select>
+        <button id="ed-load" class="btn sm">Read mod</button>
+        <div class="opt edonoff"><button type="button" class="tog" id="ed-onoff" aria-label="Switch the picked mod on or off" title="Switch the picked mod on or off in the game (its files get or lose .disabled). Nothing inside it changes."></button><span id="ed-onoff-l"></span></div>
+        <input id="ed-q" class="minisearch" type="search" placeholder="Search file or ability" autocomplete="off" spellcheck="false">
+        <select id="ed-kind" class="input" aria-label="Show"><option value="">All files</option><option value="inmod">In the mod</option><option value="absent">Not in the mod</option><option value="shake">Camera shake</option><option value="interp">CameraInterp</option><option value="montage">Camera offset</option><option value="pending">Unsaved edits</option></select>
+        <span class="grow"></span><span id="ed-count" class="muted small"></span>
+        <button id="ed-reset" class="btn sm" disabled>Clear edits</button>
+        <button id="ed-apply" class="btn sm primary" disabled>Apply edits</button>
+      </div>
+      <div class="hint ednote">Edits change the installed mod in place, in seconds, with no rebuild. A full build starts again from the game's files and replaces every edit. <span class="star">*</span> marks an unsaved edit.</div>
+      <div id="ed-warn" class="warn-box" hidden></div>
+      <div id="ed-list"></div>
+    </main>
+  </section>
+  <div id="body">
+    <aside id="side"><div class="label">Heroes</div><input id="hero-search" class="minisearch" type="search" placeholder="Search heroes" autocomplete="off" spellcheck="false" aria-label="Search heroes"><div class="selrow"><button id="hero-all" class="btn sm" type="button">Select all</button><button id="hero-none" class="btn sm" type="button">Deselect all</button></div><div class="selrow rolebar2"><div class="rolebar" id="rolebar" style="margin:0;width:100%"></div></div><div id="heroes"></div></aside>
+    <main id="main"><div id="plan"></div><div id="empty" class="empty">Press Scan to read the game and list each hero's abilities.</div></main>
+    <aside id="right">
+      <section class="rc"><div class="label">Mod</div>
+        <input id="out-name" class="input mono" spellcheck="false" title="Installed into ~mods. Must end with _<number>_P, for example _9999999_P">
+        <button id="btn-uninstall" class="btn sm danger">Remove installed mod</button></section>
+      <section class="rc"><div class="label">Summary</div><div id="summary"></div>
+        <div class="opt" title="On keeps the game's camera movement (spring arm, FOV, lag) as it is. Off zeroes it for every ability. Shake and montages are removed either way."><button class="tog on" id="opt-interp" type="button"></button><span>Keep default CameraInterp</span></div></section>
+      <section class="rc" id="ns-skin-card"><div class="label">Skin Swap</div>
+        <div class="opt" data-opt="nsSfxCheck" title="After a Skin Swap with its own sounds, the No Shake montages must carry the same sounds. This compares them."><button class="tog" id="opt-nschk" type="button"></button><span>Sounds check</span></div>
+        <div id="ns-sfx" class="hint"></div>
+        <div class="row"><button id="btn-sfx-check" class="btn sm">Check</button><button id="btn-sfx-fix" class="btn sm primary" hidden>Fix</button></div></section>
+      <section class="rc"><button type="button" id="keep-toggle" class="label keephead" aria-expanded="true" title="With Keep default CameraInterp on, heroes or abilities added here still get their CameraInterp zeroed."><span class="chv">&#9656;</span><span>Zero CameraInterp for</span><span id="keep-count" class="kc"></span></button>
+      <div id="keep-body">
+      <div class="keep-add"><select id="keep-hero" class="input"></select><select id="keep-ab" class="input"></select><button id="keep-add" class="btn sm" disabled>Add</button></div>
+      <div id="keep-list"></div>
+      </div></section>
+    </aside>
+  </div>
+  <footer id="bottom"><div id="splitter" title="Drag to resize the log (double-click to reset)"></div><div class="tabs"><b>Log</b><span class="grow"></span><button id="btn-copy" class="link">Copy log</button></div><div id="log" class="logbox mono"></div></footer>
+</div>
+<div id="toast" hidden></div>
+<script src="../../../shared/themes.js"></script>
+<script src="../../../shared/liquid.js"></script>
+<script src="../../../shared/modal.js"></script>
+<script src="../../../shared/roles-ui.js"></script>
+<script src="../../../shared/sfxcheck.js"></script>
+<script src="../../../shared/portraits.js"></script>
+<script src="../../../shared/abicons.js"></script>
+<script src="../../../shared/resize.js"></script>
+<script src="../../../shared/modonoff.js"></script>
+<script src="app.js"></script>
+<script src="edit.js"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>No Impact</title>
+<link rel="stylesheet" href="../../../shared/ui.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="../../../shared/rpanel.css">
+</head>
+<body>
+<div id="app">
+  <!-- action bar -->
+  <div id="actionbar" class="pagebar">
+    <div class="crumbs"><span id="crumb-hero">No Impact</span><span class="chev">›</span><span id="crumb-new">Scan the game to begin</span><span class="seg" id="tabs" role="tablist"><button type="button" data-tab="build" class="on">Main</button><button type="button" data-tab="edit" id="tab-edit">Edit<span class="star" id="tab-star" hidden> *</span></button></span></div>
+    <div class="actions">
+      <div id="progress" hidden><div class="bar"><i id="bar-fill"></i></div><span id="progress-label" class="mono small muted"></span></div>
+      <button id="btn-stop" class="btn danger" hidden title="Stops the running build. The installed mod stays as it was.">Cancel build</button>
+      <button id="btn-refresh" class="btn refresh" title="Stops a running scan and reads the game again"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-3.97"/><path d="M13.5 2.5v3h-3"/></svg>Scan</button>
+      <button id="btn-mods" class="btn">Open mods</button>
+      <button id="btn-build" class="btn primary" disabled><span id="build-label">Build mod</span><span class="kbd mono">Ctrl B</span></button>
+    </div>
+  </div>
+
+  <section id="edit" hidden>
+    <aside id="ed-side"><div class="label">Heroes</div><input id="ed-hq" class="minisearch" type="search" placeholder="Search heroes" autocomplete="off" spellcheck="false" aria-label="Search heroes"><div id="ed-heroes"></div></aside>
+    <main id="ed-main">
+      <div class="edbar">
+        <select id="ed-mod" class="input mono" aria-label="Installed mod"></select>
+        <button id="ed-load" class="btn sm">Read mod</button>
+        <div class="opt edonoff"><button type="button" class="tog" id="ed-onoff" aria-label="Switch the picked mod on or off" title="Switch the picked mod on or off in the game (its files get or lose .disabled). Nothing inside it changes."></button><span id="ed-onoff-l"></span></div>
+        <input id="ed-q" class="minisearch" type="search" placeholder="Search effect or ability" autocomplete="off" spellcheck="false">
+        <select id="ed-kind" class="input" aria-label="Show"><option value="">All effects</option><option value="inmod">In the mod</option><option value="absent">Not in the mod</option><option value="on">Switched on</option><option value="off">Switched off</option><option value="pending">Unsaved changes</option></select>
+        <span class="grow"></span><span id="ed-count" class="muted small"></span>
+        <button id="ed-reset" class="btn sm" disabled>Clear changes</button>
+        <button id="ed-apply" class="btn sm primary" disabled>Apply changes</button>
+      </div>
+      <div class="hint ednote">Switch effects on or off in the installed mod in seconds, with no rebuild and no check. Off gives the effect back to the game; you can switch it on again later. A full build replaces every change. <span class="star">*</span> marks an unsaved change.</div>
+      <div id="ed-list"></div>
+    </main>
+  </section>
+  <div id="body">
+    <!-- sidebar -->
+    <aside id="sidebar">
+      <div class="side-head"><div class="label">Game folder</div><div id="vanilla-path" class="mono path" title=""></div></div>
+      <input id="hero-search" class="minisearch" type="search" placeholder="Search heroes" autocomplete="off" spellcheck="false" aria-label="Search heroes">
+      <div class="rolebar" id="rolebar"></div>
+      <div id="tree"></div>
+      
+    </aside>
+
+    <!-- main: plan + right column (or settings) -->
+    <main id="main">
+      <section id="plan-view">
+        <div id="center">
+          <div class="label">Effects</div>
+          <h1 id="plan-title">Press Scan to list hit effects</h1>
+          <div id="fx-tools" hidden>
+            <input id="fx-search" class="input" placeholder="Search effects…" spellcheck="false">
+            <div id="fx-chips" class="fchips"></div>
+            <div class="fx-btns"><button class="btn sm" id="btn-select">Select <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><button class="btn sm" id="btn-clear" title="Switch off everything currently shown">Clear shown</button></div>
+          </div>
+          <div id="plan-card" class="card" hidden></div>
+          <div id="empty" class="empty"></div>
+        </div>
+        <aside id="right" data-rz="left">
+          <section class="rc"><div class="label">Mod</div>
+            <input id="out-name" class="input mono" spellcheck="false" title="Installed into ~mods. Must end with _<number>_P, for example _9999999_P"></section>
+          <section class="rc"><div class="label">Selection</div><div id="summary"></div>
+            <div class="selbtns"><button class="btn sm" data-selact="impFolder">Import folder</button><button class="btn sm" data-selact="impFile">Import file</button><button class="btn sm" data-selact="expFile">Export</button><button class="btn sm" data-selact="reset" title="Back to the original working mod">Reset</button></div>
+          </section>
+          <section class="rc"><div class="label">Checks</div><div id="check-chips" class="chips"></div><div id="check-list"></div></section>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <!-- log panel -->
+  <footer id="bottom">
+    <div id="splitter" title="Drag to resize the log (double-click to reset)"></div>
+    <div class="tabs">
+      <button class="tab active" data-tab="log">Log</button>
+      <button class="tab" data-tab="problems">Problems <span id="prob-badge" class="badge" hidden>0</span></button>
+      <span class="grow"></span>
+      <button id="btn-copy" class="link">Copy log</button>
+    </div>
+    <div id="log" class="logbox mono"></div>
+    <div id="problems" class="logbox" hidden></div>
+  </footer>
+</div>
+<div id="toast" hidden></div>
+<div id="sel-pop" class="pop" hidden></div>
+<div id="modal" hidden></div>
+<script src="../../../shared/themes.js"></script>
+<script src="../../../shared/liquid.js"></script>
+<script src="../../../shared/roles-ui.js"></script>
+<script src="../../../shared/portraits.js"></script>
+<script src="../../../shared/abicons.js"></script>
+<script src="../../../shared/resize.js"></script>
+<script src="../../../shared/modonoff.js"></script>
+<script src="app.js"></script>
+<script src="edit.js"></script>
+</body>
+</html>

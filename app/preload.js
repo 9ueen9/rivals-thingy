@@ -1,0 +1,65 @@
+'use strict';
+// One preload for every view; the feature is passed on the command line (--feature=<id>). Each renderer keeps the flat window.api it was written for.
+const { contextBridge, ipcRenderer } = require('electron');
+const F = ((process.argv.find(a => a.startsWith('--feature=')) || '').split('=')[1]) || 'swapper';
+const on = (ch, cb) => { const f = (_e, d) => cb(d); ipcRenderer.on(ch, f); return () => ipcRenderer.removeListener(ch, f); };
+const inv = (ch, ...a) => ipcRenderer.invoke(ch, ...a);
+
+const common = {
+  getSettings: () => inv('settings:get', F), setSettings: p => inv('settings:set', p), env: () => inv('env:get'), usmapUpdate: () => inv('usmap:update'),
+  pickFolder: (t, d) => inv('dialog:folder', t, d), pickFile: (t, f) => inv('dialog:file', t, f),
+  openPath: p => inv('shell:open', p), onLayout: cb => on('layout', cb), layout: () => inv('layout:get'), viewBg: c => inv('view:bg', c), openMods: () => inv('mods:open'), exists: p => inv('fs:exists', p),
+  roles: () => inv('roles:get'), portraits: () => inv('portraits:get'), abilityIcons: () => inv('abicons:get'), skinArt: h => inv('skin:art', h),
+  win: a => inv('win:do', a), onTask: cb => on('task:event', cb), onWinState: cb => on('win:state', cb),
+  // Refresh button: stops this page's running scan (never a build). -> { state: 'idle' | 'stopped' | 'build' | 'other', by? }
+  refresh: () => inv('scan:refresh', F),
+  // fires when another page (Settings) changed a setting; payload = the keys that changed
+  onSettings: cb => on('settings:changed', cb)
+};
+const API = {
+  swapper: {
+    ...common,
+    idsInfo: () => inv('swap:ids:info'), idsUpdate: () => inv('swap:ids:update'), startPython: () => inv('swap:python:start'),
+    scan: force => inv('swap:scan', { force: !!force }), clearCache: () => inv('swap:cache:clear'),
+    hero: a => inv('swap:hero', a), preflight: a => inv('swap:preflight', a),
+    build: a => inv('swap:build:start', a), cancel: () => inv('swap:build:cancel'), uninstall: n => inv('swap:mod:uninstall', n), modsEnable: a => inv('swap:mods:enable', a), modsList: () => inv('swap:mods:list'), modsBroken: l => inv('swap:mods:broken', l), modsDelete: l => inv('swap:mods:delete', l),
+    sfxState: p => inv('ns:sfx:state', p), sfxFix: p => inv('ns:sfx:fix', p)
+  },
+  noimpact: {
+    ...common,
+    scan: () => inv('ni:scan'), rebuildCandidates: (kw, na) => inv('ni:candidates:rebuild', { keywords: kw, nonAbility: na }),
+    getProfile: () => inv('ni:profile:get'), saveProfile: p => inv('ni:profile:save', p),
+    markReviewed: () => inv('ni:profile:review'), resetPreset: () => inv('ni:profile:reset'),
+    importFolder: () => inv('ni:profile:importFolder'), importProfile: () => inv('ni:profile:importFile'), exportProfile: sel => inv('ni:profile:export', sel),
+    build: sel => inv('ni:build:start', sel), cancel: () => inv('ni:build:cancel'), verify: () => inv('ni:verify:run'),
+    editMods: () => inv('ni:edit:mods'), modsEnable: a => inv('swap:mods:enable', a), editLoad: p => inv('ni:edit:load', p), editApply: p => inv('ni:edit:apply', p), editNames: p => inv('ni:edit:names', p)
+  },
+  noshake: {
+    ...common,
+    state: () => inv('ns:state'), scan: () => inv('ns:scan'), toggle: p => inv('ns:toggle', p),
+    build: () => inv('ns:build:start'), preview: () => inv('ns:preview:start'), cancel: () => inv('ns:build:cancel'), uninstall: () => inv('ns:uninstall'), auto: () => inv('ns:auto'),
+    editMods: () => inv('ns:edit:mods'), modsEnable: a => inv('swap:mods:enable', a), editLoad: p => inv('ns:edit:load', p), editApply: p => inv('ns:edit:apply', p), editCurves: p => inv('ns:edit:curves', p),
+    sfxState: p => inv('ns:sfx:state', p), sfxFix: p => inv('ns:sfx:fix', p)
+  },
+  hitmarker: {
+    openFiles: () => inv('hm:open-files'), saveZip: (name, data) => inv('hm:save-zip', name, data), saveFolder: (name, files) => inv('hm:save-folder', name, files),
+    scan: force => inv('hm:scan', { force: !!force }), clearCache: () => inv('hm:cache:clear'), install: (name, files) => inv('hm:install', name, files), cancel: () => inv('hm:cancel'),
+    env: () => inv('env:get'), openMods: () => inv('mods:open'), win: a => inv('win:do', a), getSettings: () => inv('settings:get', F), setSettings: p => inv('settings:set', p), onTask: cb => on('task:event', cb),
+    refresh: () => inv('scan:refresh', F), onSettings: cb => on('settings:changed', cb)
+  },
+  settings: {
+    ...common,
+    idsInfo: () => inv('swap:ids:info'), idsUpdate: () => inv('swap:ids:update'), startPython: () => inv('swap:python:start'),
+    mvpSync: () => inv('swap:mvp:sync'), clearSwapCache: () => inv('swap:cache:clear'), clearHitmarkerCache: () => inv('hm:cache:clear'), speedInfo: () => inv('speed:info'),
+    dataDir: () => inv('app:datadir')
+  },
+  conflicts: {
+    ...common,
+    check: () => inv('cf:check'), last: () => inv('cf:last')
+  },
+  shell: {
+    setSettings: p => inv('settings:set', p), viewBg: c => inv('view:bg', c), setSide: w => inv('shell:side', w), getSettings: () => inv('settings:get', 'shell'), tab: () => inv('shell:tab:get'), switchTab: id => inv('shell:tab:set', id), win: a => inv('win:do', a),
+    onWinState: cb => on('win:state', cb), onTab: cb => on('shell:tab', cb), onBusy: cb => on('shell:busy', cb), onSettings: cb => on('settings:changed', cb)
+  }
+};
+contextBridge.exposeInMainWorld('api', API[F] || API.swapper);

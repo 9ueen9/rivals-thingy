@@ -1,0 +1,7 @@
+[package]
+name = "rms-core"
+version = "0.1.0"
+edition = "2021"
+description = "Rivals Mods Suite core: reads and edits Unreal packages without any outside crates"
+
+[dependencies]

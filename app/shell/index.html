@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Rivals Mods Suite</title>
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="shell.css">
+</head>
+<body>
+<header id="bar">
+  <div class="brand"><span class="logo"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M3.5 5.5h7.2M8.6 3.2l2.3 2.3-2.3 2.3M12.5 10.5H5.3M7.4 8.2l-2.3 2.3 2.3 2.3" fill="none" stroke="var(--accent-ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="app-name">Rivals Mods Suite</span></div>
+  <div class="drag"></div>
+  <div class="winctl">
+    <button data-win="minimize" title="Minimize"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+    <button data-win="maximize" title="Maximize"><svg id="ic-max" width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor"/></svg></button>
+    <button data-win="close" class="close" title="Close"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+  </div>
+</header>
+<aside id="side">
+  <button id="side-toggle" class="nav" title="Expand sidebar"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  <nav id="nav-top" aria-label="Pages"></nav>
+  <nav id="nav-bottom" aria-label="Settings"></nav>
+  <div id="ver" class="ver"></div>
+</aside>
+<div id="ctx" class="ctx" hidden role="menu"></div>
+<script src="../shared/themes.js"></script>
+<script src="../shared/liquid.js"></script>
+<script src="../shared/sortable.js"></script>
+<script src="shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+/* Shared look of every page (Rivals Mods Suite). Pages link this FIRST, then their own css. */
+:root { --accent: #ffffff; --accent-rgb: 255,255,255; --accent-ink: #11150a;
+  --bg0: #060607; --bg1: #0c0c0e; --card: #0f0f11; --cardhdr: #141417; --line: #19191c; --line2: #26262b; --raise: #1a1a1e;
+  --txt: #ececee; --muted: #96969f; --dim: #63636a; --ok: #6fdd95; --warn: #e8b64f; --err: #ff7a7a;
+  --sans: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif; --mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace; }
+/* page header: one per page, same on all of them */
+.pagebar { height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; background: var(--bg0); border-bottom: 1px solid var(--line); flex: none; }
+.pagebar .title { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 15px; font-weight: 650; }
+.pagebar .title .sub { font-size: 12px; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pagebar .actions { display: flex; align-items: center; gap: 8px; }
+/* refresh button (icon + label) */
+.btn.refresh { gap: 7px; }
+.btn.refresh svg { width: 14px; height: 14px; flex: none; }
+.btn.refresh.spin svg { animation: ui-spin .8s linear infinite; }
+@keyframes ui-spin { to { transform: rotate(360deg); } }
+/* toggle switch (Toolkit style) */
+.utog { position: relative; width: 34px; height: 19px; border-radius: 99px; border: 0; background: #2a2a30; flex: none; padding: 0; transition: background .12s; cursor: pointer; }
+.utog::after { content: ''; position: absolute; left: 3px; top: 3px; width: 13px; height: 13px; border-radius: 50%; background: #8a8a94; transition: left .12s, background .12s; }
+.utog.on { background: var(--accent); } .utog.on::after { left: 18px; background: var(--accent-ink); }
+.utog:disabled { opacity: .45; cursor: default; }
+/* cards with toggle rows (Settings, Conflicts) */
+.ucard { background: var(--card); border: 1px solid var(--line2); border-radius: 10px; margin-bottom: 14px; overflow: hidden; }
+.ucard > h2 { margin: 0; padding: 11px 16px; font-size: 13px; font-weight: 650; background: var(--cardhdr); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+.ucard > h2 .hint { font-weight: 400; color: var(--muted); font-size: 11.5px; }
+.urow { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.urow:last-child { border-bottom: 0; }
+.urow .t { font-size: 13px; font-weight: 550; } .urow .d { margin-top: 2px; font-size: 11.5px; color: var(--muted); max-width: 640px; }
+.urow .ctl { display: flex; align-items: center; gap: 8px; flex: none; }
+::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: #232327; border-radius: 6px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #303036; background-clip: content-box; border: 2px solid transparent; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-corner { background: transparent; }
+[hidden] { display: none !important; }
+.btn.danger { color: #ff8f8f; border-color: rgba(255,122,122,.35); } .btn.danger:hover:not(:disabled) { background: rgba(255,122,122,.1); border-color: rgba(255,122,122,.6); }
+/* tiny search box above hero lists */
+.minisearch { display: block; width: calc(100% - 16px); height: 28px; margin: 8px; padding: 0 10px 0 28px; border: 1px solid var(--line2); border-radius: 7px; background: var(--bg0) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2396969f' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M10.5 10.5L14 14'/%3E%3C/svg%3E") no-repeat 9px 50% / 13px; color: var(--txt); font: inherit; font-size: 12px; outline: none; }
+.minisearch:focus { border-color: rgba(var(--accent-rgb), .55); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .1); }
+.minisearch::-webkit-search-cancel-button { filter: invert(.6); }
+.nomatch { padding: 10px 14px; color: var(--dim); font-size: 12px; }
+
+/* role buttons and tags (shared/roles-ui.js) */
+.rolebar { display: flex; gap: 6px; margin: 0 8px 8px; }
+.rolebar .rb { flex: 1; height: 24px; border: 1px solid var(--line2); border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; }
+.rolebar .rb:hover { color: var(--txt); border-color: rgba(var(--accent-rgb), .5); }
+.rolebar .rb.on { color: var(--txt); background: rgba(var(--accent-rgb), .16); border-color: var(--accent); }
+.rtag { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; color: var(--dim); flex: none; }
+.hero:hover .rtag, .hero.active .rtag { color: var(--accent); }
+.rtag.own { width: 14px; height: 14px; margin: 2px; background: currentColor; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
+
+/* page name in the top bar: always the bright header colour */
+#crumb-hero, #crumb-hero.muted { color: var(--txt); font-weight: 700; }
+
+/* small ability icon in front of an ability name (only shown when the game's icons were read) */
+.abi { display: none; flex: 0 0 auto; width: 26px; height: 26px; border-radius: 6px; background: #2b2d38 center / 82% no-repeat; vertical-align: middle; margin-right: 8px; }
+.has-abicons .abi.has { display: inline-block; }
+
+/* the log is a card in every theme */
+#bottom, footer#bottom { margin: 0 10px 10px; border-radius: 14px; overflow: hidden; }
+#abi-pop { position: fixed; z-index: 99999; width: 150px; height: 150px; border-radius: 16px; background: #2b2d38 center / 86% no-repeat; box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 16px 40px rgba(0,0,0,.5); pointer-events: none; display: none; }
+#abi-pop.on { display: block; }

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Skin Swap</title>
+<link rel="stylesheet" href="../../../shared/ui.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="../../../shared/rpanel.css">
+</head>
+<body>
+<div id="app">
+  <!-- action bar -->
+  <div id="actionbar" class="pagebar">
+    <div class="crumbs"><span id="crumb-hero">No hero</span><span id="crumb-id" class="mono muted small"></span><span class="chev">›</span><span id="crumb-new">Pick a skin</span></div>
+    <div class="actions">
+      <button id="btn-stop" class="btn danger" hidden title="Stops the running build. The installed mod stays as it was.">Cancel build</button>
+      <button id="btn-refresh" class="btn refresh" title="Stops a running scan and reads the game again"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-3.97"/><path d="M13.5 2.5v3h-3"/></svg>Scan</button>
+      <button id="btn-open" class="btn" disabled>Open mods folder</button>
+      <button id="btn-build" class="btn primary" disabled><span id="build-label">Build mod</span><span class="kbd mono">Ctrl B</span></button>
+    </div>
+  </div>
+
+  <div id="body">
+    <!-- sidebar -->
+    <aside id="sidebar">
+      <div class="side-head"><div class="label" id="src-label">Game files</div><div id="vanilla-path" class="mono path" title=""></div>
+        <div class="side-tools"><button id="btn-expand" class="link">Expand all</button><button id="btn-collapse" class="link">Collapse all</button></div></div>
+      <input id="hero-search" class="minisearch" type="search" placeholder="Search heroes" autocomplete="off" spellcheck="false" aria-label="Search heroes">
+      <div class="rolebar" id="rolebar"></div>
+      <div id="tree"></div>
+    </aside>
+
+    <!-- main: plan + right column (or settings) -->
+    <main id="main">
+      <section id="plan-view">
+        <div id="center">
+          <div class="label">Swap plan</div>
+          <h1 id="plan-title">Choose a vanilla folder to begin</h1>
+          <div id="plan-wrap" class="planwrap"><div id="skin-prev" class="sprev" hidden></div>
+            <div id="sound-bar" class="sbar" hidden><span class="sico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></span><span class="st">Sound</span><div id="sfx-select" class="select"></div><button class="tog" id="sfx-tog" type="button" title="Sounds of the chosen skin (off: the skin keeps its own sounds)"></button></div>
+            <div id="sfx-warn" class="warnbox" hidden><span aria-hidden="true">&#9888;</span><span><b>SFX might not work</b> on a skin other than Default.</span></div>
+            <div id="plan-card" class="card" hidden></div></div>
+          <div id="empty" class="empty"></div>
+        </div>
+        <aside id="right" data-rz="left">
+          <section class="rc">
+            <div class="label">Swap</div>
+            <div class="opt" data-opt="swOtherSkin" title="Swap the new look onto one of the hero's other skins instead of the default skin"><button class="tog" id="opt-other" type="button"></button><span>Replace another skin</span></div>
+            <div class="opt" data-opt="testBuild" title="For tracking down a broken skin: the swap changes only the Blueprints (no sounds, skin tables, MVP, intro or portrait). Turn it off for a normal swap."><button class="tog" id="opt-test" type="button"></button><span>Test build (Blueprints only)</span></div>
+            <div class="label" id="tgt-label" hidden>Skin to replace</div>
+            <div id="target-select" class="select" hidden></div>
+            <div id="target-hint" class="hint" hidden></div>
+          </section>
+          <section class="rc" id="mvp-card" hidden>
+            <div class="label">MVP scene mod</div>
+            <div id="mvp-list" class="inst-list"></div>
+          </section>
+          <section class="rc" id="inst-card">
+            <div class="label">Installed swaps <span id="inst-count" class="muted"></span></div>
+            <div class="row"><button id="btn-inst-find" class="btn">Find broken</button><button id="btn-inst-all" class="btn">Delete all</button></div>
+            <div id="inst-warn" class="inst-warn" hidden></div>
+            <div id="inst-list" class="inst-list"></div>
+          </section>
+          <section class="rc">
+            <div class="label">Mod</div>
+            <input id="out-prefix" class="input mono" spellcheck="false" maxlength="24" placeholder="Name prefix (optional), e.g. zz_" title="Put in front of the mod name so your swaps sort together in ~mods">
+            <input id="out-name" class="input mono" spellcheck="false">
+            <div class="opt" data-opt="install" title="Installs into the game's ~mods folder"><button class="tog" id="opt-install" type="button"></button><span>Install into the game</span></div>
+            <div class="opt" data-opt="keepLoose"><button class="tog" id="opt-loose" type="button"></button><span id="opt-loose-t">Also keep a loose folder</span></div>
+            <div class="row" id="out-row"><input id="out-dir" class="input mono" spellcheck="false" placeholder="Folder for the loose mod"><button id="btn-out-browse" class="btn">Browse</button></div>
+          </section>
+          <section class="rc">
+            <div class="label">Checks <button id="btn-bp-update" class="btn sm primary" hidden style="float:right">Update blueprints</button></div>
+            <div id="check-chips" class="chips"></div>
+            <div id="check-list"></div>
+            <div class="opt" data-opt="nsSfxCheck" title="Compares the Skin Swap sound choice with the montages in your No Shake mod"><button class="tog" id="opt-nschk" type="button"></button><span>No Shake sounds check</span></div>
+            <div id="ns-sfx" class="hint"></div>
+            <div class="row"><button id="btn-sfx-check" class="btn sm">Check</button><button id="btn-sfx-fix" class="btn sm primary" hidden>Fix</button></div>
+          </section>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <!-- log panel -->
+  <footer id="bottom">
+    <div id="log-resize" title="Drag to resize the log - double-click to reset"></div>
+    <div class="tabs">
+      <button class="tab active" data-tab="log">Log</button>
+      <button class="tab" data-tab="problems">Problems <span id="prob-badge" class="badge" hidden>0</span></button>
+      <span class="grow"></span>
+      <span id="progress" class="progress" hidden><span class="bar"><i id="bar-fill"></i></span><span id="prog" class="prog small"></span></span>
+      <button id="btn-cancel" class="link warn" hidden>Cancel</button>
+      <button id="btn-clear" class="link">Clear</button>
+      <button id="btn-copy" class="link">Copy log</button>
+      <button id="btn-logsize" class="link" title="Make the log taller / back to normal">&#9650;</button>
+    </div>
+    <div id="log" class="logbox mono"></div>
+    <div id="problems" class="logbox" hidden></div>
+  </footer>
+</div>
+<div id="toast" hidden></div>
+<div id="modal" hidden></div>
+<script src="../../../shared/themes.js"></script>
+<script src="../../../shared/liquid.js"></script>
+<script src="../../../shared/roles-ui.js"></script>
+<script src="../../../shared/modal.js"></script>
+<script src="../../../shared/sfxcheck.js"></script>
+<script src="../../../shared/portraits.js"></script>
+<script src="../../../shared/resize.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hitmarker Tuner</title>
+<link rel="stylesheet" href="../../../shared/ui.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="../../../shared/rpanel.css">
+</head>
+<body>
+<div id="app">
+  <div id="actionbar" class="pagebar">
+    <div class="crumbs"><span class="muted">Hitmarker</span><span class="chev">›</span><span id="crumb-new">Scanning the game…</span></div>
+    <div class="actions">
+      <div id="progress" hidden><div class="bar"><i id="bar-fill"></i></div><span id="progress-label" class="mono small muted"></span></div>
+      <button id="btn-stop" class="btn danger" hidden title="Stops the running build. The installed mod stays as it was.">Cancel build</button>
+      <button type="button" class="btn refresh" id="btn-refresh" title="Stops a running scan and reads the game again"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-3.97"/><path d="M13.5 2.5v3h-3"/></svg>Scan</button>
+      <button type="button" class="btn" id="btn-mods">Open mods</button>
+      <button type="button" class="btn primary" id="install" disabled title="Pack (obfuscated), check and install into the game's ~mods folder">Install hitmarker</button>
+    </div>
+  </div>
+
+  <div id="body">
+    <aside id="sidebar">
+      <nav class="nav" aria-label="Sections">
+        <div class="label">Edit</div>
+        <button type="button" class="navbtn" id="nav-hit" aria-pressed="true"><span class="ico ico-hit"></span><span class="nt"><b>Hitmarker</b><small>The hit confirmation</small></span></button>
+        <button type="button" class="navbtn" id="nav-rel" aria-pressed="false"><span class="ico ico-rel"></span><span class="nt"><b>Reload indicator</b><small>Ring and reload icon</small></span></button>
+      </nav>
+      <div class="side-sec">
+        <div class="label">Status</div>
+        <div class="src">
+          <div class="fcard" id="card-hit"><div class="top"><b>Hitmarker</b><span class="bdg" id="badge-hit">not ready</span></div><p class="note" id="note-hit"></p></div>
+          <div class="fcard" id="card-rel"><div class="top"><b>Reload indicator</b><span class="bdg" id="badge-rel">not ready</span></div><p class="note" id="note-rel"></p></div>
+          <div class="fcard" id="card-tex"><div class="top"><b>Ring textures</b><span class="bdg" id="badge-tex">optional</span></div><p class="note" id="note-tex"></p></div>
+        </div>
+        <p class="srcline" id="srcline"></p>
+        <div class="label sp">Manually select files</div>
+        <div class="btnrow"><button type="button" class="btn" id="open" title="Use files you extracted yourself instead (or drop them on this window)">Open files…</button></div>
+      </div>
+    </aside>
+
+    <main id="main">
+    <!-- HITMARKER -->
+    <section class="panel" id="panel-hit">
+      <div class="phead">
+        <div><h1>Hitmarker</h1><p>Opacity, size, arm length, thickness and the gap at the center.</p></div>
+        <div class="presets" id="presets-hit" role="group" aria-label="Last build"></div>
+      </div>
+      <div class="controls" id="controls-hit"></div>
+      <details class="adv">
+        <summary>Advanced: per hit animation</summary>
+        <p>Multiplier per parameter, 0 = Disable. Use the toggle to completely remove the Set.</p>
+        <div class="tablewrap"><table class="advtable" id="adv-hit"></table></div>
+        <button type="button" class="btn small" id="adv-hit-reset">Reset advanced</button>
+      </details>
+    </section>
+
+    <!-- RELOAD -->
+    <section class="panel" id="panel-rel" hidden>
+      <div class="phead">
+        <div><h1>Reload indicator</h1><p>The ring, its angle markers and the reload icon.</p></div>
+        <div class="presets" id="presets-rel" role="group" aria-label="Last build"></div>
+      </div>
+      <div class="controls" id="controls-rel"></div>
+      <p class="hint" id="thick-note"></p>
+      <details class="adv">
+        <summary>Advanced: individual fade tracks</summary>
+        <p>Multiplier per track, 0 = Disable. Each one is on top of the Opacity slider.</p>
+        <div class="tablewrap"><table class="advtable" id="adv-rel"></table></div>
+        <button type="button" class="btn small" id="adv-rel-reset">Reset advanced</button>
+      </details>
+    </section>
+  </main>
+
+    <div id="rsplit" title="Drag to resize the preview panel (double-click resets)"></div>
+    <aside id="right" aria-label="Preview and export">
+      <section class="rc"><div class="label" title="Schematic only. It shows how the settings relate; the in-game look differs.">Preview</div>
+        <div class="stagewrap"><svg id="stage" viewBox="0 0 300 300" role="img" aria-label="Schematic preview"></svg></div></section>
+      <section class="rc"><div class="label">Values</div><dl class="readout" id="readout"></dl></section>
+      <section class="rc"><div class="label">Output</div>
+        <input type="text" class="input mono" id="modname" maxlength="80" spellcheck="false" autocomplete="off">
+        <p class="pathp" id="namepreview"></p>
+        <p class="pathp" id="willinstall"></p>
+        <p class="status" id="status" role="status"></p></section>
+    </aside>
+  </div>
+
+  <footer id="bottom">
+    <div id="splitter" title="Drag to resize the log (double-click to reset)"></div>
+    <div class="tabs"><button type="button" class="tab active">Log</button><span class="grow"></span><button type="button" id="btn-copy" class="link">Copy log</button></div>
+    <div id="log" class="logbox mono"></div>
+  </footer>
+</div>
+
+<script src="../../../shared/themes.js"></script>
+<script src="../../../shared/liquid.js"></script>
+<script src="jszip.min.js"></script>
+<script src="tables.js"></script>
+<script src="part2.js"></script>
+<script src="tex.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

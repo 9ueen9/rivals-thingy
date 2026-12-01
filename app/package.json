@@ -1,0 +1,8 @@
+{
+  "name": "rivals-mods-suite",
+  "productName": "Rivals Mods Suite",
+  "version": "4.0.173",
+  "description": "Rivals Mods Suite: skin swap, QoL modding (no hit-impact, no camera shake), hitmarker tuner, mod conflicts (rivals-cli)",
+  "main": "main.js",
+  "license": "MIT"
+}

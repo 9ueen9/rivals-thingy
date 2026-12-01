@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Conflicts</title>
+<link rel="stylesheet" href="../../../shared/ui.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="pagebar">
+    <div class="title">Conflicts<span class="sub" id="sub"></span></div>
+    <div class="actions">
+      <button id="btn-refresh" class="btn refresh" title="Check the mods in ~mods for files that more than one of them carries"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg><span>Scan</span></button>
+      <button id="btn-copy" class="btn" hidden>Copy report</button>
+      <button id="btn-mods" class="btn">Open mods folder</button>
+    </div>
+  </header>
+  <div id="bar">
+    <div class="tabs" id="tabs"><button data-tab="real" class="on">Conflicts <i id="n-real">0</i></button><button data-tab="merged">Merged <i id="n-merged">0</i></button><button data-tab="mods">By mod <i id="n-mods">0</i></button></div>
+    <input id="filter" class="input mono" placeholder="Filter by file or mod name" spellcheck="false">
+  </div>
+  <main id="page"><div id="list"></div></main>
+</div>
+<div id="toast" hidden></div>
+<script src="../../../shared/themes.js"></script>
+<script src="../../../shared/liquid.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

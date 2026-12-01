@@ -1,0 +1,199 @@
+'use strict';
+const showStop = on => { const b = document.getElementById('btn-stop'); if (b) b.hidden = !on; };
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const S = { cfg: {}, env: {}, plan: null, status: null, hero: null, busy: false, log: [], open: new Set() };
+const ok = async p => { const r = await p; if (r && r.error) throw new Error(r.error); return r; };
+const save = patch => { Object.assign(S.cfg, patch); return api.setSettings(patch); };
+function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
+
+function applyAccent(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return;
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); const lin = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+  const L = .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(b), root = document.documentElement.style;
+  root.setProperty('--accent', hex); root.setProperty('--accent-rgb', `${r},${g},${b}`); root.setProperty('--accent-ink', L > .3 ? '#11150a' : '#ffffff');
+}
+function pushLog(line, level = '') {
+  S.log.push(line); const el = document.createElement('div'); el.className = 'll ' + level; el.innerHTML = `<span class="n">${S.log.length}</span><span>${esc(line)}</span>`;
+  const box = $('#log'); const stick = box.scrollTop + box.clientHeight >= box.scrollHeight - 40; box.appendChild(el); if (stick) box.scrollTop = box.scrollHeight;
+}
+
+// ---- resizable log panel
+const LOG_MIN = 70, LOG_DEFAULT = 170;
+function setLogH(h, persist) { const max = Math.max(140, window.innerHeight - 260); h = Math.round(Math.min(Math.max(h, LOG_MIN), max)); document.documentElement.style.setProperty('--log-h', h + 'px'); if (persist) save({ logHeight: h }); return h; }
+function initSplitter() {
+  const sp = $('#splitter'); let y0 = 0, h0 = 0, drag = false;
+  sp.addEventListener('pointerdown', e => { drag = true; y0 = e.clientY; h0 = $('#bottom').offsetHeight; sp.setPointerCapture(e.pointerId); document.body.classList.add('resizing'); e.preventDefault(); });
+  sp.addEventListener('pointermove', e => { if (drag) setLogH(h0 + (y0 - e.clientY), false); });
+  const end = () => { if (!drag) return; drag = false; document.body.classList.remove('resizing'); save({ logHeight: $('#bottom').offsetHeight }); };
+  sp.addEventListener('pointerup', end); sp.addEventListener('pointercancel', end); sp.addEventListener('dblclick', () => setLogH(LOG_DEFAULT, true));
+  window.addEventListener('resize', () => setLogH($('#bottom').offsetHeight, false));
+}
+
+// ---- rendering
+const interpOn = () => S.cfg.nsInterp !== false; const cnt = (n, zeroed) => n.shake + (interpOn() || zeroed ? n.interp : 0) + (n.montage || 0);   // interpOn() = every CameraInterp is zeroed; off = only the listed ones
+const heroOn = h => h.on; const abilitiesOn = h => h.abilities.filter(a => a.on).length;
+function renderStatus() {
+  const st = S.status || { kind: 'never', text: 'Scan the game to begin.' }; const b = $('#banner'), pill = $('#crumb-state');
+  const label = { never: 'Not built', current: 'Up to date', update: 'Game updated', failed: 'Rebuild failed' }[st.kind] || '';
+  pill.className = 'pill ' + st.kind; pill.textContent = label;
+  const when = st.builtAt ? ` Last build: ${new Date(st.builtAt).toLocaleString()}.` : '';
+  b.className = st.kind; b.hidden = st.kind === 'current' && !st.builtAt;
+  b.innerHTML = esc(st.text) + `<span>${esc(when)}${st.error ? ' ' + esc(st.error) : ''}${st.kind === 'update' && S.cfg.nsAutoRun ? ' Rebuilds automatically when the app starts.' : ''}${st.kind === 'update' ? ' Press Build mod to rebuild now.' : ''}</span>`;
+}
+function renderHeroes() {
+  const el = $('#heroes'); if (!S.plan) { el.innerHTML = ''; return; }
+  const q = (S.q || '').trim().toLowerCase(), list = S.plan.heroes.filter(h => Roles.passes(h.hero) && (!q || h.hero.includes(q) || h.name.toLowerCase().includes(q)));
+  if ((q || Roles.filter) && !list.length) { el.innerHTML = '<div class="nomatch">No hero matches.</div>'; return; }
+  el.innerHTML = list.map(h => `<div class="hero ${S.hero === h.hero ? 'active' : ''}" data-hero="${h.hero}"><label class="sw" title="Switch the whole hero on/off"><input type="checkbox" data-hsw="${h.hero}" ${h.on ? 'checked' : ''}><i></i></label><span class="nm">${esc(h.name)}</span>${Roles.tag(h.hero)}${S.fresh && S.fresh[h.hero] && !S.heroSeen.has(h.hero) ? '<span class="newtag" title="New abilities">NEW</span>' : ''}<span class="ct">${abilitiesOn(h)}/${h.abilities.length}</span></div>`).join('');
+}
+function abilityRow(a) {
+  const n = a.counts, name = a.label ? esc(a.label) : `Ability ${esc(a.dirId)}`;
+  const chips = [a.gas ? '<span class="chip gas" title="Lives in the MarvelGAS plugin - mostly the team-up ability">Team-Up</span>' : '', n.shake ? `<span class="chip">${n.shake} CameraShake</span>` : '', n.interp ? `<span class="chip interp${interpOn() || a.zeroInterp ? '' : ' dim'}" title="${interpOn() ? 'Camera movement (spring arm, FOV, lag) is zeroed with the ability' : a.zeroInterp ? 'Camera movement is zeroed for this ability (it is on the list)' : 'Camera movement stays as the game has it'}">${n.interp} CameraInterp</span>` : '', n.montage ? `<span class="chip mont" title="Animation montages with camera-offset curves - zeroed with the ability">${n.montage} Montage</span>` : ''].join('');
+  const files = a.assets.map(x => `<div><span class="k ${x.kind}">${x.kind === 'interp' ? 'CameraInterp' : x.kind === 'montage' ? 'Montage' : 'CameraShake'}</span>${esc(x.name)}</div>`).join('');
+  return `<div class="ab ${a.on ? '' : 'off'}${S.open.has(a.key) ? ' open' : ''}" data-ab="${esc(a.key)}"><div class="ab-h"><label class="sw"><input type="checkbox" data-asw="${esc(a.key)}" ${a.on ? 'checked' : ''}><i></i></label><div class="ab-t"><span class="abi" data-abi="${esc(a.dirId)}"></span><b>${name}</b><span class="id mono">${esc(a.dirId)}</span>${S.fresh && Object.values(S.fresh).some(l => l.includes(a.key)) ? '<span class="newtag" title="New since you last looked">NEW</span>' : ''}${chips}</div>${n.interp && !interpOn() ? `<button class="keepcam${a.zeroInterp ? ' on' : ''}" data-keep="${esc(a.key)}" ${a.zeroInterp && !a.zeroOwn ? 'disabled' : ''} title="${a.zeroInterp && !a.zeroOwn ? 'The whole hero is on the list' : 'Zero CameraInterp for this ability'}">Zero CameraInterp</button>` : ''}<button class="more" data-more="1">files</button></div><div class="files">${files}</div></div>`;
+}
+function renderPlan() {
+  const el = $('#plan'), empty = $('#empty');
+  if (!S.plan || !S.plan.heroes.length) { el.innerHTML = ''; empty.hidden = false; empty.textContent = S.plan ? 'The game lists no camera files for these heroes.' : 'Scan the game to list each hero\'s abilities.'; return; }
+  empty.hidden = true; const h = S.plan.heroes.find(x => x.hero === S.hero) || S.plan.heroes[0]; S.hero = h.hero;
+  const norm = h.abilities.filter(a => !a.gas), gas = h.abilities.filter(a => a.gas);
+  const grp = (title, list) => list.length ? `<div class="group"><h2>${title}</h2><span class="grow"></span><button class="btn sm" data-all="1:${esc(title)}">All on</button><button class="btn sm" data-all="0:${esc(title)}">All off</button></div>${list.map(abilityRow).join('')}` : '';
+  const heroKeep = !interpOn() ? `<div class="herokeep"><span>Zero CameraInterp for every ability of ${esc(h.name)}</span><button class="utog${h.zeroInterp ? ' on' : ''}" data-keephero="${h.hero}" title="Their shake is removed as always"></button></div>` : '';
+  el.innerHTML = `<h1>${esc(h.name)}</h1><div class="sub">Switch an ability off to keep its shake. Abilities the game adds later are switched on automatically.</div>${heroKeep}${grp('Primary &amp; hero abilities', norm)}${grp('Team-Up (MarvelGAS)', gas)}`;
+}
+function renderSummary() {
+  const el = $('#summary'); if (!S.plan) { el.innerHTML = '<div class="muted">Not scanned yet</div>'; return; }
+  let ab = 0, abOn = 0, pk = 0, pkOn = 0;
+  for (const h of S.plan.heroes) for (const a of h.abilities) { const n = cnt(a.counts, a.zeroInterp); ab++; pk += n; if (h.on && a.on) { abOn++; pkOn += n; } }
+  el.innerHTML = `<div><span>Heroes on</span><b>${S.plan.heroes.filter(heroOn).length}/${S.plan.heroes.length}</b></div><div><span>Abilities on</span><b>${abOn}/${ab}</b></div><div><span>Packages in the mod</span><b>${pkOn}/${pk}</b></div>`;
+  $('#btn-build').disabled = S.busy || !abOn;
+}
+function renderKeep() {
+  const list = $('#keep-list'), selH = $('#keep-hero'), selA = $('#keep-ab'); if (!list) return;
+  const heroes = S.plan ? S.plan.heroes : [];
+  const rows = heroes.map(h => {
+    const own = h.abilities.filter(a => a.zeroOwn);
+    if (!h.zeroInterp && !own.length) return '';
+    const name = a => a.label ? esc(a.label) : `Ability ${esc(a.dirId)}`;
+    return `<div class="kh"><b>${esc(h.name)}</b>${h.zeroInterp ? '<button class="x" data-unkeep-hero="' + h.hero + '" title="Remove">&times;</button>' : ''}</div>` +
+      (h.zeroInterp ? '<div class="ka muted">All abilities</div>' : own.map(a => `<div class="ka"><span>${name(a)} <span class="mono muted">${esc(a.dirId)}</span></span><button class="x" data-unkeep="${esc(a.key)}" title="Remove">&times;</button></div>`).join(''));
+  }).join('');
+  list.className = interpOn() ? 'off' : '';
+  list.innerHTML = rows || `<div class="muted small">${S.plan ? 'Nothing on the list. CameraInterp stays as the game has it.' : 'Scan to list the heroes.'}</div>`;
+  const prevH = selH.value; selH.innerHTML = heroes.map(h => `<option value="${h.hero}">${esc(h.name)}</option>`).join(''); if (prevH && heroes.some(h => h.hero === prevH)) selH.value = prevH;
+  const h = heroes.find(x => x.hero === selH.value) || heroes[0];
+  selA.innerHTML = h ? `<option value="*">All abilities of ${esc(h.name)}</option>` + h.abilities.filter(a => a.counts.interp).map(a => `<option value="${esc(a.key)}">${a.label ? esc(a.label) : 'Ability ' + esc(a.dirId)} (${esc(a.dirId)})</option>`).join('') : '';
+  $('#keep-add').disabled = !h;
+  const n = heroes.reduce((t, x) => t + (x.zeroInterp ? 1 : x.abilities.filter(a => a.zeroOwn).length), 0); $('#keep-count').textContent = n ? String(n) : '';
+}
+function paintKeep() { const open = S.cfg.nsKeepOpen === true; $('#keep-body').hidden = !open; $('#keep-toggle').setAttribute('aria-expanded', open ? 'true' : 'false'); }
+$('#keep-toggle').addEventListener('click', () => { save({ nsKeepOpen: S.cfg.nsKeepOpen !== true }); paintKeep(); });
+const renderAll = () => { renderStatus(); renderHeroes(); renderPlan(); renderSummary(); renderKeep(); };
+
+function setBusy(b) { S.busy = b; $('#btn-uninstall').disabled = b; $('#progress').hidden = !b; renderSummary(); if (!S.plan) { $('#btn-build').disabled = b; } $('#btn-build').disabled = b || !S.plan; }
+/* new abilities: compared with the list seen last time (the first run only records it) */
+function markNew() {
+  const seen = S.cfg.nsSeen, now = {}; S.fresh = {}; S.heroSeen = new Set();
+  for (const h of S.plan.heroes) now[h.hero] = h.abilities.map(a => a.key);
+  if (!seen) { save({ nsSeen: now }); return; }
+  let changed = false;
+  for (const h of S.plan.heroes) { const old = seen[h.hero]; const n = old ? now[h.hero].filter(k => !old.includes(k)) : (Object.keys(seen).length ? now[h.hero] : []); if (n.length) S.fresh[h.hero] = n; }
+  S.freshAll = now;
+}
+function seeHero(c) { if (!S.fresh || !S.fresh[c] || S.heroSeen.has(c)) return; S.heroSeen.add(c); save({ nsSeen: { ...(S.cfg.nsSeen || {}), [c]: S.freshAll[c] } }); }
+function setPlan(p, status) { if (p) { S.plan = p; markNew(); } if (status) S.status = status; renderAll(); }
+
+// ---- actions
+let scanning = false;
+async function scan() {
+  scanning = true; $('#btn-refresh').classList.add('spin');
+  try { const r = await ok(api.scan()); if (r && r.cancelled) return; setPlan(r.plan, r.status); }
+  catch (e) { pushLog('Scan failed: ' + e.message, 'err'); toast('Scan failed'); }
+  finally { scanning = false; $('#btn-refresh').classList.remove('spin'); }
+}
+async function refresh() {
+  const r = await api.refresh();
+  if (r && r.state === 'build') return toast('A build is running - Scan only stops scans');
+  if (r && r.state === 'other') return toast((r.by || 'Another task') + ' is busy');
+  if (S.busy) return;
+  return scan();
+}
+async function run() {
+  if (S.busy) return; setBusy(true); showStop(true); $('#build-label').textContent = 'Building...';
+  try { const r = await ok(api.build()); if (r.status) { S.status = r.status; renderStatus(); }
+    toast(r.ok ? 'Installed' : (r.cancelled ? 'Cancelled' : 'Not installed - see the log')); }
+  catch (e) { pushLog('Build failed: ' + e.message, 'err'); toast('Failed - see the log'); }
+  finally { $('#build-label').textContent = 'Build mod'; showStop(false); setBusy(false); }
+}
+$('#btn-refresh').onclick = refresh; $('#btn-build').onclick = () => run();
+$('#btn-mods').onclick = () => api.openMods();
+$('#out-name').addEventListener('change', e => { const v = e.target.value.trim(); if (/_\d+_P$/.test(v)) save({ nsModName: v }); else { toast('The name must end with _9999999_P'); e.target.value = S.cfg.nsModName; } });
+$('#btn-uninstall').onclick = async () => { if (!await AppModal.confirm('Remove the No Shake mod?', 'It is removed from the game\'s ~mods folder. You can build it again any time.', 'Remove', true)) return; const r = await api.uninstall(); if (r && (r.error || r.ok === false)) pushLog('Remove failed: ' + (r.error || ''), 'err'); else { toast('Removed'); S.status = { kind: 'never', text: 'No mod built yet.' }; renderStatus(); } };
+$('#btn-copy').onclick = () => { navigator.clipboard.writeText(S.log.join('\n')).then(() => toast('Log copied')); };
+document.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey)) return; const k = e.key.toLowerCase(); if (k === 'b') { e.preventDefault(); if (!$('#btn-build').disabled) run(); } else if (k === 'r') { e.preventDefault(); refresh(); } });
+
+$('#heroes').addEventListener('click', e => {
+  const sw = e.target.closest('[data-hsw]'); if (sw) { const h = S.plan.heroes.find(x => x.hero === sw.dataset.hsw); h.on = sw.checked; api.toggle({ hero: h.hero, on: h.on }); renderHeroes(); renderSummary(); return; }
+  const r = e.target.closest('.hero'); if (r) { S.hero = r.dataset.hero; renderHeroes(); renderPlan(); seeHero(S.hero); setTimeout(renderHeroes, 0); }
+});
+const setKeep = (p) => { api.toggle(p); };
+$('#plan').addEventListener('click', e => {
+  const kc = e.target.closest('[data-keep]'); if (kc && !kc.disabled) { const a = S.plan.heroes.flatMap(h => h.abilities).find(x => x.key === kc.dataset.keep); a.zeroOwn = !a.zeroOwn; a.zeroInterp = a.zeroOwn; setKeep({ interpAbility: a.key, keep: a.zeroOwn }); renderAll(); return; }
+  const kh = e.target.closest('[data-keephero]'); if (kh) { const h = S.plan.heroes.find(x => x.hero === kh.dataset.keephero); h.zeroInterp = !h.zeroInterp; for (const a of h.abilities) { if (!h.zeroInterp) a.zeroOwn = false; a.zeroInterp = h.zeroInterp || a.zeroOwn; } setKeep({ interpHero: h.hero, keep: h.zeroInterp }); renderAll(); return; }
+  const sw = e.target.closest('[data-asw]'); if (sw) { const a = S.plan.heroes.flatMap(h => h.abilities).find(x => x.key === sw.dataset.asw); a.on = sw.checked; api.toggle({ ability: a.key, on: a.on }); renderHeroes(); renderPlan(); renderSummary(); return; }
+  if (e.target.closest('[data-more]')) { const row = e.target.closest('.ab'); row.classList.toggle('open'); const k = row.dataset.ab; row.classList.contains('open') ? S.open.add(k) : S.open.delete(k); return; }
+  const all = e.target.closest('[data-all]'); if (all) {
+    const [v, title] = all.dataset.all.split(':'); const on = v === '1'; const h = S.plan.heroes.find(x => x.hero === S.hero); const gas = /Team/.test(title);
+    for (const a of h.abilities.filter(x => !!x.gas === gas)) { a.on = on; api.toggle({ ability: a.key, on }); } renderHeroes(); renderPlan(); renderSummary();
+  }
+});
+const paintInterp = () => $('#opt-interp').classList.toggle('on', !interpOn());   // on = keep the game's CameraInterp
+$('#opt-interp').addEventListener('click', async () => { await save({ nsInterp: !interpOn() }); paintInterp(); renderAll(); const st = await api.state(); if (st && st.status) { S.status = st.status; renderStatus(); } });
+
+api.onTask(m => {
+  if (m.type === 'log') pushLog(m.line, m.level || '');
+  else if (m.type === 'progress') { $('#bar-fill').style.width = (m.total ? Math.round(100 * m.done / m.total) : 0) + '%'; $('#progress-label').textContent = m.label || ''; $('#progress').hidden = false; if (!S.busy) setBusy(true); }
+  else if (m.type === 'plan') setPlan(m.plan, m.status);
+  else if (m.type === 'done') { if (m.result && m.result.status) { S.status = m.result.status; } setBusy(false); renderAll(); }
+});
+
+async function reloadCfg() { S.cfg = await api.getSettings(); S.env = await api.env(); applyAccent(S.cfg.accent); $('#out-name').value = S.cfg.nsModName; paintKeep(); paintInterp(); const st = await api.state(); if (st && !st.error) { S.status = st.status; } renderAll(); }
+api.onSettings(() => { reloadCfg(); });
+(async function init() {
+  S.cfg = await api.getSettings(); S.env = await api.env(); applyAccent(S.cfg.accent); $('#out-name').value = S.cfg.nsModName; paintKeep();
+  setLogH(S.cfg.logHeight || 170); initSplitter(); paintInterp();
+  const st = await api.state(); if (st && !st.error) setPlan(st.plan, st.status); else renderAll();
+  if (!S.env.exeFound || !S.env.gameFound || !S.env.usmapFound) pushLog('rivals-cli, the game folder or the .usmap is missing - set them in Settings (left sidebar).', 'warn');
+  else if (!S.plan && S.cfg.nsAutoRun) scan();
+  else if (!S.plan) pushLog('Press Scan to read the game (Settings > No Shake > Run automatically on start is off).', 'dim');
+})();
+document.getElementById('btn-stop').addEventListener('click', () => { api.cancel(); pushLog('Cancelling after the current step...', 'warn'); });
+
+$('#keep-hero').addEventListener('change', renderKeep);
+$('#keep-add').addEventListener('click', () => {
+  const h = S.plan && S.plan.heroes.find(x => x.hero === $('#keep-hero').value); if (!h) return; const v = $('#keep-ab').value;
+  if (v === '*') { h.zeroInterp = true; for (const a of h.abilities) a.zeroInterp = true; setKeep({ interpHero: h.hero, keep: true }); }
+  else { const a = h.abilities.find(x => x.key === v); if (!a) return; a.zeroOwn = a.zeroInterp = true; setKeep({ interpAbility: a.key, keep: true }); }
+  S.hero = h.hero; renderAll(); refreshStatusSoon();
+});
+$('#keep-list').addEventListener('click', e => {
+  const u = e.target.closest('[data-unkeep]'), uh = e.target.closest('[data-unkeep-hero]');
+  if (u) { const a = S.plan.heroes.flatMap(h => h.abilities).find(x => x.key === u.dataset.unkeep); a.zeroOwn = false; const h = S.plan.heroes.find(x => x.abilities.includes(a)); a.zeroInterp = !!h.zeroInterp; setKeep({ interpAbility: a.key, keep: false }); }
+  else if (uh) { const h = S.plan.heroes.find(x => x.hero === uh.dataset.unkeepHero); h.zeroInterp = false; for (const a of h.abilities) { a.zeroOwn = false; a.zeroInterp = false; } setKeep({ interpHero: h.hero, keep: false }); }
+  else return; renderAll(); refreshStatusSoon();
+});
+async function refreshStatusSoon() { const st = await api.state(); if (st && st.status) { S.status = st.status; renderStatus(); } }
+
+try { api.onTask(e => { if (e && e.type === 'build-state') showStop(e.on); }); } catch (e) { /* no event channel */ }
+function setShown(on) {                                         // the heroes the list shows (search + role filter); all of them when neither is set
+  if (!S.plan) return; const q = (S.q || '').trim().toLowerCase();
+  const list = S.plan.heroes.filter(h => Roles.passes(h.hero) && (!q || h.hero.includes(q) || h.name.toLowerCase().includes(q))); if (!list.length) return;
+  list.forEach(h => { h.on = on; }); api.toggle({ heroes: list.map(h => h.hero), on });
+  renderHeroes(); renderPlan(); renderSummary();
+}
+Roles.bar($('#rolebar'), { mode: 'filter', onPick: () => renderHeroes() });      // a role button only shows that role's heroes (click again for all)
+Roles.load(api, () => { if (S.plan) renderHeroes(); });
+$('#hero-all').addEventListener('click', () => setShown(true)); $('#hero-none').addEventListener('click', () => setShown(false));
+$('#hero-search').addEventListener('input', e => { S.q = e.target.value; renderHeroes(); });
+$('#hero-search').addEventListener('keydown', e => { if (e.key === 'Escape') { e.target.value = ''; S.q = ''; renderHeroes(); } });
