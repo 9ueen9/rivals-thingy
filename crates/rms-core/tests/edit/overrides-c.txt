@@ -1,0 +1,31 @@
+synthetic
+  Marvel/Content/Marvel/AbilitySystem/1043/104321/CameraShake_104321.uasset  (Blueprint)
+    matches the game's current layout
+    changes 5 value(s):
+      Obj Amplitude: game 3, here off
+      Obj AnimScale: game 3, here -0.0e5
+      Obj AmplitudeEnhanced: game 3, here 0.
+      Obj Roll.Amplitude[3]: game 1e0, here 0E+3
+      Obj X: game a, here b, here c
+      Obj Y: game a, here   
+    and 12 more
+  Marvel/Content/Marvel/AbilitySystem/1043/104321/CameraInterp_104321.uasset  (CameraInterp)
+     differs from the game: layout moved
+      Default EnableCameraLag: game true, here false
+      Default Sub.EnableFOVInterp[2]: game true, here 0
+      Default EnableCameraCurves: game false, here true
+  Marvel/Content/Marvel/AbilitySystem/1043/104321/CameraInterp_Other.uasset  (CameraInterp)
+      Default EnableCameraLag: game true, here True
+  Marvel/Content/Marvel/Characters/1043/1043001/Animations/104321_Ejection_Fwd.uasset  (AnimSequence)
+	matches
+  Marvel/Content/Marvel/Characters/1043/1043001/Animations/104321_Ejection_Fwd_MT.uasset  (AnimMontage)
+  Marvel/Content/Marvel/Weapons/Weapon_BladeShotgun.uasset  (Blueprint)
+      WeaponCrosshairSpec ShakePitch: game 2, here 0
+  Marvel/Content/Marvel/Foo/CameraShakeScaleToDamageCurve_103761.uasset  (CurveFloat)
+      C Value: game 1, here 0
+  Marvel/Content/Marvel/Foo/bar.uasset  (  Odd )
+  Marvel/Content/Marvel/Foo/bar2.uasset (Odd)
+  Marvel/x.uasset
+  Marvel/Content/Marvel/Foo/CameraShake_x.uasset  (Blueprint)
+      O P: game 1, here 0
+      O: game 1, here 0

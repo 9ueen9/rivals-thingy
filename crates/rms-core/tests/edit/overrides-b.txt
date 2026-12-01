@@ -1,0 +1,1152 @@
+zNoImpact_9999999_P
+  Marvel/Content/Marvel/Characters/1014/1014502/Slots/UpgradedSkinFX/3910140001/101481/CombineFX/NS_101481_Gatling_Characters_Hit_01_CB.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 7 value(s):
+      NS_101481_Gatling_Characters_Hit_01_CB:Flare01_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101481_Gatling_Characters_Hit_01_CB:Flare_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101481_Gatling_Characters_Hit_01_CB:NiagaraEmitter_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101481_Gatling_Characters_Hit_01_CB:NiagaraEmitter_11 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101481_Gatling_Characters_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.CombineFXDI, here User.IsEnemy
+      NS_101481_Gatling_Characters_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCombineTriggerFX, here /Script/Niagara.NiagaraFloat
+      NS_101481_Gatling_Characters_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+  Marvel/Content/Marvel/Characters/1014/1014502/Slots/UpgradedSkinFX/3910140001/101481/CombineFX/NS_101481_Gatling_Scene_Hit_01_CB.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 8 value(s):
+      NS_101481_Gatling_Scene_Hit_01_CB:Empty VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101481_Gatling_Scene_Hit_01_CB:Empty001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101481_Gatling_Scene_Hit_01_CB:Flare01_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101481_Gatling_Scene_Hit_01_CB:NiagaraEmitter_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101481_Gatling_Scene_Hit_01_CB:NiagaraEmitter_3 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101481_Gatling_Scene_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.CombineFXDI, here User.IsEnemy
+      NS_101481_Gatling_Scene_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCombineTriggerFX, here /Script/Niagara.NiagaraFloat
+      NS_101481_Gatling_Scene_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+  Marvel/Content/Marvel/Characters/1018/1018305/Slots/UpgradedSkinFX/391018305/1018305/NS_1018305_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 3 value(s):
+      NS_1018305_Hit_01:FlowMesh01_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_1018305_Hit_01:Sparks01001_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_1018305_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Size_Main
+  Marvel/Content/Marvel/Characters/1021/1021302/Slots/UpgradedSkinFX/391021302/102131/NS_102131_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 14 value(s):
+      NS_102131_Hit_01:Burst_01_5 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102131_Hit_01:Burst_03003_2 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_102131_Hit_01:Empty003_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102131_Hit_01:Glow_02001_1 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_102131_Hit_01:Light1001_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102131_Hit_01:NE_Basic001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102131_Hit_01:NiagaraEmitter_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102131_Hit_01:NiagaraEmitter_3 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102131_Hit_01:Particle_01001_9 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102131_Hit_01:Particle_01003_8 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102131_Hit_01:Light1001_1:NiagaraMeshRendererProperties_3 Platforms.QualityLevelMask: game -34, here 0
+      NS_102131_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.LOD_Size
+      NS_102131_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/Niagara.NiagaraDataInterfaceCurve
+      NS_102131_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 2, here 1
+  Marvel/Content/Marvel/Characters/1021/1021302/Slots/UpgradedSkinFX/391021302/102131/NS_102131_Hit_03.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 11 value(s):
+      NS_102131_Hit_03:Empty VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102131_Hit_03:Empty003_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102131_Hit_03:NiagaraEmitter_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102131_Hit_03:NiagaraEmitter_6 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102131_Hit_03:NS_Glow_01002_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102131_Hit_03:NS_Glow_01_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102131_Hit_03:Particle_01_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102131_Hit_03:Spark_02001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102131_Hit_03 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Camera_Fade, here User.Size
+      NS_102131_Hit_03 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Size
+      NS_102131_Hit_03 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Scale, here User.Size
+  Marvel/Content/Marvel/Characters/1024/1024308/Slots/UpgradedSkinFX/391024308/102471/NS_102471_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 23 value(s):
+      NS_102471_Hit_01:BlowingParticles001_1 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_102471_Hit_01:di_01004_9 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102471_Hit_01:Distortion01_3 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_102471_Hit_01:Empty_4 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102471_Hit_01:fire2003_5 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102471_Hit_01:Flare02001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102471_Hit_01:NiagaraEmitter_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102471_Hit_01:NiagaraEmitter_9 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102471_Hit_01:NS_Glow_001_20 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102471_Hit_01:NS_Glow_01001_5 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_102471_Hit_01:Plane_Smoke_01004_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102471_Hit_01:ring02_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102471_Hit_01:Smoke04_10 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102471_Hit_01:Spread002_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102471_Hit_01:Wind003_5 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102471_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.TeamColor
+      NS_102471_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.LinearColor
+      NS_102471_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.OpenTeamColor, here User.TeamColor
+      NS_102471_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraBool, here /Script/CoreUObject.LinearColor
+      NS_102471_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Scale, here User.TeamColor
+      NS_102471_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.LinearColor
+      NS_102471_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Size, here User.TeamColor
+      NS_102471_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.LinearColor
+  Marvel/Content/Marvel/Characters/1025/1025303/Slots/UpgradedSkinFX/3910250001/102571/NS_102571_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 10 value(s):
+      NS_102571_Hit_01:Centre_01_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102571_Hit_01:Displacement01_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102571_Hit_01:Flare04_2 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102571_Hit_01:Flare_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102571_Hit_01:Glow_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102571_Hit_01:NE_Basic_Standard001_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102571_Hit_01:NiagaraEmitter_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102571_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Size
+      NS_102571_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Position, here User.Size
+      NS_102571_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/CoreUObject.Vector3f, here /Script/Niagara.NiagaraFloat
+  Marvel/Content/Marvel/Characters/1025/1025305/Slots/UpgradedSkinFX/391025305/102571/NS_1025305_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 10 value(s):
+      NS_1025305_Hit_01:Centre_01001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_1025305_Hit_01:Centre_01_9 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_1025305_Hit_01:Glow_01_5 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_1025305_Hit_01:Refraction_01001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_1025305_Hit_01:Ring_02_15 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_1025305_Hit_01:Spark_01_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_1025305_Hit_01:Water03003_3 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_1025305_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Size
+      NS_1025305_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Position, here User.Size
+      NS_1025305_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/CoreUObject.Vector3f, here /Script/Niagara.NiagaraFloat
+  Marvel/Content/Marvel/Characters/1028/1028301/Slots/UpgradedSkinFX/391028301/102881/NS_102881_Hit_2.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 21 value(s):
+      NS_102881_Hit_2:BlowingParticles001_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102881_Hit_2:Displacement01_14 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102881_Hit_2:Empty_1 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_102881_Hit_2:Flash01001_7 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102881_Hit_2:Gama_01004_10 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102881_Hit_2:NS_Glow_002_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102881_Hit_2:NS_Wind_003_20 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102881_Hit_2:Sparks02002_3 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102881_Hit_2:Sphere1_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102881_Hit_2:SphereGround01002_3 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102881_Hit_2:star01_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102881_Hit_2:wind_6 VersionData[0].Platforms.QualityLevelMask: game 62, here 0
+      NS_102881_Hit_2 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Alpha2, here User.Size
+      NS_102881_Hit_2 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Combine Trigger FX, here User.Size
+      NS_102881_Hit_2 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCombineTriggerFX, here /Script/Niagara.NiagaraFloat
+      NS_102881_Hit_2 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+      NS_102881_Hit_2 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.CombineFXDI, here User.Size
+      NS_102881_Hit_2 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCombineTriggerFX, here /Script/Niagara.NiagaraFloat
+      NS_102881_Hit_2 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+      NS_102881_Hit_2 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Enemy, here User.Size
+      NS_102881_Hit_2 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Size
+  Marvel/Content/Marvel/Characters/1029/1029504/Slots/UpgradedSkinFX/391029504/102915/NS_102915_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 8 value(s):
+      NS_102915_Hit_01:Glow002_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102915_Hit_01:HitFlare03002_6 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102915_Hit_01:Light002_4 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102915_Hit_01:NiagaraEmitter_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102915_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.CombineFXDI, here User.Size
+      NS_102915_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCombineTriggerFX, here /Script/Niagara.NiagaraFloat
+      NS_102915_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+      NS_102915_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Isenemy, here User.Size
+  Marvel/Content/Marvel/Characters/1029/1029504/Slots/UpgradedSkinFX/391029504/102922/NS_102922_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 10 value(s):
+      NS_102922_Hit_01:flare03001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102922_Hit_01:Flare1_4 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102922_Hit_01:Flarm1_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102922_Hit_01:Flarm2_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102922_Hit_01:Flarm3_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102922_Hit_01:Glow1_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102922_Hit_01:NiagaraEmitter_2 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102922_Hit_01:Smoke1_5 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102922_Hit_01:Spark1_3 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102922_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Isenemy, here User.Size
+  Marvel/Content/Marvel/Characters/1029/1029504/Slots/UpgradedSkinFX/391029504/102922/NS_102922_Hit_01_CB.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 12 value(s):
+      NS_102922_Hit_01_CB:flare03001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102922_Hit_01_CB:Flare1_4 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102922_Hit_01_CB:Flarm1_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102922_Hit_01_CB:Flarm2_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102922_Hit_01_CB:Flarm3_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102922_Hit_01_CB:Glow1_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102922_Hit_01_CB:NiagaraEmitter_2 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102922_Hit_01_CB:Smoke1_5 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102922_Hit_01_CB:Spark1_3 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102922_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.CombineFXDI, here User.Isenemy
+      NS_102922_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCombineTriggerFX, here /Script/Niagara.NiagaraFloat
+      NS_102922_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+  Marvel/Content/Marvel/Characters/1029/1029504/Slots/UpgradedSkinFX/391029504/102952/NS_102952_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 14 value(s):
+      NS_102952_Hit_01:Empty_5 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_102952_Hit_01:Flare1_4 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102952_Hit_01:Flarm2_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102952_Hit_01:Flarm3_0 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_102952_Hit_01:glow001_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102952_Hit_01:Glow_7 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102952_Hit_01:NiagaraEmitter_0 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_102952_Hit_01:NiagaraEmitter_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102952_Hit_01:NiagaraEmitter_2 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102952_Hit_01:NiagaraEmitter_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102952_Hit_01:Particle_02002_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102952_Hit_01:Spark1_3 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102952_Hit_01:Sparks02001_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102952_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Isenemy, here User.Main_Scale
+  Marvel/Content/Marvel/Characters/1029/1029504/Slots/UpgradedSkinFX/391029504/102952/NS_102952_RockHit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 13 value(s):
+      NS_102952_RockHit_01:Empty_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102952_RockHit_01:Flare1_4 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102952_RockHit_01:Flarm1_2 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_102952_RockHit_01:Flarm2_3 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_102952_RockHit_01:Flarm3_0 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_102952_RockHit_01:Glow1_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102952_RockHit_01:NiagaraEmitter_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102952_RockHit_01:NiagaraEmitter_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102952_RockHit_01:NiagaraEmitter_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102952_RockHit_01:Particle_02002_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102952_RockHit_01:Smoke1_5 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102952_RockHit_01:Spark1_3 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102952_RockHit_01:Sparks02001_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+  Marvel/Content/Marvel/Characters/1029/1029504/Slots/UpgradedSkinFX/391029504/102962/NS_102901_Hit_02_CB.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 9 value(s):
+      NS_102901_Hit_02_CB:Glow_7 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102901_Hit_02_CB:Light_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102901_Hit_02_CB:NiagaraEmitter_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102901_Hit_02_CB:NiagaraEmitter_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102901_Hit_02_CB:Spark_6 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_102901_Hit_02_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.CombineFXDI, here User.IsEnemy
+      NS_102901_Hit_02_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCombineTriggerFX, here /Script/Niagara.NiagaraFloat
+      NS_102901_Hit_02_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+      NS_102901_Hit_02_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Delay, here User.IsEnemy
+  Marvel/Content/Marvel/Characters/1029/1029504/Slots/UpgradedSkinFX/391029504/102974/NS_102974_Hit_001.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 4 value(s):
+      NS_102974_Hit_001:Glow002_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102974_Hit_001:HitFlare03002_6 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_102974_Hit_001:Light002_4 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_102974_Hit_001:NiagaraEmitter_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+  Marvel/Content/Marvel/Characters/1030/1030502/Slots/UpgradedSkinFX/391030502/103061/NS_103061_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 30 value(s):
+      NS_103061_Hit_01:Ball_Base001_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_103061_Hit_01:Flare002_21 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_103061_Hit_01:Flare_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_103061_Hit_01:Glow_01_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_103061_Hit_01:Light_3 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_103061_Hit_01:NE_Basic_Standard VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_103061_Hit_01:NS_Flare_005_17 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_103061_Hit_01:NS_Glow_002_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_103061_Hit_01:NS_Path_001_18 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_103061_Hit_01:Sparks001_2 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_103061_Hit_01:Sparks002_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_103061_Hit_01:Sparks_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_103061_Hit_01:Spread002_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_103061_Hit_01:Stone_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_103061_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.B_Scale Alpha_Scale Curve, here User.WorldLocation
+      NS_103061_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector3f
+      NS_103061_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Delay, here User.WorldLocation
+      NS_103061_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector3f
+      NS_103061_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.EndScale, here User.WorldLocation
+      NS_103061_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector3f
+      NS_103061_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Enemy, here User.WorldLocation
+      NS_103061_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector3f
+      NS_103061_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.WorldLocation
+      NS_103061_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector3f
+      NS_103061_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Scale, here User.WorldLocation
+      NS_103061_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector3f
+      NS_103061_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Size_01, here User.WorldLocation
+      NS_103061_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector3f
+      NS_103061_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Size_02, here User.WorldLocation
+      NS_103061_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector3f
+  Marvel/Content/Marvel/Characters/1033/1033504/Slots/UpgradedSkinFX/391033504/103322/NS_103322_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 11 value(s):
+      NS_103322_Hit_01:Burst_01_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_103322_Hit_01:Displacement01_14 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_103322_Hit_01:Flash01001_5 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_103322_Hit_01:Glow_02001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_103322_Hit_01:Light_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_103322_Hit_01:NE_Basic002_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_103322_Hit_01:NiagaraEmitter_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_103322_Hit_01:Particle01_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_103322_Hit_01:Particle_01002_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_103322_Hit_01:Particle_02002_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_103322_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Size_new
+  Marvel/Content/Marvel/Characters/1036/1036803/Slots/UpgradedSkinFX/391036803/103651/NS_103651_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 10 value(s):
+      NS_103651_Hit_01:Flare02001_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_103651_Hit_01:Flare02003_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_103651_Hit_01:Fountain_2 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_103651_Hit_01:NiagaraEmitter_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_103651_Hit_01:NiagaraEmitter_11 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_103651_Hit_01:NiagaraEmitter_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_103651_Hit_01:NiagaraEmitter_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_103651_Hit_01:NiagaraEmitter_5 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_103651_Hit_01:NiagaraEmitter_6 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_103651_Hit_01:NiagaraEmitter_7 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+  Marvel/Content/Marvel/Characters/1040/1040300/Slots/UpgradedSkinFX/3910400001/104061/NS_3910400001_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 33 value(s):
+      NS_3910400001_Hit_01:Butterfly_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_3910400001_Hit_01:Ci002_10 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_3910400001_Hit_01:Empty01_3 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_3910400001_Hit_01:Empty02002_2 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_3910400001_Hit_01:Empty02_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_3910400001_Hit_01:Flare01001_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_3910400001_Hit_01:Flare01002_11 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_3910400001_Hit_01:Glow03002_9 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_3910400001_Hit_01:Glow03007_4 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_3910400001_Hit_01:Glow03008_6 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_3910400001_Hit_01:Glow03_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_3910400001_Hit_01:guangban001_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_3910400001_Hit_01:Light02002_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_3910400001_Hit_01:NiagaraEmitter_28 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_3910400001_Hit_01:NS_Sparks_001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_3910400001_Hit_01:Smoke_外01001_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_3910400001_Hit_01:Sparks_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_3910400001_Hit_01:Spread002_3 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_3910400001_Hit_01:Star01001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_3910400001_Hit_01:starbg001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_3910400001_Hit_01:wind001_9 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_3910400001_Hit_01:Zhen01_1 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_3910400001_Hit_01:Butterfly_1:NiagaraSpriteRendererProperties_0 Platforms.QualityLevelMask: game -4, here 0
+      NS_3910400001_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Delay, here User.Vector
+      NS_3910400001_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector3f
+      NS_3910400001_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Vector
+      NS_3910400001_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector3f
+      NS_3910400001_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Scale, here User.Vector
+      NS_3910400001_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector3f
+      NS_3910400001_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Size_Main, here User.Vector
+      NS_3910400001_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector3f
+      NS_3910400001_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.StopParticle, here User.Vector
+      NS_3910400001_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraBool, here /Script/CoreUObject.Vector3f
+  Marvel/Content/Marvel/Characters/1041/1041306/Slots/UpgradedSkinFX/391041306/104161/NS_104161_Hit_02.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 1 value(s):
+      NS_104161_Hit_02:NS_Lightning__5 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+  Marvel/Content/Marvel/Characters/1041/1041306/Slots/UpgradedSkinFX/391041306/104161/NS_104161_Hit_03.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 24 value(s):
+      NS_104161_Hit_03:Empty003_11 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_104161_Hit_03:Empty005_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_104161_Hit_03:Flare001_1 VersionData[0].Platforms.QualityLevelMask: game -36, here 0
+      NS_104161_Hit_03:IceDecal004_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_104161_Hit_03:Mesh02001_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_104161_Hit_03:NE_Basic002_4 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_104161_Hit_03:NE_Basic004_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_104161_Hit_03:NE_Basic005_4 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_104161_Hit_03:NE_Basic008_16 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_104161_Hit_03:NE_Basic009_6 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_104161_Hit_03:NE_Basic010_4 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_104161_Hit_03:NE_Basic012_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_104161_Hit_03:NE_Basic013_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_104161_Hit_03:NE_Basic_Standard_Mesh_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_104161_Hit_03:NE_Glow01001_12 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_104161_Hit_03:NE_Glow01_6 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_104161_Hit_03:NiagaraEmitter_10 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_104161_Hit_03:NiagaraEmitter_20 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_104161_Hit_03:NiagaraEmitter_41 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_104161_Hit_03:NS_Flare_001_14 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_104161_Hit_03:NS_Flare_007_30 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_104161_Hit_03:NS_Lightning_003_12 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_104161_Hit_03:NS_Ring003_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_104161_Hit_03 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.SwitchColor
+  Marvel/Content/Marvel/Characters/1048/1048301/Slots/UpgradedSkinFX/3910480002/104861/NS_3910480002_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 6 value(s):
+      NS_3910480002_Hit_01:NE_Basic001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_3910480002_Hit_01:NE_Basic002_4 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_3910480002_Hit_01:NE_Basic005_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_3910480002_Hit_01:NE_Basic007_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_3910480002_Hit_01:NiagaraEmitter_2 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_3910480002_Hit_01:NS_Sparks_001_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+  Marvel/Content/Marvel/Characters/1048/1048302/Slots/UpgradedSkinFX/3910480003/104861/NS_104861_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 5 value(s):
+      NS_104861_Hit_01:NE_Basic005_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_104861_Hit_01:NE_Basic007_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_104861_Hit_01:NE_Basic_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_104861_Hit_01:NiagaraEmitter_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_104861_Hit_01:NS_Sparks_001_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+  Marvel/Content/Marvel/Characters/1048/1048304/Slots/UpgradedSkinFX/3910480004/104861/NS_104861_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 7 value(s):
+      NS_104861_Hit_01:NE_Basic007_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_104861_Hit_01:NiagaraEmitter_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_104861_Hit_01:NiagaraEmitter_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_104861_Hit_01:NiagaraEmitter_3 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_104861_Hit_01:NS_Sparks_001_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_104861_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.SwitchColor
+      NS_104861_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.size, here User.SwitchColor
+  Marvel/Content/Marvel/Characters/1048/1048309/Slots/UpgradedSkinFX/391048309/104861/NS_104861_Hit_03.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 9 value(s):
+      NS_104861_Hit_03:Empty001_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_104861_Hit_03:Empty002_6 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_104861_Hit_03:Glow001_8 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_104861_Hit_03:NE_Basic001_4 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_104861_Hit_03:NS_Glow__10 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_104861_Hit_03:NS_Sparks__4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_104861_Hit_03:Particle_01001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_104861_Hit_03:xilixian001_5 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_104861_Hit_03:xingxinglizi_5 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+  Marvel/Content/Marvel/Characters/1048/1048502/Slots/UpgradedSkinFX/3910480001/104861/NS_3910480001_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 7 value(s):
+      NS_3910480001_Hit_01:NE_Basic005_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_3910480001_Hit_01:NE_Basic007_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_3910480001_Hit_01:NE_Basic_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_3910480001_Hit_01:NiagaraEmitter_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_3910480001_Hit_01:NiagaraEmitter_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_3910480001_Hit_01:NS_Sparks_001_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_3910480001_Hit_01:Particle01001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+  Marvel/Content/Marvel/Characters/1051/1051504/Slots/UpgradedSkinFX/391051504/105151/NS_1051504_ReleaseHit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 16 value(s):
+      NS_1051504_ReleaseHit_01:Empty VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_1051504_ReleaseHit_01:Empty001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_1051504_ReleaseHit_01:end001_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_1051504_ReleaseHit_01:Flare01_4 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_1051504_ReleaseHit_01:Flash_Velocity001_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_1051504_ReleaseHit_01:Flash_Velocity012_19 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_1051504_ReleaseHit_01:Flash_Velocity_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_1051504_ReleaseHit_01:Glow002_3 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_1051504_ReleaseHit_01:Line_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_1051504_ReleaseHit_01:Path003_6 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_1051504_ReleaseHit_01:Sparks01001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_1051504_ReleaseHit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Age, here User.Size_Main
+      NS_1051504_ReleaseHit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Alpha, here User.Size_Main
+      NS_1051504_ReleaseHit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Delay, here User.Size_Main
+      NS_1051504_ReleaseHit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Size_Main
+      NS_1051504_ReleaseHit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Scale, here User.Size_Main
+  Marvel/Content/Marvel/Characters/1052/1052300/Slots/UpgradedSkinFX/391052300/105233/NS_391052300_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 11 value(s):
+      NS_391052300_Hit_01:ci_7 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_391052300_Hit_01:glow002_9 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052300_Hit_01:NE_B_Standard_Mesh_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_391052300_Hit_01:NE_Basic_Distortion VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052300_Hit_01:NiagaraEmitter_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052300_Hit_01:NS_Sparks_001_5 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052300_Hit_01:ring_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_391052300_Hit_01:smoke_6 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052300_Hit_01:star001_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_391052300_Hit_01:star_6 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_391052300_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Delay, here User.IsEnemy
+  Marvel/Content/Marvel/Characters/1052/1052300/Slots/UpgradedSkinFX/391052300/105233/NS_391052300_Hit_02.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 12 value(s):
+      NS_391052300_Hit_02:Burst_03002_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_391052300_Hit_02:glow002_9 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052300_Hit_02:NE_B_Standard_Mesh_1 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_391052300_Hit_02:NE_Basic_Distortion VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052300_Hit_02:NiagaraEmitter_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052300_Hit_02:NS_Sparks_001_5 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052300_Hit_02:Particle_01002_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_391052300_Hit_02:smoke_6 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052300_Hit_02:Spread002_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_391052300_Hit_02:star_6 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_391052300_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Delay, here User.Scale
+      NS_391052300_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Scale
+  Marvel/Content/Marvel/Characters/1052/1052300/Slots/UpgradedSkinFX/391052300/105251/NS_391052300_Hit_03.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 9 value(s):
+      NS_391052300_Hit_03:fff_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_391052300_Hit_03:Flare04003_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052300_Hit_03:HitFlare02001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_391052300_Hit_03:HitFlare02_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_391052300_Hit_03:Light_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052300_Hit_03:NE_Basic_Distortion VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052300_Hit_03:NS_Sparks_001_5 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052300_Hit_03:qiliu_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052300_Hit_03:smoke_6 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+  Marvel/Content/Marvel/Characters/1052/1052306/Slots/UpgradedSkinFX/391052306/105233/NS_391052306_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 10 value(s):
+      NS_391052306_Hit_01:NiagaraEmitter_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_391052306_Hit_01:NiagaraEmitter_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_391052306_Hit_01:NiagaraEmitter_3 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052306_Hit_01:NiagaraEmitter_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052306_Hit_01:NiagaraEmitter_5 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052306_Hit_01:NiagaraEmitter_6 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_391052306_Hit_01:NiagaraEmitter_7 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_391052306_Hit_01:NiagaraEmitter_8 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_391052306_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Delay, here User.Size
+      NS_391052306_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Size
+  Marvel/Content/Marvel/Characters/1052/1052306/Slots/UpgradedSkinFX/391052306/105233/NS_391052306_Hit_02.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 11 value(s):
+      NS_391052306_Hit_02:Burst_03002_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_391052306_Hit_02:Burst_03_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_391052306_Hit_02:Empty001_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_391052306_Hit_02:Empty012 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_391052306_Hit_02:glow002_9 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052306_Hit_02:NE_Basic_Distortion VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052306_Hit_02:NiagaraEmitter_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_391052306_Hit_02:NiagaraEmitter_6 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_391052306_Hit_02:smoke_6 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052306_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Delay, here User.Scale
+      NS_391052306_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Scale
+  Marvel/Content/Marvel/Characters/1052/1052306/Slots/UpgradedSkinFX/391052306/105251/NS_391052300_Hit_03.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 10 value(s):
+      NS_391052300_Hit_03:Empty012 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052300_Hit_03:Empty_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_391052300_Hit_03:fff001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_391052300_Hit_03:fff_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_391052300_Hit_03:glow002_9 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052300_Hit_03:HitFlare02001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_391052300_Hit_03:Light_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_391052300_Hit_03:NE_Basic_Distortion VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052300_Hit_03:qiliu_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_391052300_Hit_03:smoke_6 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+  Marvel/Content/Marvel/Characters/1053/1053302/Slots/UpgradedSkinFX/391053302/105361/NS_105361_Hit_01_CB.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 8 value(s):
+      NS_105361_Hit_01_CB:Empty VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105361_Hit_01_CB:NS_Flare_01_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105361_Hit_01_CB:NS_Glow_01_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105361_Hit_01_CB:Ring_02_15 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105361_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.CombineFXDI, here User.IsEnemy
+      NS_105361_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCombineTriggerFX, here /Script/Niagara.NiagaraFloat
+      NS_105361_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+      NS_105361_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.EndScale, here User.IsEnemy
+  Marvel/Content/Marvel/Characters/1053/1053303/Slots/UpgradedSkinFX/391053303/105361/NS_105361_Hit_01_CB.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 10 value(s):
+      NS_105361_Hit_01_CB:NiagaraEmitter_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105361_Hit_01_CB:NS_Flare_01_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105361_Hit_01_CB:NS_Glow_01_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105361_Hit_01_CB:NS_Path_01_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105361_Hit_01_CB:Smoke_01_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105361_Hit_01_CB:Spark_01001_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105361_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.CombineFXDI, here User.IsEnemy
+      NS_105361_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCombineTriggerFX, here /Script/Niagara.NiagaraFloat
+      NS_105361_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+      NS_105361_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.EndScale, here User.IsEnemy
+  Marvel/Content/Marvel/Characters/1054/1054301/Slots/UpgradedSkinFX/3910540001/105471/NS_105471_WhiteRoom.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 1 value(s):
+      NS_105471_WhiteRoom:Empty VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+  Marvel/Content/Marvel/Characters/1058/1058302/Slots/UpgradedSkinFX/3910580001/105871/NS_105871_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 44 value(s):
+      NS_105871_Hit_01:Burst_03002_2 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105871_Hit_01:Butterfly_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105871_Hit_01:Empty VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105871_Hit_01:Empty001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105871_Hit_01:Empty02_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105871_Hit_01:Flare_02_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105871_Hit_01:kapai001_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105871_Hit_01:Main_01001_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105871_Hit_01:NE_Basic_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105871_Hit_01:NiagaraEmitter_8 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105871_Hit_01:NS_Path_01_7 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105871_Hit_01:star01001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105871_Hit_01:Star01_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105871_Hit_01:Butterfly_1:NiagaraSpriteRendererProperties_0 Platforms.QualityLevelMask: game -4, here 0
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.FX_Energy, here User.Texture
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/Engine.Texture
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 2, here 1
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.FX_Radius, here User.Texture
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/Engine.Texture
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 2, here 1
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.FX_Strength, here User.Texture
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/Engine.Texture
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 2, here 1
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Texture
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/Engine.Texture
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 2, here 1
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.main_size, here User.Texture
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/Engine.Texture
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 2, here 1
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.OpenTeamColor, here User.Texture
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraBool, here /Script/Engine.Texture
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 2, here 1
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Scale, here User.Texture
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/Engine.Texture
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 2, here 1
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Size, here User.Texture
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/Engine.Texture
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 2, here 1
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.StopParticle, here User.Texture
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraBool, here /Script/Engine.Texture
+      and 4 more
+  Marvel/Content/Marvel/Characters/1058/1058302/Slots/UpgradedSkinFX/3910580001/105871/NS_105871_Hit_02.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 26 value(s):
+      NS_105871_Hit_02:Burst_03002_2 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105871_Hit_02:Flare_01001_19 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105871_Hit_02:Flare_02001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105871_Hit_02:Flow002_15 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105871_Hit_02:Glow_01001_11 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105871_Hit_02:Glow_01003_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105871_Hit_02:kapai_21 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105871_Hit_02:Main_01001_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105871_Hit_02:New_Ball_04_6 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105871_Hit_02:NS_Sparks_006_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105871_Hit_02:Sparks001_23 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Vector
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector3f
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.OpenTeamColor, here User.Vector
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraBool, here /Script/CoreUObject.Vector3f
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Scale, here User.Vector
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector3f
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Size, here User.Vector
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector3f
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.StopParticle, here User.Vector
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraBool, here /Script/CoreUObject.Vector3f
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.TeamColor, here User.Vector
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/CoreUObject.LinearColor, here /Script/CoreUObject.Vector3f
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Texture, here User.Vector
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Engine.Texture, here /Script/CoreUObject.Vector3f
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+  Marvel/Content/Marvel/Characters/1058/1058801/Slots/UpgradedSkinFX/391058801/105871/NS_105871_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 35 value(s):
+      NS_105871_Hit_01:Empty001 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105871_Hit_01:Empty009_0 VersionData[0].Platforms.QualityLevelMask: game -36, here 0
+      NS_105871_Hit_01:Flare_02_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105871_Hit_01:kapai001_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105871_Hit_01:Light02002_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105871_Hit_01:Main_01001_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105871_Hit_01:NE_Basic001_0 VersionData[0].Platforms.QualityLevelMask: game 12, here 0
+      NS_105871_Hit_01:NE_Basic002_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105871_Hit_01:NE_Basic006_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105871_Hit_01:NE_Basic007_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105871_Hit_01:NiagaraEmitter_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105871_Hit_01:NiagaraEmitter_8 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105871_Hit_01:NS_Bubble001_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105871_Hit_01:particle_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105871_Hit_01:star01001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105871_Hit_01:NS_Bubble001_2:NiagaraSpriteRendererProperties_2 Platforms.QualityLevelMask: game -34, here 0
+      NS_105871_Hit_01:NS_Bubble001_2:NiagaraSpriteRendererProperties_3 Platforms.QualityLevelMask: game -36, here 0
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.FX_Energy, here User.TeamColor
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.LinearColor
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.FX_Radius, here User.TeamColor
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.LinearColor
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.FX_Strength, here User.TeamColor
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.LinearColor
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.TeamColor
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.LinearColor
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.main_size, here User.TeamColor
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.LinearColor
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.OpenTeamColor, here User.TeamColor
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraBool, here /Script/CoreUObject.LinearColor
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Scale, here User.TeamColor
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.LinearColor
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Size, here User.TeamColor
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.LinearColor
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.StopParticle, here User.TeamColor
+      NS_105871_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraBool, here /Script/CoreUObject.LinearColor
+  Marvel/Content/Marvel/Characters/1058/1058801/Slots/UpgradedSkinFX/391058801/105871/NS_105871_Hit_02.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 37 value(s):
+      NS_105871_Hit_02:Empty001 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105871_Hit_02:Empty009_0 VersionData[0].Platforms.QualityLevelMask: game -36, here 0
+      NS_105871_Hit_02:Flare_01001_19 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105871_Hit_02:Flare_02001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105871_Hit_02:Flow002_15 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105871_Hit_02:Glow_01001_11 VersionData[0].Platforms.QualityLevelMask: game 60, here 0
+      NS_105871_Hit_02:kapai_21 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105871_Hit_02:Light02002_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105871_Hit_02:Main_01001_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105871_Hit_02:NE_Basic001_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105871_Hit_02:NE_Basic002_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105871_Hit_02:NE_Basic006_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105871_Hit_02:NE_Basic007_2 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_105871_Hit_02:New_Ball_04_6 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105871_Hit_02:NiagaraEmitter_8 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105871_Hit_02:NS_Bubble001_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105871_Hit_02:particle_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105871_Hit_02:NE_Basic001_0:NiagaraRibbonRendererProperties_0 Platforms.QualityLevelMask: game -36, here 0
+      NS_105871_Hit_02:Empty009_0:NiagaraSpriteRendererProperties_0 Platforms.QualityLevelMask: game -36, here 0
+      NS_105871_Hit_02:NE_Basic002_0:NiagaraSpriteRendererProperties_0 Platforms.QualityLevelMask: game -36, here 0
+      NS_105871_Hit_02:NE_Basic007_2:NiagaraSpriteRendererProperties_0 Platforms.QualityLevelMask: game -33, here 0
+      NS_105871_Hit_02:NiagaraEmitter_8:NiagaraSpriteRendererProperties_0 Platforms.QualityLevelMask: game -36, here 0
+      NS_105871_Hit_02:NS_Bubble001_2:NiagaraSpriteRendererProperties_2 Platforms.QualityLevelMask: game -34, here 0
+      NS_105871_Hit_02:NS_Bubble001_2:NiagaraSpriteRendererProperties_3 Platforms.QualityLevelMask: game -36, here 0
+      NS_105871_Hit_02:particle_0:NiagaraSpriteRendererProperties_0 Platforms.QualityLevelMask: game -36, here 0
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Vector
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector3f
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.OpenTeamColor, here User.Vector
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraBool, here /Script/CoreUObject.Vector3f
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Scale, here User.Vector
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector3f
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Size, here User.Vector
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector3f
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.StopParticle, here User.Vector
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraBool, here /Script/CoreUObject.Vector3f
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.TeamColor, here User.Vector
+      NS_105871_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/CoreUObject.LinearColor, here /Script/CoreUObject.Vector3f
+  Marvel/Content/Marvel/Characters/1059/1059500/Slots/UpgradedSkinFX/391059500/105981/NS_105981_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 7 value(s):
+      NS_105981_Hit_01:NE_Basic001 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105981_Hit_01:NiagaraEmitter_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105981_Hit_01:NS_Glow_01002_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105981_Hit_01:ring001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105981_Hit_01:ring_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105981_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Delay, here User.Size
+      NS_105981_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Size
+  Marvel/Content/Marvel/Characters/1059/1059500/Slots/UpgradedSkinFX/391059500/105981/NS_105981_Hit_02.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 8 value(s):
+      NS_105981_Hit_02:Flare02001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105981_Hit_02:Flare1_4 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105981_Hit_02:NE_Basic VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105981_Hit_02:NS_Glow_01002_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105981_Hit_02:NS_Path_002_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105981_Hit_02:Spark1_3 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105981_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Delay, here User.Size
+      NS_105981_Hit_02 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Size
+  Marvel/Content/Marvel/Characters/1059/1059500/Slots/UpgradedSkinFX/391059500/105981/NS_105981_Hit_03.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 24 value(s):
+      NS_105981_Hit_03:Glow02001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105981_Hit_03:Light001_2 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105981_Hit_03:NE_Basic001 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105981_Hit_03:NE_Basic002_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105981_Hit_03:NiagaraEmitter_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105981_Hit_03:NiagaraEmitter_27 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105981_Hit_03:NS_Spark_001_14 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105981_Hit_03:Refraction_01001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105981_Hit_03:ring001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105981_Hit_03:ring_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_105981_Hit_03:Sparks_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105981_Hit_03:Trail_07007_10 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105981_Hit_03 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Delay, here User.骨骼网格体
+      NS_105981_Hit_03 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/Niagara.NiagaraDataInterfaceSkeletalMesh
+      NS_105981_Hit_03 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 2, here 1
+      NS_105981_Hit_03 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.骨骼网格体
+      NS_105981_Hit_03 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/Niagara.NiagaraDataInterfaceSkeletalMesh
+      NS_105981_Hit_03 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 2, here 1
+      NS_105981_Hit_03 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Scale, here User.骨骼网格体
+      NS_105981_Hit_03 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/Niagara.NiagaraDataInterfaceSkeletalMesh
+      NS_105981_Hit_03 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 2, here 1
+      NS_105981_Hit_03 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Size, here User.骨骼网格体
+      NS_105981_Hit_03 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/Niagara.NiagaraDataInterfaceSkeletalMesh
+      NS_105981_Hit_03 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 2, here 1
+  Marvel/Content/Marvel/Characters/1059/1059503/Slots/UpgradedSkinFX/391059503/105981/NS_105981_Hit_03.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 9 value(s):
+      NS_105981_Hit_03:Light_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105981_Hit_03:NE_Basic003_8 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105981_Hit_03:NE_Basic004_10 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105981_Hit_03:NS_Leaf__1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105981_Hit_03:NS_Spark__14 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105981_Hit_03:Refraction_01_6 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105981_Hit_03:ring001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_105981_Hit_03:ring003_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_105981_Hit_03:Trail_07_16 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+  Marvel/Content/Marvel/Characters/1062/1062501/Slots/UpgradedSkinFX/391062501/106271/NS_106271_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 29 value(s):
+      NS_106271_Hit_01:BlowingParticles002_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_106271_Hit_01:flare03001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_106271_Hit_01:flare03_4 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_106271_Hit_01:Glow001_2 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_106271_Hit_01:HitFlare02001_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_106271_Hit_01:NiagaraEmitter_2 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_106271_Hit_01:Water03003_3 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.ColorScale, here User.SpriteSizeScale
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/CoreUObject.LinearColor, here /Script/CoreUObject.Vector2f
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.CombineFXDI, here User.SpriteSizeScale
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCombineTriggerFX, here /Script/CoreUObject.Vector2f
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Curve for Floats, here User.SpriteSizeScale
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCurve, here /Script/CoreUObject.Vector2f
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.SpriteSizeScale
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector2f
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.LifetimeScale, here User.SpriteSizeScale
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector2f
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Offset, here User.SpriteSizeScale
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/CoreUObject.Vector3f, here /Script/CoreUObject.Vector2f
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.OpacityScale, here User.SpriteSizeScale
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector2f
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Size, here User.SpriteSizeScale
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector2f
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.SpawnBurstScale, here User.SpriteSizeScale
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraInt32, here /Script/CoreUObject.Vector2f
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.SpawnRateScale, here User.SpriteSizeScale
+      NS_106271_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector2f
+  Marvel/Content/Marvel/Characters/1064/1064300/Slots/UpgradedSkinFX/391064300/106451/NS_106451_Hit_01_CB.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 13 value(s):
+      NS_106451_Hit_01_CB:Flare003_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_106451_Hit_01_CB:Flash_Light_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_106451_Hit_01_CB:Glow002_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_106451_Hit_01_CB:Glow005_14 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_106451_Hit_01_CB:Glow006_15 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_106451_Hit_01_CB:Glow007_16 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_106451_Hit_01_CB:Glow_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_106451_Hit_01_CB:lizi_8 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_106451_Hit_01_CB:NE_Basic_Flare001_5 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_106451_Hit_01_CB:Ring_17 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_106451_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.CombineFXDI, here User.IsEnemy
+      NS_106451_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCombineTriggerFX, here /Script/Niagara.NiagaraFloat
+      NS_106451_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+  Marvel/Content/Marvel/VFX/Particles/Characters/1011/1011001/101111/NS_101111_Hit_02.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 6 value(s):
+      NS_101111_Hit_02:energy01_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101111_Hit_02:energy02_7 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101111_Hit_02:flash01_2 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101111_Hit_02:lightning01_8 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101111_Hit_02:sparks01001_10 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101111_Hit_02:sparks02_3 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+  Marvel/Content/Marvel/VFX/Particles/Characters/1011/1011001/101111/NS_101111_Hit_03.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 5 value(s):
+      NS_101111_Hit_03:Flare__01_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101111_Hit_03:Flare__02_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101111_Hit_03:NiagaraEmitter_6 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101111_Hit_03:Particle_02_5 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101111_Hit_03 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Delay, here User.IsEnemy
+  Marvel/Content/Marvel/VFX/Particles/Characters/1011/1011001/101211/NS_101211_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 6 value(s):
+      NS_101211_Hit_01:HitFlare02_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101211_Hit_01:HitFlare03_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101211_Hit_01:HitFlare04_4 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101211_Hit_01:Light_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101211_Hit_01:Lightning_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101211_Hit_01:Spark_6 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+  Marvel/Content/Marvel/VFX/Particles/Characters/1011/1011001/101221/NS_101221_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 7 value(s):
+      NS_101221_Hit_01:baodianniu001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101221_Hit_01:flare_light_5 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101221_Hit_01:glow001_7 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101221_Hit_01:glow001suo_4 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101221_Hit_01:glow002_9 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101221_Hit_01:lizi_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101221_Hit_01:NiagaraEmitter_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+  Marvel/Content/Marvel/VFX/Particles/Characters/1011/1011001/101221/NS_101221_Hit_02.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 7 value(s):
+      NS_101221_Hit_02:baodianniu001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101221_Hit_02:flare_light_7 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101221_Hit_02:glow001_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101221_Hit_02:glow001suo001_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101221_Hit_02:glow002_9 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101221_Hit_02:NiagaraEmitter_5 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101221_Hit_02:xishou22001_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+  Marvel/Content/Marvel/VFX/Particles/Characters/1011/1011001/101241/NS_101241_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 5 value(s):
+      NS_101241_Hit_01:flare_light003_3 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101241_Hit_01:glow002_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101241_Hit_01:glow_6 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101241_Hit_01:lightxl_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101241_Hit_01:lizi002_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+  Marvel/Content/Marvel/VFX/Particles/Characters/1011/1011001/101241/NS_101241_Hit_02.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 6 value(s):
+      NS_101241_Hit_02:baodianniu_5 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101241_Hit_02:flare_light_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101241_Hit_02:glow001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101241_Hit_02:glow002_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101241_Hit_02:lizi002_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101241_Hit_02:xishou22002_3 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+  Marvel/Content/Marvel/VFX/Particles/Characters/1011/1011001/101254/NS_101254_Hit_03.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 3 value(s):
+      NS_101254_Hit_03:baodianniu001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101254_Hit_03:glow_6 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101254_Hit_03:qq_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+  Marvel/Content/Marvel/VFX/Particles/Characters/1011/1011001/101282/NS_101282_Hit_02.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 11 value(s):
+      NS_101282_Hit_02:Flare01001_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101282_Hit_02:Flare02_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101282_Hit_02:Flare03_4 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101282_Hit_02:GlowFlare01_8 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101282_Hit_02:Light01_13 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101282_Hit_02:lightning01_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101282_Hit_02:NE_Basic_Distortion_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101282_Hit_02:Particle02_5 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101282_Hit_02:Smoke002_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101282_Hit_02:Smoke003_2 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101282_Hit_02:Smoke_5 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+  Marvel/Content/Marvel/VFX/Particles/Characters/1011/1011001/101291/NS_101291_Burst_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 6 value(s):
+      NS_101291_Burst_01:Distort_01_1 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_101291_Burst_01:Empty001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101291_Burst_01:Empty002_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101291_Burst_01:Empty003_5 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_101291_Burst_01:Empty004 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_101291_Burst_01:Smoke_01_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+  Marvel/Content/Marvel/VFX/Particles/Characters/1011/1011001/101311/NS_101311_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 9 value(s):
+      NS_101311_Hit_01:flash02_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101311_Hit_01:Glow001_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101311_Hit_01:HitFlare01_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101311_Hit_01:HitFlare02_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101311_Hit_01:HitFlare03_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101311_Hit_01:HitFlare04_4 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101311_Hit_01:Light_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101311_Hit_01:Lightning_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101311_Hit_01:Spark_6 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+  Marvel/Content/Marvel/VFX/Particles/Characters/1011/1011001/101321/NS_101321_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 7 value(s):
+      NS_101321_Hit_01:baodianniu001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101321_Hit_01:flare_light_5 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101321_Hit_01:glow001_7 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101321_Hit_01:glow001suo001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101321_Hit_01:glow002_9 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101321_Hit_01:lizi_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101321_Hit_01:NiagaraEmitter_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+  Marvel/Content/Marvel/VFX/Particles/Characters/1011/1011001/101321/NS_101321_Hit_02.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 8 value(s):
+      NS_101321_Hit_02:baodianniu001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101321_Hit_02:flare_light001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101321_Hit_02:flare_light_7 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101321_Hit_02:glow001_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101321_Hit_02:glow001suo001_2 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101321_Hit_02:glow_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101321_Hit_02:NiagaraEmitter_5 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101321_Hit_02:xishou22001_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+  Marvel/Content/Marvel/VFX/Particles/Characters/1011/1011001/101341/NS_101341_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 6 value(s):
+      NS_101341_Hit_01:baodianniu_5 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101341_Hit_01:flare_light_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101341_Hit_01:glow001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101341_Hit_01:glow002_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101341_Hit_01:lizi002_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101341_Hit_01:xishou22002_3 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+  Marvel/Content/Marvel/VFX/Particles/Characters/1014/1014001/101431/CombineFX/NS_101431_Characters_Hit_CB.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 7 value(s):
+      NS_101431_Characters_Hit_CB:ci007_21 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101431_Characters_Hit_CB:ci_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101431_Characters_Hit_CB:flash_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101431_Characters_Hit_CB:Shan_glow01_7 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101431_Characters_Hit_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Combine Trigger FX, here User.IsEnemy
+      NS_101431_Characters_Hit_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCombineTriggerFX, here /Script/Niagara.NiagaraFloat
+      NS_101431_Characters_Hit_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+  Marvel/Content/Marvel/VFX/Particles/Characters/1014/1014001/101431/CombineFX/NS_101431_Scene_Hit_CB.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 8 value(s):
+      NS_101431_Scene_Hit_CB:ci007_21 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101431_Scene_Hit_CB:ci_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101431_Scene_Hit_CB:flash_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101431_Scene_Hit_CB:Line001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101431_Scene_Hit_CB:Shan_glow01_7 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101431_Scene_Hit_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Combine Trigger FX, here User.IsEnemy
+      NS_101431_Scene_Hit_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCombineTriggerFX, here /Script/Niagara.NiagaraFloat
+      NS_101431_Scene_Hit_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+  Marvel/Content/Marvel/VFX/Particles/Characters/1014/1014001/101441/CombineFX/NS_101441_Characters_Hit_01_CB.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 14 value(s):
+      NS_101441_Characters_Hit_01_CB:ci001_6 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101441_Characters_Hit_01_CB:Muzzle_smoke02001_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101441_Characters_Hit_01_CB:NiagaraEmitter_10 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101441_Characters_Hit_01_CB:NiagaraEmitter_13 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101441_Characters_Hit_01_CB:NiagaraEmitter_14 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101441_Characters_Hit_01_CB:NiagaraEmitter_15 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101441_Characters_Hit_01_CB:NiagaraEmitter_8 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101441_Characters_Hit_01_CB:NiagaraEmitter_9 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101441_Characters_Hit_01_CB:SparkBright001_12 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101441_Characters_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Combine Trigger FX, here User.Size_02
+      NS_101441_Characters_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCombineTriggerFX, here /Script/Niagara.NiagaraFloat
+      NS_101441_Characters_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+      NS_101441_Characters_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Size_02
+      NS_101441_Characters_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Size_01, here User.Size_02
+  Marvel/Content/Marvel/VFX/Particles/Characters/1014/1014001/101441/CombineFX/NS_101441_Scene_Hit_01_CB.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 12 value(s):
+      NS_101441_Scene_Hit_01_CB:ci001_6 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101441_Scene_Hit_01_CB:Empty001_9 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101441_Scene_Hit_01_CB:NiagaraEmitter_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101441_Scene_Hit_01_CB:NiagaraEmitter_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101441_Scene_Hit_01_CB:NiagaraEmitter_2 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101441_Scene_Hit_01_CB:NiagaraEmitter_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101441_Scene_Hit_01_CB:SparkBright001_12 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101441_Scene_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Combine Trigger FX, here User.Size_02
+      NS_101441_Scene_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCombineTriggerFX, here /Script/Niagara.NiagaraFloat
+      NS_101441_Scene_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+      NS_101441_Scene_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Size_02
+      NS_101441_Scene_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Size_01, here User.Size_02
+  Marvel/Content/Marvel/VFX/Particles/Characters/1014/1014001/101451/NS_101451_Scene_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 7 value(s):
+      NS_101451_Scene_Hit_01:Burst_01_6 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101451_Scene_Hit_01:Flare_01_4 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101451_Scene_Hit_01:Glow_01_8 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101451_Scene_Hit_01:Light_01_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101451_Scene_Hit_01:Particle_01_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101451_Scene_Hit_01:Stone_01_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101451_Scene_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Size
+  Marvel/Content/Marvel/VFX/Particles/Characters/1014/1014001/101461/CombineFX/NS_101461_Characters_Hit_01_CB.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 9 value(s):
+      NS_101461_Characters_Hit_01_CB:NiagaraEmitter_10 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101461_Characters_Hit_01_CB:NiagaraEmitter_11 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101461_Characters_Hit_01_CB:NiagaraEmitter_12 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101461_Characters_Hit_01_CB:NS_Glow_01003_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101461_Characters_Hit_01_CB:NS_Glow_01005_4 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101461_Characters_Hit_01_CB:NS_Glow_01_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101461_Characters_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.CombineFXDI, here User.IsEnemy
+      NS_101461_Characters_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCombineTriggerFX, here /Script/Niagara.NiagaraFloat
+      NS_101461_Characters_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+  Marvel/Content/Marvel/VFX/Particles/Characters/1014/1014001/101461/CombineFX/NS_101461_Gun_Hit_01_CB.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 5 value(s):
+      NS_101461_Gun_Hit_01_CB:Fire_01_4 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101461_Gun_Hit_01_CB:Glow_01_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101461_Gun_Hit_01_CB:Glow_02_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101461_Gun_Hit_01_CB:Particle_01_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101461_Gun_Hit_01_CB:Particle_02_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+  Marvel/Content/Marvel/VFX/Particles/Characters/1014/1014001/101461/CombineFX/NS_101461_Scene_Hit_01_CB.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 11 value(s):
+      NS_101461_Scene_Hit_01_CB:LightLine_Random_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101461_Scene_Hit_01_CB:NE_Basic_Sparks001_2 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101461_Scene_Hit_01_CB:NiagaraEmitter_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101461_Scene_Hit_01_CB:NiagaraEmitter_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101461_Scene_Hit_01_CB:NiagaraEmitter_7 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101461_Scene_Hit_01_CB:NS_Glow_01004_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101461_Scene_Hit_01_CB:NS_Glow_01006_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101461_Scene_Hit_01_CB:Spark_02001_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101461_Scene_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.CombineFXDI, here User.IsEnemy
+      NS_101461_Scene_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCombineTriggerFX, here /Script/Niagara.NiagaraFloat
+      NS_101461_Scene_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+  Marvel/Content/Marvel/VFX/Particles/Characters/1014/1014001/101461/NS_101461_Characters_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 10 value(s):
+      NS_101461_Characters_Hit_01:NiagaraEmitter_10 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101461_Characters_Hit_01:NiagaraEmitter_11 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101461_Characters_Hit_01:NiagaraEmitter_12 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101461_Characters_Hit_01:NS_Glow_01003_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101461_Characters_Hit_01:NS_Glow_01005_4 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101461_Characters_Hit_01:NS_Glow_01_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101461_Characters_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.StopParticle
+      NS_101461_Characters_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/Niagara.NiagaraBool
+      NS_101461_Characters_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Size, here User.StopParticle
+      NS_101461_Characters_Hit_01 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/Niagara.NiagaraBool
+  Marvel/Content/Marvel/VFX/Particles/Characters/1014/1014001/101481/CombineFX/NS_101481_Gatling_Characters_Hit_01_CB.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 8 value(s):
+      NS_101481_Gatling_Characters_Hit_01_CB:ball001_5 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101481_Gatling_Characters_Hit_01_CB:ci_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101481_Gatling_Characters_Hit_01_CB:Empty001_3 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101481_Gatling_Characters_Hit_01_CB:glow__0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101481_Gatling_Characters_Hit_01_CB:NiagaraEmitter_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101481_Gatling_Characters_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Combine Trigger FX, here User.IsEnemy
+      NS_101481_Gatling_Characters_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCombineTriggerFX, here /Script/Niagara.NiagaraFloat
+      NS_101481_Gatling_Characters_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+  Marvel/Content/Marvel/VFX/Particles/Characters/1014/1014001/101481/CombineFX/NS_101481_Gatling_Scene_Hit_01_CB.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 11 value(s):
+      NS_101481_Gatling_Scene_Hit_01_CB:ci001_6 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101481_Gatling_Scene_Hit_01_CB:ci_4 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101481_Gatling_Scene_Hit_01_CB:Empty_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101481_Gatling_Scene_Hit_01_CB:flash_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101481_Gatling_Scene_Hit_01_CB:Line001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101481_Gatling_Scene_Hit_01_CB:NiagaraEmitter_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101481_Gatling_Scene_Hit_01_CB:Shan_glow01_7 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101481_Gatling_Scene_Hit_01_CB SystemScalabilityOverrides.Overrides[0].Platforms.QualityLevelMask: game -1, here 0
+      NS_101481_Gatling_Scene_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Combine Trigger FX, here User.IsEnemy
+      NS_101481_Gatling_Scene_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCombineTriggerFX, here /Script/Niagara.NiagaraFloat
+      NS_101481_Gatling_Scene_Hit_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+  Marvel/Content/Marvel/VFX/Particles/Characters/1014/1014001/101481/CombineFX/NS_101481_Missile_Explosion_01_CB.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 9 value(s):
+      NS_101481_Missile_Explosion_01_CB:LightLine_Random002_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101481_Missile_Explosion_01_CB:NiagaraEmitter_6 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101481_Missile_Explosion_01_CB:NS_Glow_01001_5 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101481_Missile_Explosion_01_CB:NS_Glow_01002_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101481_Missile_Explosion_01_CB:NS_Glow_01006_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101481_Missile_Explosion_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.Combine Trigger FX, here User.Size
+      NS_101481_Missile_Explosion_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraDataInterfaceCombineTriggerFX, here /Script/Niagara.NiagaraFloat
+      NS_101481_Missile_Explosion_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.UnderlyingType: game 1, here 2
+      NS_101481_Missile_Explosion_01_CB ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Size
+  Marvel/Content/Marvel/VFX/Particles/Characters/1014/1014001/101491/NS_101491_Hit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 6 value(s):
+      NS_101491_Hit_01:HitFlare03001_9 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101491_Hit_01:NiagaraEmitter_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101491_Hit_01:NiagaraEmitter_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101491_Hit_01:NiagaraEmitter_5 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101491_Hit_01:NiagaraEmitter_6 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101491_Hit_01:NiagaraEmitter_7 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+  Marvel/Content/Marvel/VFX/Particles/Characters/1015/1015001/101511/NS_101511_LightningAttackhit_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 10 value(s):
+      NS_101511_LightningAttackhit_01:Flare_001_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101511_LightningAttackhit_01:Glow_7 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101511_LightningAttackhit_01:HitFlare01_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101511_LightningAttackhit_01:HitFlare02_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101511_LightningAttackhit_01:HitFlare03_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101511_LightningAttackhit_01:HitFlare04_4 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101511_LightningAttackhit_01:Light_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101511_LightningAttackhit_01:Lightning001_1 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101511_LightningAttackhit_01:Lightning_0 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101511_LightningAttackhit_01:Spark_6 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+  Marvel/Content/Marvel/VFX/Particles/Characters/1015/1015001/101521/NS_101521_Hit_03.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 8 value(s):
+      NS_101521_Hit_03:Burst_01001_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101521_Hit_03:Burst_01_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101521_Hit_03:Burst_03002_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101521_Hit_03:Burst_point__5 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101521_Hit_03:glow_17 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101521_Hit_03:NiagaraEmitter_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101521_Hit_03:Particle_01002_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101521_Hit_03:Particle_01003_8 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+  Marvel/Content/Marvel/VFX/Particles/Characters/1015/1015001/101531/NS_101531_Lightning_Hit_03.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 7 value(s):
+      NS_101531_Lightning_Hit_03:flash02_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101531_Lightning_Hit_03:glow_17 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101531_Lightning_Hit_03:NE_Basic_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101531_Lightning_Hit_03:NiagaraEmitter_6 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101531_Lightning_Hit_03:NS_Glow_01002_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101531_Lightning_Hit_03:NS_Glow_01_1 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101531_Lightning_Hit_03 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Size
+  Marvel/Content/Marvel/VFX/Particles/Characters/1015/1015001/101541/NS_101541_Lightning_Hitfly_01.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 6 value(s):
+      NS_101541_Lightning_Hitfly_01:Flare_001_1 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_101541_Lightning_Hitfly_01:Flare_002_0 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_101541_Lightning_Hitfly_01:glow_001_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101541_Lightning_Hitfly_01:lightning01_4 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101541_Lightning_Hitfly_01:Sparks02_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101541_Lightning_Hitfly_01:Sparks_2 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+  Marvel/Content/Marvel/VFX/Particles/Characters/1015/1015001/101571/NS_RockHit_04.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 9 value(s):
+      NS_RockHit_04:Empty004_1 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_RockHit_04:NiagaraEmitter_0 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_RockHit_04:NiagaraEmitter_1 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_RockHit_04:NiagaraEmitter_2 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_RockHit_04:NiagaraEmitter_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_RockHit_04:NiagaraEmitter_5 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_RockHit_04:NiagaraEmitter_6 VersionData[0].Platforms.QualityLevelMask: game 31, here 0
+      NS_RockHit_04:NiagaraEmitter_7 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_RockHit_04 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.Scale
+  Marvel/Content/Marvel/VFX/Particles/Characters/1016/1016001/101611/NS_101611_Hit_02.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 4 value(s):
+      NS_101611_Hit_02:Flash_1 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101611_Hit_02:Glow_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101611_Hit_02:Spark01_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101611_Hit_02:Spark02_3 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+  Marvel/Content/Marvel/VFX/Particles/Characters/1016/1016001/101611/NS_101611_Hit_3.uasset  (NiagaraSystem)
+    matches the game's current layout
+    changes 8 value(s):
+      NS_101611_Hit_3:HitFlare02_2 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101611_Hit_3:HitFlare03_3 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101611_Hit_3:NiagaraEmitter_0 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101611_Hit_3:NiagaraEmitter_2 VersionData[0].Platforms.QualityLevelMask: game 63, here 0
+      NS_101611_Hit_3:NiagaraEmitter_3 VersionData[0].Platforms.QualityLevelMask: game 30, here 0
+      NS_101611_Hit_3:NiagaraEmitter_4 VersionData[0].Platforms.QualityLevelMask: game 28, here 0
+      NS_101611_Hit_3 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].Name: game User.IsEnemy, here User.TargetPos
+      NS_101611_Hit_3 ExposedParameters.UserParameterRedirects[NiagaraVariable {3 fields}].TypeDefHandle.ClassStructOrEnum: game /Script/Niagara.NiagaraFloat, here /Script/CoreUObject.Vector3f

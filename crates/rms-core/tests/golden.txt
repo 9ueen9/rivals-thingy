@@ -1,0 +1,270 @@
+FILE 104321_Ejection_Fwd.uasset
+PARSE 80 22 17 6486
+ZERO false changed=0 curves= skipped=__skin100_CameraLocationOffsetX,__skin100_CameraLocationOffsetY,__skin100_CameraLocationOffsetZ,__skin100_CameraRotationOffsetX,__skin100_CameraRotationOffsetY,__skin100_CameraRotationOffsetZ,__skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ,__skin500_CameraLocationOffsetX,__skin500_CameraLocationOffsetY,__skin500_CameraLocationOffsetZ,__skin500_CameraRotationOffsetX,__skin500_CameraRotationOffsetY,__skin500_CameraRotationOffsetZ,__skin800_CameraLocationOffsetX,__skin800_CameraLocationOffsetY,__skin800_CameraLocationOffsetZ,__skin800_CameraRotationOffsetX,__skin800_CameraRotationOffsetY,__skin800_CameraRotationOffsetZ kept= offsets=0 hash=b4ec24ad7be0b918
+ZERO true changed=0 curves= skipped=__skin100_CameraLocationOffsetX,__skin100_CameraLocationOffsetY,__skin100_CameraLocationOffsetZ,__skin100_CameraRotationOffsetX,__skin100_CameraRotationOffsetY,__skin100_CameraRotationOffsetZ,__skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ,__skin500_CameraLocationOffsetX,__skin500_CameraLocationOffsetY,__skin500_CameraLocationOffsetZ,__skin500_CameraRotationOffsetX,__skin500_CameraRotationOffsetY,__skin500_CameraRotationOffsetZ,__skin800_CameraLocationOffsetX,__skin800_CameraLocationOffsetY,__skin800_CameraLocationOffsetZ,__skin800_CameraRotationOffsetX,__skin800_CameraRotationOffsetY,__skin800_CameraRotationOffsetZ kept= offsets=0 hash=b4ec24ad7be0b918
+RENAME __skin100_CameraLocationOffsetX,__skin100_CameraLocationOffsetY,__skin100_CameraLocationOffsetZ,__skin100_CameraRotationOffsetX,__skin100_CameraRotationOffsetY,__skin100_CameraRotationOffsetZ,__skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ,__skin500_CameraLocationOffsetX,__skin500_CameraLocationOffsetY,__skin500_CameraLocationOffsetZ,__skin500_CameraRotationOffsetX,__skin500_CameraRotationOffsetY,__skin500_CameraRotationOffsetZ,__skin800_CameraLocationOffsetX,__skin800_CameraLocationOffsetY,__skin800_CameraLocationOffsetZ,__skin800_CameraRotationOffsetX,__skin800_CameraRotationOffsetY,__skin800_CameraRotationOffsetZ hash=acaf602186899bef
+INSPECT sequence  names=Location X;Location Y;Location Z;Rotation X;Rotation Y;Rotation Z
+FILE 104321_Ejection_Fwd_MT.uasset
+PARSE 29 8 14 2790
+ZERO false changed=0 curves= skipped= kept= offsets=0 hash=e81f8e5caf965190
+ZERO true changed=0 curves= skipped= kept= offsets=0 hash=e81f8e5caf965190
+RENAME  hash=e1791525b29eb82e
+INSPECT none  names=
+FILE 104321_Ejection_L.uasset
+PARSE 88 22 17 6788
+ZERO false changed=0 curves= skipped=__skin100_CameraLocationOffsetX,__skin100_CameraLocationOffsetY,__skin100_CameraLocationOffsetZ,__skin100_CameraRotationOffsetX,__skin100_CameraRotationOffsetY,__skin100_CameraRotationOffsetZ,__skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ,__skin500_CameraLocationOffsetX,__skin500_CameraLocationOffsetY,__skin500_CameraLocationOffsetZ,__skin500_CameraRotationOffsetX,__skin500_CameraRotationOffsetY,__skin500_CameraRotationOffsetZ,__skin800_CameraLocationOffsetX,__skin800_CameraLocationOffsetY,__skin800_CameraLocationOffsetZ,__skin800_CameraRotationOffsetX,__skin800_CameraRotationOffsetY,__skin800_CameraRotationOffsetZ kept= offsets=0 hash=1c10e5549eaa03ef
+ZERO true changed=0 curves= skipped=__skin100_CameraLocationOffsetX,__skin100_CameraLocationOffsetY,__skin100_CameraLocationOffsetZ,__skin100_CameraRotationOffsetX,__skin100_CameraRotationOffsetY,__skin100_CameraRotationOffsetZ,__skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ,__skin500_CameraLocationOffsetX,__skin500_CameraLocationOffsetY,__skin500_CameraLocationOffsetZ,__skin500_CameraRotationOffsetX,__skin500_CameraRotationOffsetY,__skin500_CameraRotationOffsetZ,__skin800_CameraLocationOffsetX,__skin800_CameraLocationOffsetY,__skin800_CameraLocationOffsetZ,__skin800_CameraRotationOffsetX,__skin800_CameraRotationOffsetY,__skin800_CameraRotationOffsetZ kept= offsets=0 hash=1c10e5549eaa03ef
+RENAME __skin100_CameraLocationOffsetX,__skin100_CameraLocationOffsetY,__skin100_CameraLocationOffsetZ,__skin100_CameraRotationOffsetX,__skin100_CameraRotationOffsetY,__skin100_CameraRotationOffsetZ,__skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ,__skin500_CameraLocationOffsetX,__skin500_CameraLocationOffsetY,__skin500_CameraLocationOffsetZ,__skin500_CameraRotationOffsetX,__skin500_CameraRotationOffsetY,__skin500_CameraRotationOffsetZ,__skin800_CameraLocationOffsetX,__skin800_CameraLocationOffsetY,__skin800_CameraLocationOffsetZ,__skin800_CameraRotationOffsetX,__skin800_CameraRotationOffsetY,__skin800_CameraRotationOffsetZ hash=8365ef3e7abdd0d7
+INSPECT sequence  names=Location X;Location Y;Location Z;Rotation X;Rotation Y;Rotation Z
+FILE 105511_HeavyPunch_02_MT.uasset
+PARSE 55 11 22 4417
+ZERO false changed=0 curves=__skin1_CameraLocationOffsetX:6,__skin1_CameraLocationOffsetY:6,__skin1_CameraLocationOffsetZ:6,__skin1_CameraRotationOffsetX:2,__skin1_CameraRotationOffsetY:9,__skin1_CameraRotationOffsetZ:7 skipped= kept= offsets=222 hash=b99fd4be4b4df407
+INFO false __skin1_CameraLocationOffsetX 6 0 0 shake
+INFO false __skin1_CameraLocationOffsetY 6 0 0 shake
+INFO false __skin1_CameraLocationOffsetZ 6 0 0 shake
+INFO false __skin1_CameraRotationOffsetX 2 0 0 shake
+INFO false __skin1_CameraRotationOffsetY 9 0 0 shake
+INFO false __skin1_CameraRotationOffsetZ 7 0 0 shake
+ZERO true changed=0 curves=__skin1_CameraLocationOffsetX:6,__skin1_CameraLocationOffsetY:6,__skin1_CameraLocationOffsetZ:6,__skin1_CameraRotationOffsetX:2,__skin1_CameraRotationOffsetY:9,__skin1_CameraRotationOffsetZ:7 skipped= kept= offsets=222 hash=b99fd4be4b4df407
+INFO true __skin1_CameraLocationOffsetX 6 0 0 shake
+INFO true __skin1_CameraLocationOffsetY 6 0 0 shake
+INFO true __skin1_CameraLocationOffsetZ 6 0 0 shake
+INFO true __skin1_CameraRotationOffsetX 2 0 0 shake
+INFO true __skin1_CameraRotationOffsetY 9 0 0 shake
+INFO true __skin1_CameraRotationOffsetZ 7 0 0 shake
+RENAME __skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ hash=a4897de840bfa2b9
+INSPECT montage Location X:6:0:0:shake;Location Y:6:0:0:shake;Location Z:6:0:0:shake;Rotation X:2:0:0:shake;Rotation Y:9:0:0:shake;Rotation Z:7:0:0:shake names=
+FILE 105511_HeavyPunch_03_MT.uasset
+PARSE 51 10 20 4109
+ZERO false changed=0 curves=__skin1_CameraLocationOffsetX:6,__skin1_CameraLocationOffsetY:6,__skin1_CameraLocationOffsetZ:6,__skin1_CameraRotationOffsetX:2,__skin1_CameraRotationOffsetY:10,__skin1_CameraRotationOffsetZ:9 skipped= kept= offsets=240 hash=b3040c1ed297eaec
+INFO false __skin1_CameraLocationOffsetX 6 0 0 shake
+INFO false __skin1_CameraLocationOffsetY 6 0 0 shake
+INFO false __skin1_CameraLocationOffsetZ 6 0 0 shake
+INFO false __skin1_CameraRotationOffsetX 2 0 0 shake
+INFO false __skin1_CameraRotationOffsetY 10 0 0 shake
+INFO false __skin1_CameraRotationOffsetZ 9 0 0 shake
+ZERO true changed=0 curves=__skin1_CameraLocationOffsetX:6,__skin1_CameraLocationOffsetY:6,__skin1_CameraLocationOffsetZ:6,__skin1_CameraRotationOffsetX:2,__skin1_CameraRotationOffsetY:10,__skin1_CameraRotationOffsetZ:9 skipped= kept= offsets=240 hash=b3040c1ed297eaec
+INFO true __skin1_CameraLocationOffsetX 6 0 0 shake
+INFO true __skin1_CameraLocationOffsetY 6 0 0 shake
+INFO true __skin1_CameraLocationOffsetZ 6 0 0 shake
+INFO true __skin1_CameraRotationOffsetX 2 0 0 shake
+INFO true __skin1_CameraRotationOffsetY 10 0 0 shake
+INFO true __skin1_CameraRotationOffsetZ 9 0 0 shake
+RENAME __skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ hash=99702945453bd44c
+INSPECT montage Location X:6:0:0:shake;Location Y:6:0:0:shake;Location Z:6:0:0:shake;Rotation X:2:0:0:shake;Rotation Y:10:0:0:shake;Rotation Z:9:0:0:shake names=
+FILE 105521_RapidStrikes_01_MT.uasset
+PARSE 51 10 20 4187
+ZERO false changed=0 curves=__skin1_CameraLocationOffsetX:12,__skin1_CameraLocationOffsetY:6,__skin1_CameraLocationOffsetZ:7,__skin1_CameraRotationOffsetX:7,__skin1_CameraRotationOffsetY:7,__skin1_CameraRotationOffsetZ:11 skipped= kept= offsets=306 hash=69db7c1a2d64012
+INFO false __skin1_CameraLocationOffsetX 12 0 0 shake
+INFO false __skin1_CameraLocationOffsetY 6 0 0 shake
+INFO false __skin1_CameraLocationOffsetZ 7 0 0 shake
+INFO false __skin1_CameraRotationOffsetX 7 0 0 shake
+INFO false __skin1_CameraRotationOffsetY 7 0 0 shake
+INFO false __skin1_CameraRotationOffsetZ 11 0 0 shake
+ZERO true changed=0 curves=__skin1_CameraLocationOffsetX:12,__skin1_CameraLocationOffsetY:6,__skin1_CameraLocationOffsetZ:7,__skin1_CameraRotationOffsetX:7,__skin1_CameraRotationOffsetY:7,__skin1_CameraRotationOffsetZ:11 skipped= kept= offsets=306 hash=69db7c1a2d64012
+INFO true __skin1_CameraLocationOffsetX 12 0 0 shake
+INFO true __skin1_CameraLocationOffsetY 6 0 0 shake
+INFO true __skin1_CameraLocationOffsetZ 7 0 0 shake
+INFO true __skin1_CameraRotationOffsetX 7 0 0 shake
+INFO true __skin1_CameraRotationOffsetY 7 0 0 shake
+INFO true __skin1_CameraRotationOffsetZ 11 0 0 shake
+RENAME __skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ hash=bc4a49c5c3244acb
+INSPECT montage Location X:12:0:0:shake;Location Y:6:0:0:shake;Location Z:7:0:0:shake;Rotation X:7:0:0:shake;Rotation Y:7:0:0:shake;Rotation Z:11:0:0:shake names=
+FILE 105521_RapidStrikes_02_MT.uasset
+PARSE 48 9 18 3886
+ZERO false changed=0 curves=__skin1_CameraLocationOffsetX:6,__skin1_CameraLocationOffsetY:6,__skin1_CameraLocationOffsetZ:6,__skin1_CameraRotationOffsetX:2,__skin1_CameraRotationOffsetY:8,__skin1_CameraRotationOffsetZ:9 skipped= kept= offsets=228 hash=3d299e20503cd545
+INFO false __skin1_CameraLocationOffsetX 6 0 0 shake
+INFO false __skin1_CameraLocationOffsetY 6 0 0 shake
+INFO false __skin1_CameraLocationOffsetZ 6 0 0 shake
+INFO false __skin1_CameraRotationOffsetX 2 0 0 shake
+INFO false __skin1_CameraRotationOffsetY 8 0 0 shake
+INFO false __skin1_CameraRotationOffsetZ 9 0 0 shake
+ZERO true changed=0 curves=__skin1_CameraLocationOffsetX:6,__skin1_CameraLocationOffsetY:6,__skin1_CameraLocationOffsetZ:6,__skin1_CameraRotationOffsetX:2,__skin1_CameraRotationOffsetY:8,__skin1_CameraRotationOffsetZ:9 skipped= kept= offsets=228 hash=3d299e20503cd545
+INFO true __skin1_CameraLocationOffsetX 6 0 0 shake
+INFO true __skin1_CameraLocationOffsetY 6 0 0 shake
+INFO true __skin1_CameraLocationOffsetZ 6 0 0 shake
+INFO true __skin1_CameraRotationOffsetX 2 0 0 shake
+INFO true __skin1_CameraRotationOffsetY 8 0 0 shake
+INFO true __skin1_CameraRotationOffsetZ 9 0 0 shake
+RENAME __skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ hash=354e85ca3e3fd385
+INSPECT montage Location X:6:0:0:shake;Location Y:6:0:0:shake;Location Z:6:0:0:shake;Rotation X:2:0:0:shake;Rotation Y:8:0:0:shake;Rotation Z:9:0:0:shake names=
+FILE 105521_RapidStrikes_03_MT.uasset
+PARSE 51 10 20 4187
+ZERO false changed=0 curves=__skin1_CameraLocationOffsetX:6,__skin1_CameraLocationOffsetY:6,__skin1_CameraLocationOffsetZ:6,__skin1_CameraRotationOffsetX:8,__skin1_CameraRotationOffsetY:8,__skin1_CameraRotationOffsetZ:10 skipped= kept= offsets=270 hash=fc31f04778a946dd
+INFO false __skin1_CameraLocationOffsetX 6 0 0 shake
+INFO false __skin1_CameraLocationOffsetY 6 0 0 shake
+INFO false __skin1_CameraLocationOffsetZ 6 0 0 shake
+INFO false __skin1_CameraRotationOffsetX 8 0 0 shake
+INFO false __skin1_CameraRotationOffsetY 8 0 0 shake
+INFO false __skin1_CameraRotationOffsetZ 10 0 0 shake
+ZERO true changed=0 curves=__skin1_CameraLocationOffsetX:6,__skin1_CameraLocationOffsetY:6,__skin1_CameraLocationOffsetZ:6,__skin1_CameraRotationOffsetX:8,__skin1_CameraRotationOffsetY:8,__skin1_CameraRotationOffsetZ:10 skipped= kept= offsets=270 hash=fc31f04778a946dd
+INFO true __skin1_CameraLocationOffsetX 6 0 0 shake
+INFO true __skin1_CameraLocationOffsetY 6 0 0 shake
+INFO true __skin1_CameraLocationOffsetZ 6 0 0 shake
+INFO true __skin1_CameraRotationOffsetX 8 0 0 shake
+INFO true __skin1_CameraRotationOffsetY 8 0 0 shake
+INFO true __skin1_CameraRotationOffsetZ 10 0 0 shake
+RENAME __skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ hash=7df98a8ff27c92b3
+INSPECT montage Location X:6:0:0:shake;Location Y:6:0:0:shake;Location Z:6:0:0:shake;Rotation X:8:0:0:shake;Rotation Y:8:0:0:shake;Rotation Z:10:0:0:shake names=
+FILE 105521_RapidStrikes_04_MT.uasset
+PARSE 48 9 18 3886
+ZERO false changed=0 curves=__skin1_CameraLocationOffsetX:6,__skin1_CameraLocationOffsetY:9,__skin1_CameraLocationOffsetZ:6,__skin1_CameraRotationOffsetX:2,__skin1_CameraRotationOffsetY:8,__skin1_CameraRotationOffsetZ:9 skipped= kept= offsets=246 hash=6c3caa025ed68539
+INFO false __skin1_CameraLocationOffsetX 6 0 0 shake
+INFO false __skin1_CameraLocationOffsetY 9 0 0 shake
+INFO false __skin1_CameraLocationOffsetZ 6 0 0 shake
+INFO false __skin1_CameraRotationOffsetX 2 0 0 shake
+INFO false __skin1_CameraRotationOffsetY 8 0 0 shake
+INFO false __skin1_CameraRotationOffsetZ 9 0 0 shake
+ZERO true changed=0 curves=__skin1_CameraLocationOffsetX:6,__skin1_CameraLocationOffsetY:9,__skin1_CameraLocationOffsetZ:6,__skin1_CameraRotationOffsetX:2,__skin1_CameraRotationOffsetY:8,__skin1_CameraRotationOffsetZ:9 skipped= kept= offsets=246 hash=6c3caa025ed68539
+INFO true __skin1_CameraLocationOffsetX 6 0 0 shake
+INFO true __skin1_CameraLocationOffsetY 9 0 0 shake
+INFO true __skin1_CameraLocationOffsetZ 6 0 0 shake
+INFO true __skin1_CameraRotationOffsetX 2 0 0 shake
+INFO true __skin1_CameraRotationOffsetY 8 0 0 shake
+INFO true __skin1_CameraRotationOffsetZ 9 0 0 shake
+RENAME __skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ hash=8a112efe80b52232
+INSPECT montage Location X:6:0:0:shake;Location Y:9:0:0:shake;Location Z:6:0:0:shake;Rotation X:2:0:0:shake;Rotation Y:8:0:0:shake;Rotation Z:9:0:0:shake names=
+FILE 105542_Xstrike_MT.uasset
+PARSE 62 18 22 5629
+ZERO false changed=0 curves=__skin1_CameraLocationOffsetX:8,__skin1_CameraLocationOffsetY:5,__skin1_CameraLocationOffsetZ:8,__skin1_CameraRotationOffsetX:11,__skin1_CameraRotationOffsetY:10,__skin1_CameraRotationOffsetZ:7 skipped= kept= offsets=300 hash=7483bd6e7ef3ba81
+INFO false __skin1_CameraLocationOffsetX 8 0 0 shake
+INFO false __skin1_CameraLocationOffsetY 5 0 0 shake
+INFO false __skin1_CameraLocationOffsetZ 8 0 0 shake
+INFO false __skin1_CameraRotationOffsetX 11 0 0 shake
+INFO false __skin1_CameraRotationOffsetY 10 0 0 shake
+INFO false __skin1_CameraRotationOffsetZ 7 0 0 shake
+ZERO true changed=0 curves=__skin1_CameraLocationOffsetX:8,__skin1_CameraLocationOffsetY:5,__skin1_CameraLocationOffsetZ:8,__skin1_CameraRotationOffsetX:11,__skin1_CameraRotationOffsetY:10,__skin1_CameraRotationOffsetZ:7 skipped= kept= offsets=300 hash=7483bd6e7ef3ba81
+INFO true __skin1_CameraLocationOffsetX 8 0 0 shake
+INFO true __skin1_CameraLocationOffsetY 5 0 0 shake
+INFO true __skin1_CameraLocationOffsetZ 8 0 0 shake
+INFO true __skin1_CameraRotationOffsetX 11 0 0 shake
+INFO true __skin1_CameraRotationOffsetY 10 0 0 shake
+INFO true __skin1_CameraRotationOffsetZ 7 0 0 shake
+RENAME __skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ hash=239727bef8e48e90
+INSPECT montage Location X:8:0:0:shake;Location Y:5:0:0:shake;Location Z:8:0:0:shake;Rotation X:11:0:0:shake;Rotation Y:10:0:0:shake;Rotation Z:7:0:0:shake names=
+FILE 105551_Wrath_Start_MT.uasset
+PARSE 51 11 18 4425
+ZERO false changed=0 curves=__skin1_CameraLocationOffsetX:6,__skin1_CameraLocationOffsetY:13,__skin1_CameraLocationOffsetZ:12,__skin1_CameraRotationOffsetX:2,__skin1_CameraRotationOffsetY:18,__skin1_CameraRotationOffsetZ:15 skipped= kept= offsets=402 hash=dcefe771c87c6cac
+INFO false __skin1_CameraLocationOffsetX 6 0 0 shake
+INFO false __skin1_CameraLocationOffsetY 13 0 0 shake
+INFO false __skin1_CameraLocationOffsetZ 12 0 0 shake
+INFO false __skin1_CameraRotationOffsetX 2 0 0 shake
+INFO false __skin1_CameraRotationOffsetY 18 0 0 shake
+INFO false __skin1_CameraRotationOffsetZ 15 0 0 shake
+ZERO true changed=0 curves=__skin1_CameraLocationOffsetX:6,__skin1_CameraLocationOffsetY:13,__skin1_CameraLocationOffsetZ:12,__skin1_CameraRotationOffsetX:2,__skin1_CameraRotationOffsetY:18,__skin1_CameraRotationOffsetZ:15 skipped= kept= offsets=402 hash=dcefe771c87c6cac
+INFO true __skin1_CameraLocationOffsetX 6 0 0 shake
+INFO true __skin1_CameraLocationOffsetY 13 0 0 shake
+INFO true __skin1_CameraLocationOffsetZ 12 0 0 shake
+INFO true __skin1_CameraRotationOffsetX 2 0 0 shake
+INFO true __skin1_CameraRotationOffsetY 18 0 0 shake
+INFO true __skin1_CameraRotationOffsetZ 15 0 0 shake
+RENAME __skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ hash=7bf68ca768782e1e
+INSPECT montage Location X:6:0:0:shake;Location Y:13:0:0:shake;Location Z:12:0:0:shake;Rotation X:2:0:0:shake;Rotation Y:18:0:0:shake;Rotation Z:15:0:0:shake names=
+FILE 105552_DevilChain_MT.uasset
+PARSE 60 13 22 5032
+ZERO false changed=0 curves=__skin1_CameraLocationOffsetX:10,__skin1_CameraLocationOffsetY:2,__skin1_CameraLocationOffsetZ:2,__skin1_CameraRotationOffsetX:4,__skin1_CameraRotationOffsetY:9,__skin1_CameraRotationOffsetZ:2 skipped= kept= offsets=180 hash=3961d5c2922b40dd
+INFO false __skin1_CameraLocationOffsetX 10 0 0 shake
+INFO false __skin1_CameraLocationOffsetY 2 0 0 shake
+INFO false __skin1_CameraLocationOffsetZ 2 0 0 shake
+INFO false __skin1_CameraRotationOffsetX 4 0 0 shake
+INFO false __skin1_CameraRotationOffsetY 9 0 0 shake
+INFO false __skin1_CameraRotationOffsetZ 2 0 0 shake
+ZERO true changed=0 curves=__skin1_CameraLocationOffsetX:10,__skin1_CameraLocationOffsetY:2,__skin1_CameraLocationOffsetZ:2,__skin1_CameraRotationOffsetX:4,__skin1_CameraRotationOffsetY:9,__skin1_CameraRotationOffsetZ:2 skipped= kept= offsets=180 hash=3961d5c2922b40dd
+INFO true __skin1_CameraLocationOffsetX 10 0 0 shake
+INFO true __skin1_CameraLocationOffsetY 2 0 0 shake
+INFO true __skin1_CameraLocationOffsetZ 2 0 0 shake
+INFO true __skin1_CameraRotationOffsetX 4 0 0 shake
+INFO true __skin1_CameraRotationOffsetY 9 0 0 shake
+INFO true __skin1_CameraRotationOffsetZ 2 0 0 shake
+RENAME __skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ hash=cccbafdfc9a12337
+INSPECT montage Location X:10:0:0:shake;Location Y:2:0:0:shake;Location Z:2:0:0:shake;Rotation X:4:0:0:shake;Rotation Y:9:0:0:shake;Rotation Z:2:0:0:shake names=
+FILE 105553_DevilThrow_Loop_MT.uasset
+PARSE 71 16 26 6011
+ZERO false changed=0 curves=__skin1_CameraLocationOffsetX:10,__skin1_CameraLocationOffsetY:9,__skin1_CameraLocationOffsetZ:10,__skin1_CameraRotationOffsetX:2,__skin1_CameraRotationOffsetY:16,__skin1_CameraRotationOffsetZ:17 skipped= kept= offsets=390 hash=c3c2940efc29b67f
+INFO false __skin1_CameraLocationOffsetX 10 0 0 shake
+INFO false __skin1_CameraLocationOffsetY 9 0 0 shake
+INFO false __skin1_CameraLocationOffsetZ 10 0 0 shake
+INFO false __skin1_CameraRotationOffsetX 2 0 0 shake
+INFO false __skin1_CameraRotationOffsetY 16 0 0 shake
+INFO false __skin1_CameraRotationOffsetZ 17 0 0 shake
+ZERO true changed=0 curves=__skin1_CameraLocationOffsetX:10,__skin1_CameraLocationOffsetY:9,__skin1_CameraLocationOffsetZ:10,__skin1_CameraRotationOffsetX:2,__skin1_CameraRotationOffsetY:16,__skin1_CameraRotationOffsetZ:17 skipped= kept= offsets=390 hash=c3c2940efc29b67f
+INFO true __skin1_CameraLocationOffsetX 10 0 0 shake
+INFO true __skin1_CameraLocationOffsetY 9 0 0 shake
+INFO true __skin1_CameraLocationOffsetZ 10 0 0 shake
+INFO true __skin1_CameraRotationOffsetX 2 0 0 shake
+INFO true __skin1_CameraRotationOffsetY 16 0 0 shake
+INFO true __skin1_CameraRotationOffsetZ 17 0 0 shake
+RENAME __skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ hash=a27e7e9a37912d5f
+INSPECT montage Location X:10:0:0:shake;Location Y:9:0:0:shake;Location Z:10:0:0:shake;Rotation X:2:0:0:shake;Rotation Y:16:0:0:shake;Rotation Z:17:0:0:shake names=
+FILE 105561_MT.uasset
+PARSE 61 11 18 4660
+ZERO false changed=0 curves=__skin1_CameraLocationOffsetX:11,__skin1_CameraLocationOffsetY:9,__skin1_CameraLocationOffsetZ:12,__skin1_CameraRotationOffsetX:2,__skin1_CameraRotationOffsetY:12,__skin1_CameraRotationOffsetZ:8 skipped= kept= offsets=330 hash=c2ca76e1b03fa18f
+INFO false __skin1_CameraLocationOffsetX 11 0 0 shake
+INFO false __skin1_CameraLocationOffsetY 9 0 0 shake
+INFO false __skin1_CameraLocationOffsetZ 12 0 0 shake
+INFO false __skin1_CameraRotationOffsetX 2 0 0 shake
+INFO false __skin1_CameraRotationOffsetY 12 0 0 shake
+INFO false __skin1_CameraRotationOffsetZ 8 0 0 shake
+ZERO true changed=0 curves=__skin1_CameraLocationOffsetX:11,__skin1_CameraLocationOffsetY:9,__skin1_CameraLocationOffsetZ:12,__skin1_CameraRotationOffsetX:2,__skin1_CameraRotationOffsetY:12,__skin1_CameraRotationOffsetZ:8 skipped= kept= offsets=330 hash=c2ca76e1b03fa18f
+INFO true __skin1_CameraLocationOffsetX 11 0 0 shake
+INFO true __skin1_CameraLocationOffsetY 9 0 0 shake
+INFO true __skin1_CameraLocationOffsetZ 12 0 0 shake
+INFO true __skin1_CameraRotationOffsetX 2 0 0 shake
+INFO true __skin1_CameraRotationOffsetY 12 0 0 shake
+INFO true __skin1_CameraRotationOffsetZ 8 0 0 shake
+RENAME __skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ hash=9f015cae4aa8d69e
+INSPECT montage Location X:11:0:0:shake;Location Y:9:0:0:shake;Location Z:12:0:0:shake;Rotation X:2:0:0:shake;Rotation Y:12:0:0:shake;Rotation Z:8:0:0:shake names=
+FILE syn_hold.uasset
+PARSE 51 10 20 4187
+ZERO false changed=0 curves= skipped= kept=__skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ offsets=0 hash=412e2245dc23804c
+INFO false __skin1_CameraLocationOffsetX 12 400 10 hold
+INFO false __skin1_CameraLocationOffsetY 6 400 10 hold
+INFO false __skin1_CameraLocationOffsetZ 7 400 10 hold
+INFO false __skin1_CameraRotationOffsetX 7 400 10 hold
+INFO false __skin1_CameraRotationOffsetY 7 400 10 hold
+INFO false __skin1_CameraRotationOffsetZ 11 400 10 hold
+ZERO true changed=0 curves= skipped= kept=__skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ offsets=0 hash=412e2245dc23804c
+INFO true __skin1_CameraLocationOffsetX 12 400 10 hold
+INFO true __skin1_CameraLocationOffsetY 6 400 10 hold
+INFO true __skin1_CameraLocationOffsetZ 7 400 10 hold
+INFO true __skin1_CameraRotationOffsetX 7 400 10 hold
+INFO true __skin1_CameraRotationOffsetY 7 400 10 hold
+INFO true __skin1_CameraRotationOffsetZ 11 400 10 hold
+RENAME __skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ hash=bc4a49c5c3244acb
+INSPECT montage Location X:12:400:10:hold;Location Y:6:400:10:hold;Location Z:7:400:10:hold;Rotation X:7:400:10:hold;Rotation Y:7:400:10:hold;Rotation Z:11:400:10:hold names=
+FILE syn_move.uasset
+PARSE 51 10 20 4187
+ZERO false changed=104 curves=__skin1_CameraLocationOffsetX:12,__skin1_CameraLocationOffsetY:6 skipped= kept=__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ offsets=110 hash=d52786d8030aa45a
+INFO false __skin1_CameraLocationOffsetX 12 70 1.5 move
+INFO false __skin1_CameraLocationOffsetY 6 70 1.5 move
+INFO false __skin1_CameraLocationOffsetZ 7 70 1.5 hold
+INFO false __skin1_CameraRotationOffsetX 7 70 1.5 hold
+INFO false __skin1_CameraRotationOffsetY 7 70 1.5 hold
+INFO false __skin1_CameraRotationOffsetZ 11 70 1.5 hold
+ZERO true changed=0 curves= skipped= kept=__skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ offsets=0 hash=46462e33b7917196
+INFO true __skin1_CameraLocationOffsetX 12 70 1.5 move
+INFO true __skin1_CameraLocationOffsetY 6 70 1.5 move
+INFO true __skin1_CameraLocationOffsetZ 7 70 1.5 hold
+INFO true __skin1_CameraRotationOffsetX 7 70 1.5 hold
+INFO true __skin1_CameraRotationOffsetY 7 70 1.5 hold
+INFO true __skin1_CameraRotationOffsetZ 11 70 1.5 hold
+RENAME __skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ hash=bc4a49c5c3244acb
+INSPECT montage Location X:12:70:1.5:move;Location Y:6:70:1.5:move;Location Z:7:70:1.5:hold;Rotation X:7:70:1.5:hold;Rotation Y:7:70:1.5:hold;Rotation Z:11:70:1.5:hold names=
+FILE syn_shake.uasset
+PARSE 51 10 20 4187
+ZERO false changed=285 curves=__skin1_CameraLocationOffsetX:12,__skin1_CameraLocationOffsetY:6,__skin1_CameraLocationOffsetZ:7,__skin1_CameraRotationOffsetX:7,__skin1_CameraRotationOffsetY:7,__skin1_CameraRotationOffsetZ:11 skipped= kept= offsets=306 hash=69db7c1a2d64012
+INFO false __skin1_CameraLocationOffsetX 12 60 2.75 shake
+INFO false __skin1_CameraLocationOffsetY 6 60 1.25 shake
+INFO false __skin1_CameraLocationOffsetZ 7 60 1.5 shake
+INFO false __skin1_CameraRotationOffsetX 7 60 1.5 shake
+INFO false __skin1_CameraRotationOffsetY 7 60 1.5 shake
+INFO false __skin1_CameraRotationOffsetZ 11 60 2.5 shake
+ZERO true changed=285 curves=__skin1_CameraLocationOffsetX:12,__skin1_CameraLocationOffsetY:6,__skin1_CameraLocationOffsetZ:7,__skin1_CameraRotationOffsetX:7,__skin1_CameraRotationOffsetY:7,__skin1_CameraRotationOffsetZ:11 skipped= kept= offsets=306 hash=69db7c1a2d64012
+INFO true __skin1_CameraLocationOffsetX 12 60 2.75 shake
+INFO true __skin1_CameraLocationOffsetY 6 60 1.25 shake
+INFO true __skin1_CameraLocationOffsetZ 7 60 1.5 shake
+INFO true __skin1_CameraRotationOffsetX 7 60 1.5 shake
+INFO true __skin1_CameraRotationOffsetY 7 60 1.5 shake
+INFO true __skin1_CameraRotationOffsetZ 11 60 2.5 shake
+RENAME __skin1_CameraLocationOffsetX,__skin1_CameraLocationOffsetY,__skin1_CameraLocationOffsetZ,__skin1_CameraRotationOffsetX,__skin1_CameraRotationOffsetY,__skin1_CameraRotationOffsetZ hash=bc4a49c5c3244acb
+INSPECT montage Location X:12:60:2.75:shake;Location Y:6:60:1.25:shake;Location Z:7:60:1.5:shake;Rotation X:7:60:1.5:shake;Rotation Y:7:60:1.5:shake;Rotation Z:11:60:2.5:shake names=
