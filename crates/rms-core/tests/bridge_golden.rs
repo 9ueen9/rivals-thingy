@@ -8,7 +8,7 @@ mod support;
 
 fn sorted(v: &V) -> V { match v { V::Obj(o) => { let mut o: Vec<(String, V)> = o.iter().map(|(k, x)| (k.clone(), sorted(x))).collect(); o.sort_by(|a, b| a.0.cmp(&b.0)); V::Obj(o) } V::Arr(a) => V::Arr(a.iter().map(sorted).collect()), x => x.clone() } }
 fn subst(v: &V, t: &str, o: &str) -> V { match v { V::Str(s) => V::Str(s.replace("$T", t).replace("$O", o)), V::Obj(m) => V::Obj(m.iter().map(|(k, x)| (k.clone(), subst(x, t, o))).collect()), V::Arr(a) => V::Arr(a.iter().map(|x| subst(x, t, o)).collect()), x => x.clone() } }
-fn back(v: &V, t: &str, o: &str) -> V { match v { V::Str(s) => V::Str(s.replace(t, "$T").replace(o, "$O")), V::Obj(m) => V::Obj(m.iter().map(|(k, x)| (k.clone(), back(x, t, o))).collect()), V::Arr(a) => V::Arr(a.iter().map(|x| back(x, t, o)).collect()), x => x.clone() } }
+fn back(v: &V, t: &str, o: &str) -> V { match v { V::Str(s) => V::Str(s.replace(t, "$T").replace(o, "$O").replace('\\', "/")), V::Obj(m) => V::Obj(m.iter().map(|(k, x)| (k.clone(), back(x, t, o))).collect()), V::Arr(a) => V::Arr(a.iter().map(|x| back(x, t, o)).collect()), x => x.clone() } }
 
 #[test]
 fn answers_like_the_python_bridge() {
