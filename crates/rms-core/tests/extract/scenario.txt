@@ -1,0 +1,33 @@
+game ok
+list
+cache new
+base 1
+base 1
+unprune
+base 1
+hero 1011 1
+hero 1011 1
+hero 1012 3
+fresh
+cache new
+base 3
+hero 1011 3
+base 3 force
+fresh
+addcontainer pakchunk11-Windows.utoc
+fresh
+base 3
+hero 1011 1
+cache new
+hero 1011 1
+game failone
+cache new
+base 3
+base 1
+game allfail
+cache new
+base 1
+game empty
+cache new
+base 1
+fresh

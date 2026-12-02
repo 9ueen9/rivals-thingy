@@ -1,0 +1,37 @@
+natural pakchunk0-Windows pakchunk0-Windows_1_P
+natural pakchunk0-Windows_2_P pakchunk0-Windows_1_P
+natural pakchunk10-Windows pakchunk2-Windows
+natural pakchunk2-Windows pakchunk10-Windows
+natural Pakchunk2-Windows pakchunk2-windows
+natural a b
+natural b a
+natural a1 a
+natural a a1
+natural pakchunk0 pakchunk0-Windows
+natural x007 x7
+natural x9y x10y
+skip pakchunkUI-Windows
+skip pakchunkui_x
+skip pakchunkUI
+skip pakchunkUIx
+skip pakchunkMap-Windows
+skip pakchunkMap12-Windows
+skip pakchunkMap12x
+skip pakchunkMapx
+skip pakchunkCommon-Windows
+skip pakchunkWwise_1_P
+skip pakchunkHQ
+skip pakchunkHQ2
+skip pakchunk0-Windows
+skip pakchunkLocres-Windows
+skip pakchunkMovies-Windows
+skip pakchunkShaderAsset-Windows
+skip pakchunkVFX-Windows_2_P
+skip pakchunkEnv_x
+skip xpakchunkUI
+key Marvel/Content/X/1011001_ChildBP.uasset
+key Marvel\Content\X\1011001_ChildBP.UEXP
+key a/B/c.UBULK
+key a/b/c.umap
+key a/b/c.txt
+key a/b/c.uptnl

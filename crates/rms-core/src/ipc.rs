@@ -1,0 +1,224 @@
+//! The app's own side of the UI <-> core wire (port of core.js + the shared handlers of main.js). The UI calls `window.api.x()`; the shim turns that into
+//! `handle("<channel>", "<json array of arguments>")` and gets JSON text back, the same channels the Electron app used (see app/preload.js).
+//! A handler that fails answers `{"error": "..."}` like the Electron one, so the pages show the message. Channels not ported yet answer "not ported yet: <channel>".
+use crate::cli;
+use crate::extract;
+use crate::json::{self, V};
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+
+/// Where things live. Portable layout: `<exe folder>/{ui, tools, engine}`; `app_dir` is the UI folder (tools are looked up next to it, like Electron's app/../tools).
+#[derive(Clone, Debug)]
+pub struct Paths { pub data_dir: PathBuf, pub app_data: PathBuf, pub app_dir: PathBuf, pub exe_dir: PathBuf, pub resources: Option<PathBuf>, pub version: String }
+
+pub const PAGES: [(&str, &str, bool); 6] = [("swapper", "Skin Swap", false), ("noimpact", "No Impact", false), ("noshake", "No Shake", false), ("hitmarker", "Hitmarker", false), ("conflicts", "Conflicts", false), ("settings", "Settings", true)];
+const KNOWN_GAME_DIRS: [&str; 7] = ["C:\\Program Files (x86)\\Steam\\steamapps\\common\\MarvelRivals", "C:\\Program Files\\Steam\\steamapps\\common\\MarvelRivals", "D:\\SteamLibrary\\steamapps\\common\\MarvelRivals", "E:\\SteamLibrary\\steamapps\\common\\MarvelRivals", "D:\\Steam\\steamapps\\common\\MarvelRivals", "C:\\Program Files\\Epic Games\\MarvelRivals", "D:\\Epic Games\\MarvelRivals"];
+const PINNED_BUILD: &str = "4042190";
+
+pub fn defaults() -> V {
+    let s = |x: &str| V::s(x); let o = |v: Vec<(&str, V)>| V::obj_of(v);
+    V::obj_of(vec![
+        ("accent", s("#ffffff")), ("theme", s("default")), ("zoom", V::Int(1)), ("logOpen", V::Bool(true)), ("logHeight", V::Int(188)), ("tab", s("swapper")),
+        ("speed", s("balanced")), ("cfAfterBuild", V::Bool(false)), ("cliDir", s("")), ("gameRoot", s("")), ("usmap", s("")),
+        ("keepBackup", V::Bool(true)), ("backupDir", s("")), ("verify", V::Bool(true)), ("obfuscate", V::Bool(true)), ("refraction", V::Bool(false)),
+        ("ids", s("")), ("autoUpdateIds", V::Bool(true)), ("outDir", s("")), ("pythonPath", s("")), ("hero", s("")), ("skin", s("")), ("target", s("001")), ("sfx", s("same")), ("swOtherSkin", V::Bool(false)), ("testBuild", V::Bool(false)), ("swPrefix", s("")), ("usmapNewest", V::Bool(false)),
+        ("source", s("game")), ("vanilla", s("")), ("install", V::Bool(true)), ("keepLoose", V::Bool(false)),
+        ("modName", s("zNoImpact_9999999_P")), ("keywords", V::strs(&["Hit"])), ("nonAbility", V::strs(&["MVP", "Chronovium", "Lobby", "Emote", "Activity", "GameMode"])), ("navOpen", o(vec![("heroes", V::Bool(true)), ("unnamed", V::Bool(true)), ("other", V::Bool(true))])),
+        ("nsModName", s("zzNoShake_9999999_P")), ("nsAutoRun", V::Bool(false)), ("nsAutoSfx", V::Bool(true)), ("nsSfxCheck", V::Bool(true)), ("heroW", V::Int(0)), ("rightW", V::Int(0)), ("niEnabled", V::Bool(false)), ("pagesOff", V::Null), ("pagesOrder", V::Null), ("swSeen", V::Null), ("nsSeen", V::Null), ("swAuto", V::Bool(false)), ("niAuto", V::Bool(false)), ("niOther", V::Bool(false)), ("hmAuto", V::Bool(false)), ("nsHeroes", V::strs(&["1059", "1041", "1057", "1031", "1055"])), ("nsOff", V::Arr(vec![])), ("nsHeroOff", V::Arr(vec![])), ("nsInterp", V::Bool(true)), ("nsKeepOpen", V::Bool(false)), ("nsInterpZero", V::Arr(vec![])), ("nsInterpHeroZero", V::Arr(vec![])),
+        ("swMvpName", s("zMvpScenes_9999999_P")), ("hmInstall", V::Bool(true)),
+    ])
+}
+fn set(o: &mut V, k: &str, v: V) { if let V::Obj(m) = o { if let Some(e) = m.iter_mut().find(|(a, _)| a == k) { e.1 = v } else { m.push((k.to_string(), v)) } } }
+fn exists(p: &Path) -> bool { p.exists() }
+/// path.join()'s tidy-up: "a/b/../c" -> "a/c" (no disk access)
+pub fn lex(p: PathBuf) -> PathBuf {
+    use std::path::Component::*; let mut o = PathBuf::new();
+    for c in p.components() { match c { CurDir => {} ParentDir => { if !o.pop() { o.push(".."); } } c => o.push(c.as_os_str()) } } o
+}
+fn sstr(v: &V, k: &str) -> String { v.get(k).and_then(|x| x.str()).unwrap_or("").to_string() }
+
+// ---------------------------------------------------------------- .usmap file names (lib/usmap.js)
+/// build number in a file name: 5.3.2-4042190+++depot_marvel+S11.0_release-Marvel.usmap -> 4042190 (0 when there is none); /(?:^|[^0-9])5\.3\.2-?(\d{6,8})/
+pub fn build_of(name: &str) -> u64 {
+    let b = name.as_bytes(); let pat = b"5.3.2";
+    for i in 0..b.len() {
+        if !b[i..].starts_with(pat) { continue; }
+        if i > 0 && b[i - 1].is_ascii_digit() { continue; }
+        let mut j = i + pat.len(); if b.get(j) == Some(&b'-') { j += 1; }
+        let k = j; while j < b.len() && j - k < 8 && b[j].is_ascii_digit() { j += 1; }
+        if j - k >= 6 { return name[k..j].parse().unwrap_or(0); }
+        // `-?` is optional: when the dash was taken but too few digits follow, the engine retries without the dash (then a digit must follow directly, which "-" is not)
+    }
+    0
+}
+/// the newest of a list of file names: highest build, a plain one before a "+PY" copy of the same build, never a "PY_" file
+pub fn newest(names: &[String], skip: &std::collections::HashSet<String>) -> String {
+    let mut ok: Vec<&String> = names.iter().filter(|n| n.to_lowercase().ends_with(".usmap") && !n.to_lowercase().starts_with("py_") && build_of(n) != 0 && !skip.contains(*n)).collect();
+    ok.sort_by(|a, b| build_of(b).cmp(&build_of(a)).then((a.to_lowercase().contains("+py") as u8).cmp(&(b.to_lowercase().contains("+py") as u8))).then(a.cmp(b)));
+    ok.first().map(|s| s.to_string()).unwrap_or_default()
+}
+fn newest_in(dir: &Path, skip: &std::collections::HashSet<String>) -> String {
+    let Ok(rd) = fs::read_dir(dir) else { return String::new() };
+    let names: Vec<String> = rd.flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect(); let n = newest(&names, skip);
+    if n.is_empty() { String::new() } else { dir.join(n).to_string_lossy().to_string() }
+}
+
+/// JS-compatible number of CPUs
+pub fn cpus() -> usize { std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4) }
+pub fn job_limit(speed: &str) -> usize { let n = cpus().max(2); match speed { "light" => 1, "fast" => 8.min(3.max(n / 2)), _ => 4.min(2.max(n / 4)) } }
+
+pub struct App { pub paths: Paths, tools_dir_: PathBuf, engine_dir_: PathBuf, pub emit: Arc<dyn Fn(&str, &str) + Send + Sync>, tab: Mutex<String>, side: Mutex<i64>, cli_ver: Mutex<std::collections::HashMap<String, String>> }
+
+impl App {
+    pub fn new(paths: Paths, emit: Arc<dyn Fn(&str, &str) + Send + Sync>) -> App { let mut a = App { tools_dir_: PathBuf::new(), engine_dir_: PathBuf::new(), paths, emit, tab: Mutex::new(String::new()), side: Mutex::new(208), cli_ver: Mutex::new(Default::default()) }; a.tools_dir_ = a.find_tools_dir(); a.engine_dir_ = a.find_engine_dir(); a.apply_speed(); a }
+    pub fn user_dir(&self) -> &Path { &self.paths.data_dir }
+    fn settings_file(&self) -> PathBuf { self.paths.data_dir.join("settings.json") }
+    pub fn crash_log(&self, msg: &str) { let _ = fs::create_dir_all(&self.paths.data_dir); if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(self.paths.data_dir.join("crash.log")) { use std::io::Write; let _ = writeln!(f, "{} {}", extract::iso_now(), msg); } }
+    pub fn read_json(&self, f: &Path) -> V { fs::read_to_string(f).ok().and_then(|t| json::parse(&t).ok()).unwrap_or(V::Null) }
+    pub fn write_json(&self, f: &Path, v: &V) { if let Some(d) = f.parent() { let _ = fs::create_dir_all(d); } if let Err(e) = fs::write(f, v.pretty()) { self.crash_log(&format!("write {} {e}", f.display())); } }
+
+    pub fn load_settings(&self) -> V {
+        let mut s = defaults(); if let V::Obj(m) = self.read_json(&self.settings_file()) { for (k, v) in m { set(&mut s, &k, v); } } s
+    }
+    pub fn save_settings(&self, patch: &V) -> V {
+        let mut s = self.load_settings(); for (k, v) in patch.obj() { set(&mut s, k, v.clone()); }
+        self.write_json(&self.settings_file(), &s); if patch.get("speed").is_some() { self.apply_speed_of(&s); } s
+    }
+    fn apply_speed_of(&self, s: &V) { let sp = sstr(s, "speed"); cli::set_limits(Some(job_limit(&sp)), Some(sp != "fast")); }
+    pub fn apply_speed(&self) { let s = self.load_settings(); self.apply_speed_of(&s); }
+
+    // ------------------------------------------------------------ rivals-cli environment
+    /// like TOOLS_DIR in core.js: looked up once, when the app starts
+    fn tools_dir(&self) -> PathBuf { self.tools_dir_.clone() }
+    fn find_tools_dir(&self) -> PathBuf {
+        let mut c: Vec<PathBuf> = vec![]; if let Some(r) = &self.paths.resources { c.push(r.join("tools")); } else { c.push(PathBuf::from("tools")); }
+        c.push(lex(self.paths.app_dir.join("..").join("tools"))); c.push(lex(self.paths.app_dir.join("..").join("..").join("tools")));
+        if let Some(p) = c.iter().find(|p| exists(&p.join("rivals-cli.exe"))) { return p.clone(); }
+        let mut d: Vec<PathBuf> = vec![]; if let Some(r) = &self.paths.resources { d.push(r.join("tools")); } else { d.push(PathBuf::from("tools")); } d.push(lex(self.paths.app_dir.join("..").join("tools")));
+        d.into_iter().find(|p| exists(p)).unwrap_or_default()
+    }
+    fn find_cli_exe(&self, s: &V) -> String {
+        let ed = &self.paths.exe_dir; let mut dirs: Vec<PathBuf> = vec![]; let cd = sstr(s, "cliDir");
+        if !cd.is_empty() { dirs.push(PathBuf::from(cd)); } let t = self.tools_dir(); if !t.as_os_str().is_empty() { dirs.push(t); }
+        dirs.push(ed.join("resources").join("tools")); dirs.push(ed.join("tools")); dirs.push(lex(self.paths.app_dir.join("..").join("tools")));
+        for d in dirs { let ds = d.to_string_lossy().to_lowercase(); if ds.ends_with(".exe") && exists(&d) { return d.to_string_lossy().to_string(); } let e = d.join("rivals-cli.exe"); if exists(&e) { return e.to_string_lossy().to_string(); } }
+        String::new()
+    }
+    pub fn usmap_dir(&self) -> PathBuf { self.paths.data_dir.join("MRSwapperData").join("usmap") }
+    fn usmap_bad(&self) -> std::collections::HashSet<String> { self.read_json(&self.usmap_dir().join("meta.json")).get("bad").map(|b| b.obj().iter().map(|(k, _)| k.clone()).collect()).unwrap_or_default() }
+    fn bundled_usmap(&self, s: &V) -> String {
+        let mut dirs: Vec<PathBuf> = vec![]; let mut cand = vec![self.tools_dir(), lex(self.paths.app_dir.join("..").join("tools"))]; if let Some(r) = &self.paths.resources { cand.push(r.join("tools")); } else { cand.push(PathBuf::from("tools")); }
+        for d in cand { if d.as_os_str().is_empty() || !exists(&d) { continue; } let r = fs::canonicalize(&d).unwrap_or(d); if !dirs.contains(&r) { dirs.push(r); } }
+        let mut all: Vec<(String, String)> = vec![];
+        for d in &dirs { if let Ok(rd) = fs::read_dir(d) { for e in rd.flatten() { let n = e.file_name().to_string_lossy().to_string(); if n.to_lowercase().ends_with(".usmap") { all.push((n.clone(), d.join(&n).to_string_lossy().to_string())); } } } }
+        if s.get("usmapNewest").and_then(|x| x.bool()) != Some(true) { if let Some(p) = all.iter().find(|x| x.0.contains(PINNED_BUILD)) { return p.1.clone(); } }
+        let names: Vec<String> = all.iter().map(|x| x.0.clone()).collect(); let best = newest(&names, &Default::default());
+        if let Some(h) = all.iter().find(|x| x.0 == best) { return h.1.clone(); }
+        all.sort_by(|a, b| a.0.cmp(&b.0)); all.pop().map(|x| x.1).unwrap_or_default()
+    }
+    fn pick_usmap(&self, s: &V) -> (String, &'static str) {
+        let b = self.bundled_usmap(s); let d = if s.get("usmapNewest").and_then(|x| x.bool()) != Some(true) { String::new() } else { newest_in(&self.usmap_dir(), &self.usmap_bad()) };
+        if !d.is_empty() && (b.is_empty() || build_of(&d) > build_of(&b)) { return (d, "downloaded"); }
+        if b.is_empty() { (String::new(), "") } else { (b, "bundled") }
+    }
+    /// the version rivals-cli reports (--version), remembered per file; "" when it cannot be read
+    fn cli_version(&self, exe: &str) -> String {
+        if exe.is_empty() { return String::new(); }
+        let Ok(m) = fs::metadata(exe) else { return String::new() };
+        let key = format!("{exe}|{}|{:?}", m.len(), m.modified().ok()); if let Some(v) = self.cli_ver.lock().unwrap().get(&key) { return v.clone(); }
+        let mut v = String::new();
+        if let Ok(mut ch) = std::process::Command::new(exe).arg("--version").stdin(std::process::Stdio::null()).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::null()).spawn() {
+            use std::io::Read; let mut so = ch.stdout.take().unwrap(); let t = std::thread::spawn(move || { let mut b = vec![]; let _ = so.read_to_end(&mut b); b });
+            let t0 = std::time::Instant::now(); loop { match ch.try_wait() { Ok(Some(_)) => break, Ok(None) if t0.elapsed().as_millis() < 4000 => std::thread::sleep(std::time::Duration::from_millis(10)), _ => { let _ = ch.kill(); let _ = ch.wait(); break; } } }
+            let out = String::from_utf8_lossy(&t.join().unwrap_or_default()).to_string();
+            let b = out.as_bytes(); 'f: for i in 0..b.len() { if !b[i].is_ascii_digit() { continue; } let mut j = i; let mut parts = 0; loop { let k = j; while j < b.len() && b[j].is_ascii_digit() { j += 1; } if j == k { break; } parts += 1; if parts == 3 { v = out[i..j].to_string(); break 'f; } if b.get(j) == Some(&b'.') { j += 1; } else { break; } } }
+        }
+        self.cli_ver.lock().unwrap().insert(key, v.clone()); v
+    }
+    pub fn env(&self) -> V {
+        let s = self.load_settings(); let tk = self.read_json(&self.paths.app_data.join("rivals-toolkit").join("settings.json")); let exe = self.find_cli_exe(&s);
+        let is_game = |r: &str| !r.is_empty() && exists(&extract::paks_dir(r));
+        let sg = sstr(&s, "gameRoot"); let tg = sstr(&tk, "game_path");
+        let mut game_root = if !sg.is_empty() { sg.clone() } else { tg.clone() }; let mut game_from = if !sg.is_empty() { "settings" } else if !tg.is_empty() { "toolkit" } else { "" };
+        if !is_game(&game_root) { if let Some(g) = KNOWN_GAME_DIRS.iter().find(|d| is_game(d)) { if sg.is_empty() { game_root = g.to_string(); game_from = "auto"; } } }
+        let su = sstr(&s, "usmap"); let mut usmap = su.clone(); let mut usmap_from = if su.is_empty() { "" } else { "settings" };
+        if usmap.is_empty() || !exists(Path::new(&usmap)) {
+            let (f, from) = self.pick_usmap(&s); usmap = f; usmap_from = from;
+            if usmap.is_empty() { let tu = sstr(&tk, "usmap_path"); if !tu.is_empty() && exists(Path::new(&tu)) { usmap = tu; usmap_from = "toolkit"; } }
+        }
+        let mods_dir = if game_root.is_empty() { String::new() } else { Path::new(&game_root).join("MarvelGame").join("Marvel").join("Content").join("Paks").join("~mods").to_string_lossy().to_string() };
+        let bad: Vec<V> = self.read_json(&self.usmap_dir().join("meta.json")).get("bad").map(|b| b.obj().iter().map(|(n, why)| V::obj_of(vec![("name", V::s(n)), ("why", why.clone())])).collect()).unwrap_or_default();
+        V::obj_of(vec![("exe", V::s(&exe)), ("exeFound", V::Bool(!exe.is_empty())), ("cliVersion", V::s(&self.cli_version(&exe))), ("gameRoot", V::s(&game_root)), ("gameFrom", V::s(game_from)), ("gameFound", V::Bool(is_game(&game_root))),
+            ("usmap", V::s(&usmap)), ("usmapFrom", V::s(usmap_from)), ("usmapFound", V::Bool(!usmap.is_empty() && exists(Path::new(&usmap)))), ("modsDir", V::s(&mods_dir)),
+            ("usmapBad", V::Arr(bad)), ("modsFound", V::Bool(!mods_dir.is_empty() && exists(Path::new(&mods_dir)))),
+            ("oodle", V::Bool(!exe.is_empty() && exists(&Path::new(&exe).parent().unwrap_or(Path::new("")).join("oo2core_9_win64.dll")))),
+            ("fromToolkit", V::obj_of(vec![("gameRoot", V::Bool(game_from == "toolkit")), ("usmap", V::Bool(usmap_from == "toolkit"))]))])
+    }
+
+    // ------------------------------------------------------------ pages
+    fn page_off(&self, s: &V, id: &str) -> bool { match s.get("pagesOff") { Some(V::Arr(a)) => a.iter().any(|x| x.str() == Some(id)), _ => id == "noimpact" && s.get("niEnabled").and_then(|x| x.bool()) != Some(true) } }
+    fn ordered(&self, s: &V) -> Vec<(&'static str, &'static str, bool)> {
+        let order: Vec<String> = match s.get("pagesOrder") { Some(V::Arr(a)) => a.iter().map(|x| x.str().unwrap_or("").to_string()).collect(), _ => vec![] };
+        let rank = |id: &str| order.iter().position(|x| x == id).map(|i| i as i64).unwrap_or(999);
+        let mut v: Vec<(usize, (&'static str, &'static str, bool))> = PAGES.iter().cloned().enumerate().collect(); v.sort_by_key(|(i, p)| (rank(p.0), *i)); v.into_iter().map(|x| x.1).collect()
+    }
+    fn page_v(p: &(&str, &str, bool)) -> V { let mut o = vec![("id", V::s(p.0)), ("label", V::s(p.1))]; if p.2 { o.push(("bottom", V::Bool(true))); } V::obj_of(o) }
+    fn extras(&self, feature: &str) -> Vec<(&'static str, V)> {
+        let u = self.paths.data_dir.join("MRSwapperData"); let ps = |p: PathBuf| V::s(&p.to_string_lossy());
+        match feature {
+            "swapper" => vec![("engineDir", ps(self.engine_dir())), ("toolsDir", ps(self.tools_dir())), ("cacheDir", ps(u.join("game-extract")))],
+            "settings" => vec![("cacheDir", ps(u.join("game-extract"))), ("hmCacheDir", ps(u.join("hm-game-extract")))],
+            _ => vec![],
+        }
+    }
+    pub fn engine_dir(&self) -> PathBuf { self.engine_dir_.clone() }
+    fn find_engine_dir(&self) -> PathBuf {
+        let mut c: Vec<PathBuf> = vec![]; if let Some(r) = &self.paths.resources { c.push(r.join("engine")); } else { c.push(PathBuf::from("engine")); }
+        c.push(lex(self.paths.app_dir.join("..").join("engine"))); c.push(lex(self.paths.app_dir.join("..").join("..").join("engine")));
+        c.iter().find(|p| exists(&p.join("bridge.py")) || exists(&p.join("rms-bridge.exe")) || exists(&p.join("rms-bridge"))).cloned().unwrap_or_else(|| lex(self.paths.app_dir.join("..").join("engine")))
+    }
+    pub fn settings_get(&self, feature: &str) -> V {
+        let base = self.load_settings(); let ord = self.ordered(&base); let mut s = base.clone();
+        set(&mut s, "version", V::s(&self.paths.version));
+        set(&mut s, "pages", V::Arr(ord.iter().filter(|p| p.2 || !self.page_off(&base, p.0)).map(App::page_v).collect()));
+        set(&mut s, "allPages", V::Arr(ord.iter().filter(|p| p.0 != "settings").map(|p| V::obj_of(vec![("id", V::s(p.0)), ("label", V::s(p.1)), ("on", V::Bool(!self.page_off(&base, p.0)))])).collect()));
+        for (k, v) in self.extras(feature) { set(&mut s, k, v); }
+        s
+    }
+    pub fn settings_set(&self, patch: &V) -> V {
+        let before = self.load_settings(); let s = self.save_settings(patch);
+        let changed: Vec<V> = patch.obj().iter().filter(|(k, _)| before.get(k).map(|x| x.dump()) != s.get(k).map(|x| x.dump())).map(|(k, _)| V::s(k)).collect();
+        if !changed.is_empty() { (self.emit)("settings:changed", &V::Arr(changed).dump()); }
+        s
+    }
+
+    // ------------------------------------------------------------ the wire
+    /// channel + a JSON array of arguments -> JSON text (an object with "error" when the handler fails)
+    pub fn handle(&self, channel: &str, args: &str) -> String {
+        let a = match json::parse(args) { Ok(V::Arr(a)) => a, Ok(V::Null) => vec![], Ok(v) => vec![v], Err(e) => return V::obj_of(vec![("error", V::s(&format!("bad arguments for {channel}: {e}")))]).dump() };
+        match self.route(channel, &a) { Ok(v) => v.dump(), Err(e) => { self.crash_log(&format!("{channel} {e}")); V::obj_of(vec![("error", V::s(&e))]).dump() } }
+    }
+    fn arg<'a>(a: &'a [V], i: usize) -> &'a V { static NULL: V = V::Null; a.get(i).unwrap_or(&NULL) }
+    fn route(&self, ch: &str, a: &[V]) -> Result<V, String> {
+        let a0 = App::arg(a, 0);
+        Ok(match ch {
+            "settings:get" => self.settings_get(a0.str().unwrap_or("")),
+            "settings:set" => self.settings_set(a0),
+            "env:get" => self.env(),
+            "view:bg" => V::Bool(true),
+            "scan:refresh" => V::obj_of(vec![("state", V::s("idle"))]),
+            "layout:get" => V::obj_of(vec![("side", V::Int(*self.side.lock().unwrap()))]),
+            "shell:side" => { let w = (a0.int().unwrap_or(208)).clamp(56, 208); *self.side.lock().unwrap() = w; (self.emit)("layout", &V::obj_of(vec![("side", V::Int(w))]).dump()); V::Null }
+            "shell:tab:get" => { let t = self.tab.lock().unwrap().clone(); if t.is_empty() { V::s(&sstr(&self.load_settings(), "tab")) } else { V::s(&t) } }
+            "shell:tab:set" => { let s = self.load_settings(); let want = a0.str().unwrap_or(""); let ord = self.ordered(&s); let ok = |id: &str| ord.iter().any(|p| p.0 == id) && (id == "settings" || !self.page_off(&s, id));
+                let id = if ok(want) { want.to_string() } else { ord.iter().find(|p| ok(p.0)).map(|p| p.0).unwrap_or("swapper").to_string() };
+                *self.tab.lock().unwrap() = id.clone(); self.save_settings(&V::obj_of(vec![("tab", V::s(&id))])); (self.emit)("shell:tab", &V::obj_of(vec![("tab", V::s(&id))]).dump()); V::s(&id) }
+            "fs:exists" => V::Bool(!a0.str().unwrap_or("").is_empty() && exists(Path::new(a0.str().unwrap_or("")))),
+            "app:datadir" => V::s(&self.paths.data_dir.to_string_lossy()),
+            "speed:info" => { let sp = { let s = sstr(&self.load_settings(), "speed"); if s.is_empty() { "balanced".to_string() } else { s } };
+                V::obj_of(vec![("speed", V::s(&sp)), ("limits", V::obj_of(vec![("light", V::Int(job_limit("light") as i64)), ("balanced", V::Int(job_limit("balanced") as i64)), ("fast", V::Int(job_limit("fast") as i64))])), ("cpus", V::Int(cpus() as i64))]) }
+            _ => return Err(format!("not ported yet: {ch}")),
+        })
+    }
+}

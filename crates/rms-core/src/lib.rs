@@ -11,3 +11,7 @@ pub mod swap;
 pub mod json;
 pub mod tables;
 pub mod bridge;
+pub mod sha1;
+pub mod cli;
+pub mod extract;
+pub mod ipc;

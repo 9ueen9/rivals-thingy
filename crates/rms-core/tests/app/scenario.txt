@@ -1,0 +1,79 @@
+## nothing installed
+env
+get swapper
+load
+## first save creates the file
+save {"accent":"#ff0000","zoom":1.1,"keywords":["Hit","Fx"],"pagesOff":["noimpact"],"navOpen":{"heroes":false,"x":[]}}
+file
+load
+get settings
+save {"speed":"fast","pagesOrder":["settings","conflicts","swapper"],"niEnabled":true}
+get swapper
+## settings:set reports what changed
+set {"accent":"#ff0000","theme":"glass"}
+set {"zoom":1,"speed":"balanced","brandNew":{"a":1}}
+set {}
+tab-set noshake
+tab-set bogus
+tab-set settings
+tab-get
+## damaged / odd settings files
+settings-file {not json
+load
+settings-file null
+load
+settings-file {"tab":"conflicts","zoom":0.5,"extra":null}
+get shell
+file
+## tools: the bundled ones, the pinned mappings build, the newest one
+mk tools/rivals-cli.exe not an exe
+mk tools/oo2core_9_win64.dll x
+mk tools/5.3.2-3962284depot_marvelS10.5_release-Marvel.usmap a
+mk tools/5.3.2-4042190depot_marvelS11.0_release-Marvel.usmap b
+mk tools/PY_5.3.2-4999999depot.usmap c
+mk tools/5.3.2-4100000+PY.usmap d
+mk tools/readme.txt e
+env
+save {"usmapNewest":true}
+env
+save {"usmapNewest":false,"usmap":"$R/tools/5.3.2-3962284depot_marvelS10.5_release-Marvel.usmap"}
+env
+save {"usmap":"$R/does-not-exist.usmap"}
+env
+get swapper
+## a downloaded mappings file, a rejected one
+mk userData/MRSwapperData/usmap/5.3.2-4200000depot.usmap f
+mk userData/MRSwapperData/usmap/5.3.2-4300000depot.usmap g
+mk userData/MRSwapperData/usmap/meta.json {"bad":{"5.3.2-4300000depot.usmap":"unknown block"},"v":"1"}
+save {"usmap":"","usmapNewest":true}
+env
+save {"usmapNewest":false}
+env
+## the game folder: settings, toolkit, auto-detect order
+mkdir game/MarvelGame/Marvel/Content/Paks/~mods
+mkdir game2/MarvelGame/Marvel/Content/Paks
+save {"gameRoot":"$R/game"}
+env
+save {"gameRoot":"$R/nowhere"}
+env
+save {"gameRoot":""}
+mk appData/rivals-toolkit/settings.json {"game_path":"$R/game2","usmap_path":"$R/tools/readme.txt"}
+env
+mk appData/rivals-toolkit/settings.json {"game_path":"$R/missing"}
+env
+rmr tools
+env
+mk appData/rivals-toolkit/settings.json {"usmap_path":"$R/appData/rivals-toolkit/settings.json"}
+env
+## a cli folder from the settings, an .exe path
+mk mytools/rivals-cli.exe z
+save {"cliDir":"$R/mytools"}
+env
+mk direct.exe z
+save {"cliDir":"$R/direct.exe"}
+env
+save {"cliDir":"$R/direct.exe.missing"}
+env
+## engine folder
+mk engine/bridge.py x
+get swapper

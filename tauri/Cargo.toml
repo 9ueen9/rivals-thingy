@@ -1,0 +1,23 @@
+# The Tauri build of Rivals Mods Suite. Kept OUT of the main workspace (the workspace only holds the std-only core, which builds and tests anywhere);
+# built by .github/workflows/ci.yml (job "tauri-app") on Windows.
+[package]
+name = "rivals-mods-suite"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+rms-core = { path = "../crates/rms-core" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -29,6 +29,17 @@ impl V {
         }
     }
     pub fn dump(&self) -> String { let mut s = String::new(); self.write(&mut s); s }
+    /// JSON.stringify(v, null, 1) as JavaScript writes it (settings.json and the other files the Electron app wrote): 1-space indent, `[]` / `{}` when empty, whole numbers without ".0"
+    pub fn pretty(&self) -> String { let mut s = String::new(); self.write_pretty(&mut s, 0); s }
+    fn write_pretty(&self, o: &mut String, d: usize) {
+        let pad = |o: &mut String, n: usize| { for _ in 0..n { o.push(' '); } };
+        match self {
+            V::Num(f) if f.is_finite() && f.fract() == 0.0 && f.abs() < 1e15 => { let _ = write!(o, "{}", *f as i64); }
+            V::Arr(a) if !a.is_empty() => { o.push_str("[\n"); for (i, x) in a.iter().enumerate() { if i > 0 { o.push_str(",\n"); } pad(o, d + 1); x.write_pretty(o, d + 1); } o.push('\n'); pad(o, d); o.push(']'); }
+            V::Obj(m) if !m.is_empty() => { o.push_str("{\n"); for (i, (k, x)) in m.iter().enumerate() { if i > 0 { o.push_str(",\n"); } pad(o, d + 1); V::Str(k.clone()).write(o); o.push_str(": "); x.write_pretty(o, d + 1); } o.push('\n'); pad(o, d); o.push('}'); }
+            _ => self.write(o),
+        }
+    }
 }
 
 struct P<'a> { s: &'a [u8], i: usize }

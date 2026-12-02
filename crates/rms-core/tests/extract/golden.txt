@@ -1,0 +1,698 @@
+## game ok
+## list all=false: pakchunk0-Windows:974,pakchunk0-Windows_1_P:520,pakchunk2-Windows:1338,pakchunk10-Windows:165 sig=d5c03aa4b346b36bc5ed1872bb203acfaea5ea72
+## list all=true: pakchunk0-Windows:974,pakchunk0-Windows_1_P:520,pakchunk2-Windows:1338,pakchunk10-Windows:165,pakchunkLocres-Windows:24,pakchunkMap12-Windows:49,pakchunkUI-Windows:48 sig=39de43275451597fa41575f7b078c9e474d13b05
+## cache new
+## base 1
+= {"fresh":true,"n":4}
+L dim|No saved extraction found in $TMP/c2/game-extract - reading the game
+L |Reading hero Blueprints and sound tables from 4 game container(s) with rivals-cli...
+L dim|pakchunk0-Windows: 6 package(s)
+L dim|pakchunk0-Windows_1_P: 1 package(s)
+L dim|pakchunk2-Windows: 6 package(s)
+L dim|14 package(s) exist in several containers - the newest container's copy was kept
+L ok|Extracted 26 file(s) in Xs
+D game-extract
+F game-extract/.mrswapper-stamp.json 117 8144b6d4a40de3d3 {"sig":"d5c03aa4b346b36bc5ed1872bb203acfaea5ea72","base":true,"pruned":1,"heroes":{},"at":"X"}
+D game-extract/Marvel
+D game-extract/Marvel/Content
+D game-extract/Marvel/Content/Marvel
+D game-extract/Marvel/Content/Marvel/Characters
+D game-extract/Marvel/Content/Marvel/Characters/1011
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uasset 106 d8ce85b82694d227
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uexp 105 03cae81c0f0329d3
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uasset 114 9c6ca2b7e2ba782d
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uexp 113 823b79dbd50e86f9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uasset 101 371db25a7522976b
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uexp 100 1cfd612838b04b3f
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uasset 101 f208ab366b11b435
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uexp 100 32267c38b5babcf9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uasset 105 ddcb72dd461e68fb
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uexp 104 480e719016d5db47
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uasset 102 4e3ebbb8faa409d7
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uexp 101 cbd82d96d989b543
+D game-extract/Marvel/Content/Marvel/Characters/1012
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uasset 102 b6da369eb08d7e01
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uexp 101 aa1147594e4d125d
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uasset 114 3d782144b9d2cca0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uexp 113 7bbcdaf613da56cc
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uasset 101 5225382e33d5496c
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uexp 100 b79578c9b3380ba0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uasset 101 25ae9eb75f2d7e5a
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uexp 100 5b6743e10627526e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uasset 105 4710d6e3e9e73388
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uexp 104 7b5ff3d59a1da544
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uasset 102 e7abc512d645657e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uexp 101 7991e43e9b91e22a
+## base 1
+= {"fresh":false,"n":4}
+L dim|Game files unchanged since the last scan - using the cached extraction (4 containers)
+D game-extract
+F game-extract/.mrswapper-stamp.json 117 8144b6d4a40de3d3 {"sig":"d5c03aa4b346b36bc5ed1872bb203acfaea5ea72","base":true,"pruned":1,"heroes":{},"at":"X"}
+D game-extract/Marvel
+D game-extract/Marvel/Content
+D game-extract/Marvel/Content/Marvel
+D game-extract/Marvel/Content/Marvel/Characters
+D game-extract/Marvel/Content/Marvel/Characters/1011
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uasset 106 d8ce85b82694d227
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uexp 105 03cae81c0f0329d3
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uasset 114 9c6ca2b7e2ba782d
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uexp 113 823b79dbd50e86f9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uasset 101 371db25a7522976b
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uexp 100 1cfd612838b04b3f
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uasset 101 f208ab366b11b435
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uexp 100 32267c38b5babcf9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uasset 105 ddcb72dd461e68fb
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uexp 104 480e719016d5db47
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uasset 102 4e3ebbb8faa409d7
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uexp 101 cbd82d96d989b543
+D game-extract/Marvel/Content/Marvel/Characters/1012
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uasset 102 b6da369eb08d7e01
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uexp 101 aa1147594e4d125d
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uasset 114 3d782144b9d2cca0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uexp 113 7bbcdaf613da56cc
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uasset 101 5225382e33d5496c
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uexp 100 b79578c9b3380ba0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uasset 101 25ae9eb75f2d7e5a
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uexp 100 5b6743e10627526e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uasset 105 4710d6e3e9e73388
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uexp 104 7b5ff3d59a1da544
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uasset 102 e7abc512d645657e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uexp 101 7991e43e9b91e22a
+## unprune
+## base 1
+= {"fresh":false,"n":4}
+L ok|Cache clean-up: removed 1 animation files without sounds, freed 1 MB
+L dim|Game files unchanged since the last scan - using the cached extraction (4 containers)
+D game-extract
+F game-extract/.mrswapper-stamp.json 117 8cbc2586277826ab {"sig":"d5c03aa4b346b36bc5ed1872bb203acfaea5ea72","base":true,"heroes":{},"at":"X","pruned":1}
+D game-extract/Marvel
+D game-extract/Marvel/Content
+D game-extract/Marvel/Content/Marvel
+D game-extract/Marvel/Content/Marvel/Characters
+D game-extract/Marvel/Content/Marvel/Characters/1011
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uasset 106 d8ce85b82694d227
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uexp 105 03cae81c0f0329d3
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uasset 114 9c6ca2b7e2ba782d
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uexp 113 823b79dbd50e86f9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uasset 101 371db25a7522976b
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uexp 100 1cfd612838b04b3f
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uasset 101 f208ab366b11b435
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uexp 100 32267c38b5babcf9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uasset 105 ddcb72dd461e68fb
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uexp 104 480e719016d5db47
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uasset 102 4e3ebbb8faa409d7
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uexp 101 cbd82d96d989b543
+D game-extract/Marvel/Content/Marvel/Characters/1012
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uasset 102 b6da369eb08d7e01
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uexp 101 aa1147594e4d125d
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uasset 114 3d782144b9d2cca0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uexp 113 7bbcdaf613da56cc
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uasset 101 5225382e33d5496c
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uexp 100 b79578c9b3380ba0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uasset 101 25ae9eb75f2d7e5a
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uexp 100 5b6743e10627526e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uasset 105 4710d6e3e9e73388
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uexp 104 7b5ff3d59a1da544
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uasset 102 e7abc512d645657e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uexp 101 7991e43e9b91e22a
+## hero 1011 1
+= {"fresh":true}
+L |Reading hero 1011's animations and weapons (sound data) from the game...
+L dim|pakchunk0-Windows: 4 package(s)
+L dim|pakchunk10-Windows: 1 package(s)
+L warn|1 animation package(s) failed to convert, for example: pakchunk0-Windows: Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Bad.uasset: could not convert
+L ok|Hero 1011: 12 animation/weapon file(s) read in Xs - kept the 3 with sounds (0 MB not stored)
+L dim|pakchunk0-Windows_1_P: 6 package(s)
+D game-extract
+F game-extract/.mrswapper-stamp.json 151 efd2e8e07222cc56 {"sig":"d5c03aa4b346b36bc5ed1872bb203acfaea5ea72","base":true,"heroes":{"1011":true},"at":"X","pruned":1,"common":{"1011":true}}
+D game-extract/Marvel
+D game-extract/Marvel/Content
+D game-extract/Marvel/Content/Marvel
+D game-extract/Marvel/Content/Marvel/Characters
+D game-extract/Marvel/Content/Marvel/Characters/1011
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Late.uasset 110 d7847354782d55ac
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Late.uexp 97 897f5dd2ce179b50
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Walk.uasset 109 a78df60f5de0b548
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Walk.uexp 96 f82af5666ad52e14
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uasset 106 d8ce85b82694d227
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uexp 105 03cae81c0f0329d3
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uasset 114 9c6ca2b7e2ba782d
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uexp 113 823b79dbd50e86f9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uasset 101 371db25a7522976b
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uexp 100 1cfd612838b04b3f
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uasset 101 f208ab366b11b435
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uexp 100 32267c38b5babcf9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uasset 105 ddcb72dd461e68fb
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uexp 104 480e719016d5db47
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uasset 102 4e3ebbb8faa409d7
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uexp 101 cbd82d96d989b543
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Weapons
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Weapons/1011_Gun_Fire.uasset 109 18569359ea2b7bd5
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Weapons/1011_Gun_Fire.uexp 96 75954ab4ef06c1d5
+D game-extract/Marvel/Content/Marvel/Characters/1012
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uasset 102 b6da369eb08d7e01
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uexp 101 aa1147594e4d125d
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uasset 114 3d782144b9d2cca0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uexp 113 7bbcdaf613da56cc
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uasset 101 5225382e33d5496c
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uexp 100 b79578c9b3380ba0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uasset 101 25ae9eb75f2d7e5a
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uexp 100 5b6743e10627526e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uasset 105 4710d6e3e9e73388
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uexp 104 7b5ff3d59a1da544
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uasset 102 e7abc512d645657e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uexp 101 7991e43e9b91e22a
+D game-extract/Marvel/Content/Marvel/Characters/Common
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011/Skins
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011/Skins/1011301
+F game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011/Skins/1011301/Cue_A.uasset 103 a770c5033500b6ac
+F game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011/Skins/1011301/Cue_A.uexp 102 60aebf3a57ebc658
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/1011301
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/1011301/Cue_B.uasset 101 1f44dd7f0e8872cc
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/1011301/Cue_B.uexp 100 a6c7f8774880be40
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/Odd.uasset 84 efa8f026b4bf8afe
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/Odd.uexp 83 4336e70d98510e02
+## hero 1011 1
+= {"fresh":false}
+D game-extract
+F game-extract/.mrswapper-stamp.json 151 efd2e8e07222cc56 {"sig":"d5c03aa4b346b36bc5ed1872bb203acfaea5ea72","base":true,"heroes":{"1011":true},"at":"X","pruned":1,"common":{"1011":true}}
+D game-extract/Marvel
+D game-extract/Marvel/Content
+D game-extract/Marvel/Content/Marvel
+D game-extract/Marvel/Content/Marvel/Characters
+D game-extract/Marvel/Content/Marvel/Characters/1011
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Late.uasset 110 d7847354782d55ac
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Late.uexp 97 897f5dd2ce179b50
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Walk.uasset 109 a78df60f5de0b548
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Walk.uexp 96 f82af5666ad52e14
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uasset 106 d8ce85b82694d227
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uexp 105 03cae81c0f0329d3
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uasset 114 9c6ca2b7e2ba782d
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uexp 113 823b79dbd50e86f9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uasset 101 371db25a7522976b
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uexp 100 1cfd612838b04b3f
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uasset 101 f208ab366b11b435
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uexp 100 32267c38b5babcf9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uasset 105 ddcb72dd461e68fb
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uexp 104 480e719016d5db47
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uasset 102 4e3ebbb8faa409d7
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uexp 101 cbd82d96d989b543
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Weapons
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Weapons/1011_Gun_Fire.uasset 109 18569359ea2b7bd5
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Weapons/1011_Gun_Fire.uexp 96 75954ab4ef06c1d5
+D game-extract/Marvel/Content/Marvel/Characters/1012
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uasset 102 b6da369eb08d7e01
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uexp 101 aa1147594e4d125d
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uasset 114 3d782144b9d2cca0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uexp 113 7bbcdaf613da56cc
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uasset 101 5225382e33d5496c
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uexp 100 b79578c9b3380ba0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uasset 101 25ae9eb75f2d7e5a
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uexp 100 5b6743e10627526e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uasset 105 4710d6e3e9e73388
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uexp 104 7b5ff3d59a1da544
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uasset 102 e7abc512d645657e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uexp 101 7991e43e9b91e22a
+D game-extract/Marvel/Content/Marvel/Characters/Common
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011/Skins
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011/Skins/1011301
+F game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011/Skins/1011301/Cue_A.uasset 103 a770c5033500b6ac
+F game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011/Skins/1011301/Cue_A.uexp 102 60aebf3a57ebc658
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/1011301
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/1011301/Cue_B.uasset 101 1f44dd7f0e8872cc
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/1011301/Cue_B.uexp 100 a6c7f8774880be40
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/Odd.uasset 84 efa8f026b4bf8afe
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/Odd.uexp 83 4336e70d98510e02
+## hero 1012 3
+= {"fresh":true}
+L |Reading hero 1012's animations and weapons (sound data) from the game...
+L dim|pakchunk2-Windows: 4 package(s)
+L dim|pakchunk10-Windows: 1 package(s)
+L warn|1 animation package(s) failed to convert, for example: pakchunk2-Windows: Marvel/Content/Marvel/Characters/1012/1012001/Animations/10121_Bad.uasset: could not convert
+L ok|Hero 1012: 12 animation/weapon file(s) read in Xs - kept the 3 with sounds (0 MB not stored)
+L dim|pakchunk2-Windows: 6 package(s)
+D game-extract
+F game-extract/.mrswapper-stamp.json 175 2e9185c8155e30f6 {"sig":"d5c03aa4b346b36bc5ed1872bb203acfaea5ea72","base":true,"heroes":{"1011":true,"1012":true},"at":"X","pruned":1,"common":{"1011":true,"1012":true}}
+D game-extract/Marvel
+D game-extract/Marvel/Content
+D game-extract/Marvel/Content/Marvel
+D game-extract/Marvel/Content/Marvel/Characters
+D game-extract/Marvel/Content/Marvel/Characters/1011
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Late.uasset 110 d7847354782d55ac
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Late.uexp 97 897f5dd2ce179b50
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Walk.uasset 109 a78df60f5de0b548
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Walk.uexp 96 f82af5666ad52e14
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uasset 106 d8ce85b82694d227
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uexp 105 03cae81c0f0329d3
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uasset 114 9c6ca2b7e2ba782d
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uexp 113 823b79dbd50e86f9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uasset 101 371db25a7522976b
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uexp 100 1cfd612838b04b3f
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uasset 101 f208ab366b11b435
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uexp 100 32267c38b5babcf9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uasset 105 ddcb72dd461e68fb
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uexp 104 480e719016d5db47
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uasset 102 4e3ebbb8faa409d7
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uexp 101 cbd82d96d989b543
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Weapons
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Weapons/1011_Gun_Fire.uasset 109 18569359ea2b7bd5
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Weapons/1011_Gun_Fire.uexp 96 75954ab4ef06c1d5
+D game-extract/Marvel/Content/Marvel/Characters/1012
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Animations
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Animations/10121_Extra.uasset 111 4926ccb207ff4485
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Animations/10121_Extra.uexp 98 8db6ca3a7a465b4d
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Animations/10121_Walk.uasset 109 0dce014de282d44b
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Animations/10121_Walk.uexp 96 0978bbfaf87310d7
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uasset 102 b6da369eb08d7e01
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uexp 101 aa1147594e4d125d
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uasset 114 3d782144b9d2cca0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uexp 113 7bbcdaf613da56cc
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uasset 101 5225382e33d5496c
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uexp 100 b79578c9b3380ba0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uasset 101 25ae9eb75f2d7e5a
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uexp 100 5b6743e10627526e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uasset 105 4710d6e3e9e73388
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uexp 104 7b5ff3d59a1da544
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uasset 102 e7abc512d645657e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uexp 101 7991e43e9b91e22a
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Weapons
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Weapons/1012_Gun_Fire.uasset 109 8ae1964e7fabef2c
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Weapons/1012_Gun_Fire.uexp 96 43f2a61d435c5de8
+D game-extract/Marvel/Content/Marvel/Characters/Common
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011/Skins
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011/Skins/1011301
+F game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011/Skins/1011301/Cue_A.uasset 103 a770c5033500b6ac
+F game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011/Skins/1011301/Cue_A.uexp 102 60aebf3a57ebc658
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1012
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1012/Skins
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1012/Skins/1012301
+F game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1012/Skins/1012301/Cue_A.uasset 99 ff9e760fb6ce06cf
+F game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1012/Skins/1012301/Cue_A.uexp 98 f22be823f517c51b
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/1011301
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/1011301/Cue_B.uasset 101 1f44dd7f0e8872cc
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/1011301/Cue_B.uexp 100 a6c7f8774880be40
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/Odd.uasset 84 efa8f026b4bf8afe
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/Odd.uexp 83 4336e70d98510e02
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1012
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1012/Skins
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1012/Skins/1012301
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1012/Skins/1012301/Cue_B.uasset 97 a34eec7cbf456c6b
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1012/Skins/1012301/Cue_B.uexp 96 da53d1a2f0cfd00f
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1012/Skins/Odd.uasset 80 1fd153816bb9d4a2
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1012/Skins/Odd.uexp 79 fbfa681d8645f8d6
+## fresh=true
+## cache new
+## base 3
+= {"fresh":true,"n":4}
+L dim|No saved extraction found in $TMP/c3/game-extract - reading the game
+L |Reading hero Blueprints and sound tables from 4 game container(s) with rivals-cli...
+L dim|pakchunk0-Windows: 6 package(s)
+L dim|pakchunk0-Windows_1_P: 1 package(s)
+L dim|pakchunk2-Windows: 6 package(s)
+L dim|14 package(s) exist in several containers - the newest container's copy was kept
+L ok|Extracted 26 file(s) in Xs
+D game-extract
+F game-extract/.mrswapper-stamp.json 117 8144b6d4a40de3d3 {"sig":"d5c03aa4b346b36bc5ed1872bb203acfaea5ea72","base":true,"pruned":1,"heroes":{},"at":"X"}
+D game-extract/Marvel
+D game-extract/Marvel/Content
+D game-extract/Marvel/Content/Marvel
+D game-extract/Marvel/Content/Marvel/Characters
+D game-extract/Marvel/Content/Marvel/Characters/1011
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uasset 106 d8ce85b82694d227
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uexp 105 03cae81c0f0329d3
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uasset 114 9c6ca2b7e2ba782d
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uexp 113 823b79dbd50e86f9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uasset 101 371db25a7522976b
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uexp 100 1cfd612838b04b3f
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uasset 101 f208ab366b11b435
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uexp 100 32267c38b5babcf9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uasset 105 ddcb72dd461e68fb
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uexp 104 480e719016d5db47
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uasset 102 4e3ebbb8faa409d7
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uexp 101 cbd82d96d989b543
+D game-extract/Marvel/Content/Marvel/Characters/1012
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uasset 102 b6da369eb08d7e01
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uexp 101 aa1147594e4d125d
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uasset 114 3d782144b9d2cca0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uexp 113 7bbcdaf613da56cc
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uasset 101 5225382e33d5496c
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uexp 100 b79578c9b3380ba0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uasset 101 25ae9eb75f2d7e5a
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uexp 100 5b6743e10627526e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uasset 105 4710d6e3e9e73388
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uexp 104 7b5ff3d59a1da544
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uasset 102 e7abc512d645657e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uexp 101 7991e43e9b91e22a
+## hero 1011 3
+= {"fresh":true}
+L |Reading hero 1011's animations and weapons (sound data) from the game...
+L dim|pakchunk0-Windows: 4 package(s)
+L dim|pakchunk10-Windows: 1 package(s)
+L warn|1 animation package(s) failed to convert, for example: pakchunk0-Windows: Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Bad.uasset: could not convert
+L ok|Hero 1011: 12 animation/weapon file(s) read in Xs - kept the 3 with sounds (0 MB not stored)
+L dim|pakchunk0-Windows_1_P: 6 package(s)
+D game-extract
+F game-extract/.mrswapper-stamp.json 151 7e56ea2ad98106ce {"sig":"d5c03aa4b346b36bc5ed1872bb203acfaea5ea72","base":true,"pruned":1,"heroes":{"1011":true},"at":"X","common":{"1011":true}}
+D game-extract/Marvel
+D game-extract/Marvel/Content
+D game-extract/Marvel/Content/Marvel
+D game-extract/Marvel/Content/Marvel/Characters
+D game-extract/Marvel/Content/Marvel/Characters/1011
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Late.uasset 110 d7847354782d55ac
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Late.uexp 97 897f5dd2ce179b50
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Walk.uasset 109 a78df60f5de0b548
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Walk.uexp 96 f82af5666ad52e14
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uasset 106 d8ce85b82694d227
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uexp 105 03cae81c0f0329d3
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uasset 114 9c6ca2b7e2ba782d
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uexp 113 823b79dbd50e86f9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uasset 101 371db25a7522976b
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uexp 100 1cfd612838b04b3f
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uasset 101 f208ab366b11b435
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uexp 100 32267c38b5babcf9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uasset 105 ddcb72dd461e68fb
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uexp 104 480e719016d5db47
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uasset 102 4e3ebbb8faa409d7
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uexp 101 cbd82d96d989b543
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Weapons
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Weapons/1011_Gun_Fire.uasset 109 18569359ea2b7bd5
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Weapons/1011_Gun_Fire.uexp 96 75954ab4ef06c1d5
+D game-extract/Marvel/Content/Marvel/Characters/1012
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uasset 102 b6da369eb08d7e01
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uexp 101 aa1147594e4d125d
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uasset 114 3d782144b9d2cca0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uexp 113 7bbcdaf613da56cc
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uasset 101 5225382e33d5496c
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uexp 100 b79578c9b3380ba0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uasset 101 25ae9eb75f2d7e5a
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uexp 100 5b6743e10627526e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uasset 105 4710d6e3e9e73388
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uexp 104 7b5ff3d59a1da544
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uasset 102 e7abc512d645657e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uexp 101 7991e43e9b91e22a
+D game-extract/Marvel/Content/Marvel/Characters/Common
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011/Skins
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011/Skins/1011301
+F game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011/Skins/1011301/Cue_A.uasset 103 a770c5033500b6ac
+F game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011/Skins/1011301/Cue_A.uexp 102 60aebf3a57ebc658
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/1011301
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/1011301/Cue_B.uasset 101 1f44dd7f0e8872cc
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/1011301/Cue_B.uexp 100 a6c7f8774880be40
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/Odd.uasset 84 efa8f026b4bf8afe
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/Odd.uexp 83 4336e70d98510e02
+## base 3 force
+= {"fresh":true,"n":4}
+L |Reading hero Blueprints and sound tables from 4 game container(s) with rivals-cli...
+L dim|pakchunk0-Windows: 6 package(s)
+L dim|pakchunk0-Windows_1_P: 1 package(s)
+L dim|pakchunk2-Windows: 6 package(s)
+L dim|14 package(s) exist in several containers - the newest container's copy was kept
+L ok|Extracted 26 file(s) in Xs
+D game-extract
+F game-extract/.mrswapper-stamp.json 117 8144b6d4a40de3d3 {"sig":"d5c03aa4b346b36bc5ed1872bb203acfaea5ea72","base":true,"pruned":1,"heroes":{},"at":"X"}
+D game-extract/Marvel
+D game-extract/Marvel/Content
+D game-extract/Marvel/Content/Marvel
+D game-extract/Marvel/Content/Marvel/Characters
+D game-extract/Marvel/Content/Marvel/Characters/1011
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uasset 106 d8ce85b82694d227
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uexp 105 03cae81c0f0329d3
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uasset 114 9c6ca2b7e2ba782d
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uexp 113 823b79dbd50e86f9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uasset 101 371db25a7522976b
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uexp 100 1cfd612838b04b3f
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uasset 101 f208ab366b11b435
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uexp 100 32267c38b5babcf9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uasset 105 ddcb72dd461e68fb
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uexp 104 480e719016d5db47
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uasset 102 4e3ebbb8faa409d7
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uexp 101 cbd82d96d989b543
+D game-extract/Marvel/Content/Marvel/Characters/1012
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uasset 102 b6da369eb08d7e01
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uexp 101 aa1147594e4d125d
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uasset 114 3d782144b9d2cca0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uexp 113 7bbcdaf613da56cc
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uasset 101 5225382e33d5496c
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uexp 100 b79578c9b3380ba0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uasset 101 25ae9eb75f2d7e5a
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uexp 100 5b6743e10627526e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uasset 105 4710d6e3e9e73388
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uexp 104 7b5ff3d59a1da544
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uasset 102 e7abc512d645657e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uexp 101 7991e43e9b91e22a
+## fresh=true
+## addcontainer pakchunk11-Windows.utoc
+## fresh=false
+## base 3
+= {"fresh":true,"n":5}
+L warn|The game files changed (update?) - extracting again
+L |Reading hero Blueprints and sound tables from 5 game container(s) with rivals-cli...
+L dim|pakchunk0-Windows: 6 package(s)
+L dim|pakchunk0-Windows_1_P: 1 package(s)
+L dim|pakchunk2-Windows: 6 package(s)
+L dim|pakchunk11-Windows: 1 package(s)
+L dim|15 package(s) exist in several containers - the newest container's copy was kept
+L ok|Extracted 28 file(s) in Xs
+D game-extract
+F game-extract/.mrswapper-stamp.json 117 496862cd1644ccc1 {"sig":"91f7dc85507e409609edf96fe44909eecd9b5c9d","base":true,"pruned":1,"heroes":{},"at":"X"}
+D game-extract/Marvel
+D game-extract/Marvel/Content
+D game-extract/Marvel/Content/Marvel
+D game-extract/Marvel/Content/Marvel/Characters
+D game-extract/Marvel/Content/Marvel/Characters/1011
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uasset 106 d8ce85b82694d227
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uexp 105 03cae81c0f0329d3
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uasset 114 9c6ca2b7e2ba782d
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uexp 113 823b79dbd50e86f9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uasset 101 371db25a7522976b
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uexp 100 1cfd612838b04b3f
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uasset 101 f208ab366b11b435
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uexp 100 32267c38b5babcf9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uasset 105 ddcb72dd461e68fb
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uexp 104 480e719016d5db47
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uasset 102 4e3ebbb8faa409d7
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uexp 101 cbd82d96d989b543
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011999_ChildBP.uasset 103 67b6d9e4a4b80450
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011999_ChildBP.uexp 102 937185ba9555d104
+D game-extract/Marvel/Content/Marvel/Characters/1012
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uasset 102 b6da369eb08d7e01
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uexp 101 aa1147594e4d125d
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uasset 114 3d782144b9d2cca0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uexp 113 7bbcdaf613da56cc
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uasset 101 5225382e33d5496c
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uexp 100 b79578c9b3380ba0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uasset 101 25ae9eb75f2d7e5a
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uexp 100 5b6743e10627526e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uasset 105 4710d6e3e9e73388
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uexp 104 7b5ff3d59a1da544
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uasset 102 e7abc512d645657e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uexp 101 7991e43e9b91e22a
+## hero 1011 1
+= {"fresh":true}
+L |Reading hero 1011's animations and weapons (sound data) from the game...
+L dim|pakchunk0-Windows: 4 package(s)
+L dim|pakchunk10-Windows: 1 package(s)
+L warn|1 animation package(s) failed to convert, for example: pakchunk0-Windows: Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Bad.uasset: could not convert
+L ok|Hero 1011: 12 animation/weapon file(s) read in Xs - kept the 3 with sounds (0 MB not stored)
+L dim|pakchunk0-Windows_1_P: 6 package(s)
+D game-extract
+F game-extract/.mrswapper-stamp.json 151 9d5bed56f250c254 {"sig":"91f7dc85507e409609edf96fe44909eecd9b5c9d","base":true,"pruned":1,"heroes":{"1011":true},"at":"X","common":{"1011":true}}
+D game-extract/Marvel
+D game-extract/Marvel/Content
+D game-extract/Marvel/Content/Marvel
+D game-extract/Marvel/Content/Marvel/Characters
+D game-extract/Marvel/Content/Marvel/Characters/1011
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Late.uasset 110 d7847354782d55ac
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Late.uexp 97 897f5dd2ce179b50
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Walk.uasset 109 a78df60f5de0b548
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Walk.uexp 96 f82af5666ad52e14
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uasset 106 d8ce85b82694d227
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uexp 105 03cae81c0f0329d3
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uasset 114 9c6ca2b7e2ba782d
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uexp 113 823b79dbd50e86f9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uasset 101 371db25a7522976b
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uexp 100 1cfd612838b04b3f
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uasset 101 f208ab366b11b435
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uexp 100 32267c38b5babcf9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uasset 105 ddcb72dd461e68fb
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uexp 104 480e719016d5db47
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uasset 102 4e3ebbb8faa409d7
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uexp 101 cbd82d96d989b543
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011999_ChildBP.uasset 103 67b6d9e4a4b80450
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011999_ChildBP.uexp 102 937185ba9555d104
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Weapons
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Weapons/1011_Gun_Fire.uasset 109 18569359ea2b7bd5
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Weapons/1011_Gun_Fire.uexp 96 75954ab4ef06c1d5
+D game-extract/Marvel/Content/Marvel/Characters/1012
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001
+D game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uasset 102 b6da369eb08d7e01
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ChildBP.uexp 101 aa1147594e4d125d
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uasset 114 3d782144b9d2cca0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_Extra_ChildActor_BP.uexp 113 7bbcdaf613da56cc
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uasset 101 5225382e33d5496c
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_LikeBP.uexp 100 b79578c9b3380ba0
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uasset 101 25ae9eb75f2d7e5a
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_ShowBP.uexp 100 5b6743e10627526e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uasset 105 4710d6e3e9e73388
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012001_SoundTable.uexp 104 7b5ff3d59a1da544
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uasset 102 e7abc512d645657e
+F game-extract/Marvel/Content/Marvel/Characters/1012/1012001/Blueprints/1012301_ChildBP.uexp 101 7991e43e9b91e22a
+D game-extract/Marvel/Content/Marvel/Characters/Common
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011/Skins
+D game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011/Skins/1011301
+F game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011/Skins/1011301/Cue_A.uasset 103 a770c5033500b6ac
+F game-extract/Marvel/Content/Marvel/Characters/Common/Anim/1011/Skins/1011301/Cue_A.uexp 102 60aebf3a57ebc658
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins
+D game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/1011301
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/1011301/Cue_B.uasset 101 1f44dd7f0e8872cc
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/1011301/Cue_B.uexp 100 a6c7f8774880be40
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/Odd.uasset 84 efa8f026b4bf8afe
+F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/Odd.uexp 83 4336e70d98510e02
+## cache new
+## hero 1011 1
+= err Scan the game first.
+## game failone
+## cache new
+## base 3
+= {"fresh":true,"n":4}
+L dim|No saved extraction found in $TMP/c6/game-extract - reading the game
+L |Reading hero Blueprints and sound tables from 4 game container(s) with rivals-cli...
+L dim|pakchunk0-Windows: 6 package(s)
+L dim|pakchunk0-Windows_1_P: 1 package(s)
+L dim|pakchunk2-Windows: cannot read container pakchunk2-Windows.utoc
+L warn|1 container(s) could not be read (pakchunk2-Windows)
+L dim|8 package(s) exist in several containers - the newest container's copy was kept
+L ok|Extracted 14 file(s) in Xs
+D game-extract
+F game-extract/.mrswapper-stamp.json 117 ea67b4fb5ebb4060 {"sig":"c1be8de708bfac52a8e8c562d025fb4cb15691c0","base":true,"pruned":1,"heroes":{},"at":"X"}
+D game-extract/Marvel
+D game-extract/Marvel/Content
+D game-extract/Marvel/Content/Marvel
+D game-extract/Marvel/Content/Marvel/Characters
+D game-extract/Marvel/Content/Marvel/Characters/1011
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uasset 106 d8ce85b82694d227
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uexp 105 03cae81c0f0329d3
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uasset 114 9c6ca2b7e2ba782d
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uexp 113 823b79dbd50e86f9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uasset 101 371db25a7522976b
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uexp 100 1cfd612838b04b3f
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uasset 101 f208ab366b11b435
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uexp 100 32267c38b5babcf9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uasset 105 ddcb72dd461e68fb
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uexp 104 480e719016d5db47
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uasset 102 4e3ebbb8faa409d7
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uexp 101 cbd82d96d989b543
+## base 1
+= {"fresh":false,"n":4}
+L dim|Game files unchanged since the last scan - using the cached extraction (4 containers)
+D game-extract
+F game-extract/.mrswapper-stamp.json 117 ea67b4fb5ebb4060 {"sig":"c1be8de708bfac52a8e8c562d025fb4cb15691c0","base":true,"pruned":1,"heroes":{},"at":"X"}
+D game-extract/Marvel
+D game-extract/Marvel/Content
+D game-extract/Marvel/Content/Marvel
+D game-extract/Marvel/Content/Marvel/Characters
+D game-extract/Marvel/Content/Marvel/Characters/1011
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001
+D game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uasset 106 d8ce85b82694d227
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ChildBP.uexp 105 03cae81c0f0329d3
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uasset 114 9c6ca2b7e2ba782d
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_Extra_ChildActor_BP.uexp 113 823b79dbd50e86f9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uasset 101 371db25a7522976b
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_LikeBP.uexp 100 1cfd612838b04b3f
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uasset 101 f208ab366b11b435
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_ShowBP.uexp 100 32267c38b5babcf9
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uasset 105 ddcb72dd461e68fb
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011001_SoundTable.uexp 104 480e719016d5db47
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uasset 102 4e3ebbb8faa409d7
+F game-extract/Marvel/Content/Marvel/Characters/1011/1011001/Blueprints/1011301_ChildBP.uexp 101 cbd82d96d989b543
+## game allfail
+## cache new
+## base 1
+= err rivals-cli could not read any game container: cannot read container pakchunk0-Windows.utoc
+L dim|No saved extraction found in $TMP/c8/game-extract - reading the game
+L |Reading hero Blueprints and sound tables from 4 game container(s) with rivals-cli...
+L dim|pakchunk0-Windows: cannot read container pakchunk0-Windows.utoc
+L dim|pakchunk0-Windows_1_P: cannot read container pakchunk0-Windows_1_P.utoc
+L dim|pakchunk2-Windows: cannot read container pakchunk2-Windows.utoc
+L dim|pakchunk10-Windows: cannot read container pakchunk10-Windows.utoc
+## game empty
+## cache new
+## base 1
+= err No game containers (*.utoc) found in $TMP/g9/MarvelGame/Marvel/Content/Paks. Check the game folder in Settings.
+## fresh=false
