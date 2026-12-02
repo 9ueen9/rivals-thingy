@@ -38,3 +38,36 @@ jobs:
       - run: node test/run-tests.js
       - run: node test/noshake/edit-tests.js
       - run: node test/ni-edit-test.js
+  tauri-app:
+    name: Tauri app (Windows)
+    runs-on: windows-latest
+    needs: rust
+    continue-on-error: true
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            tauri
+      - run: node tauri/test-shim.js app
+      - run: node tauri/prepare-ui.js app tauri/dist/ui
+      - run: cargo build --release
+        working-directory: tauri
+      - run: cargo build --release -p rms-core --bin rms-bridge
+      - name: Assemble the portable folder
+        shell: pwsh
+        run: |
+          $d = 'rivals-mods-suite'
+          New-Item -ItemType Directory $d, "$d/engine" | Out-Null
+          Copy-Item tauri/target/release/rivals-mods-suite.exe "$d/Rivals Mods Suite.exe"
+          Copy-Item tauri/dist/ui "$d/ui" -Recurse
+          Copy-Item target/release/rms-bridge.exe, engine/hero_id.txt, engine/skin_parents.json "$d/engine/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rivals-mods-suite-tauri
+          path: rivals-mods-suite
