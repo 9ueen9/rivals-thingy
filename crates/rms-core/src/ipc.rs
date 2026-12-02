@@ -109,7 +109,7 @@ impl App {
     fn usmap_bad(&self) -> std::collections::HashSet<String> { self.read_json(&self.usmap_dir().join("meta.json")).get("bad").map(|b| b.obj().iter().map(|(k, _)| k.clone()).collect()).unwrap_or_default() }
     fn bundled_usmap(&self, s: &V) -> String {
         let mut dirs: Vec<PathBuf> = vec![]; let mut cand = vec![self.tools_dir(), lex(self.paths.app_dir.join("..").join("tools"))]; if let Some(r) = &self.paths.resources { cand.push(r.join("tools")); } else { cand.push(PathBuf::from("tools")); }
-        for d in cand { if d.as_os_str().is_empty() || !exists(&d) { continue; } let r = fs::canonicalize(&d).unwrap_or(d); if !dirs.contains(&r) { dirs.push(r); } }
+        for d in cand { if d.as_os_str().is_empty() || !exists(&d) { continue; } if !dirs.contains(&d) { dirs.push(d); } }
         let mut all: Vec<(String, String)> = vec![];
         for d in &dirs { if let Ok(rd) = fs::read_dir(d) { for e in rd.flatten() { let n = e.file_name().to_string_lossy().to_string(); if n.to_lowercase().ends_with(".usmap") { all.push((n.clone(), d.join(&n).to_string_lossy().to_string())); } } } }
         if s.get("usmapNewest").and_then(|x| x.bool()) != Some(true) { if let Some(p) = all.iter().find(|x| x.0.contains(PINNED_BUILD)) { return p.1.clone(); } }

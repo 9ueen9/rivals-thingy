@@ -11,14 +11,15 @@ fn s(p: &Path) -> String { p.to_string_lossy().to_string() }
 #[test]
 fn settings_and_environment_match_core_js() {
     let base = std::env::temp_dir().join(format!("rms-app-{}", std::process::id())); let _ = fs::remove_dir_all(&base);
-    let r = base.join("r").join("x"); fs::create_dir_all(&r).unwrap(); let rs = s(&r);
+    let r = base.join("r").join("x"); fs::create_dir_all(&r).unwrap(); let rs = s(&r).replace('\\', "/");
     let events: Arc<Mutex<Vec<(String, String)>>> = Default::default(); let ev = events.clone();
     let app = App::new(Paths { data_dir: r.join("userData"), app_data: r.join("appData"), app_dir: r.join("app"), exe_dir: r.join("exe"), resources: Some(r.join("resources")), version: "9.9.9".into() }, Arc::new(move |e, p| ev.lock().unwrap().push((e.to_string(), p.to_string()))));
     // the Node side is run on the same layout, with the root in "$R"; paths come back with this machine's separators, so compare with "\" turned into "/"
     let sub = |x: &str| x.replace("$R", &rs);
-    let norm = |x: &str| x.replace(&rs, "$R").replace(&rs.replace('\\', "/"), "$R");
+    // paths the Rust side builds with join() use "\\" on Windows and the JSON text doubles it ("\\\\"): turn those into "/" (single backslashes are JSON escapes like \\n and stay)
+    let norm = |x: &str| { let y = if cfg!(windows) { x.replace("\\\\", "/") } else { x.to_string() }; y.replace(&rs, "$R") };
     let mut out: Vec<String> = vec![];
-    let line = |out: &mut Vec<String>, k: &str, v: &str| out.push(format!("{k} {}", norm(v)).replace("$R\\", "$R/"));
+    let line = |out: &mut Vec<String>, k: &str, v: &str| out.push(format!("{k} {}", norm(v)));
     for raw in fs::read_to_string(t().join("scenario.txt")).unwrap().lines().filter(|l| !l.is_empty()) {
         if raw.starts_with("##") { out.push(raw.to_string()); continue; }
         let (op, rest) = raw.split_once(' ').unwrap_or((raw, ""));
