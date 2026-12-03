@@ -14,4 +14,5 @@ pub mod bridge;
 pub mod sha1;
 pub mod cli;
 pub mod extract;
+pub mod conflicts;
 pub mod ipc;

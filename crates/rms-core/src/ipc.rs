@@ -1,12 +1,14 @@
 //! The app's own side of the UI <-> core wire (port of core.js + the shared handlers of main.js). The UI calls `window.api.x()`; the shim turns that into
 //! `handle("<channel>", "<json array of arguments>")` and gets JSON text back, the same channels the Electron app used (see app/preload.js).
 //! A handler that fails answers `{"error": "..."}` like the Electron one, so the pages show the message. Channels not ported yet answer "not ported yet: <channel>".
-use crate::cli;
+use crate::cli::{self, Cli};
+use crate::conflicts as cf;
 use crate::extract;
 use crate::json::{self, V};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, Weak};
+use std::collections::{HashMap, HashSet};
 
 /// Where things live. Portable layout: `<exe folder>/{ui, tools, engine}`; `app_dir` is the UI folder (tools are looked up next to it, like Electron's app/../tools).
 #[derive(Clone, Debug)]
@@ -68,10 +70,19 @@ fn newest_in(dir: &Path, skip: &std::collections::HashSet<String>) -> String {
 pub fn cpus() -> usize { std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4) }
 pub fn job_limit(speed: &str) -> usize { let n = cpus().max(2); match speed { "light" => 1, "fast" => 8.min(3.max(n / 2)), _ => 4.min(2.max(n / 4)) } }
 
-pub struct App { pub paths: Paths, tools_dir_: PathBuf, engine_dir_: PathBuf, pub emit: Arc<dyn Fn(&str, &str) + Send + Sync>, tab: Mutex<String>, side: Mutex<i64>, cli_ver: Mutex<std::collections::HashMap<String, String>> }
+pub struct App { pub paths: Paths, tools_dir_: PathBuf, engine_dir_: PathBuf, pub emit: Arc<dyn Fn(&str, &str) + Send + Sync>, tab: Mutex<String>, side: Mutex<i64>, cli_ver: Mutex<std::collections::HashMap<String, String>>, lock: Mutex<Lock>, clis: Mutex<HashMap<String, Arc<Cli>>>, cancelled: Mutex<HashSet<String>>, me: Mutex<Weak<App>> }
+
+/// who holds the one-task-at-a-time lock (two tools must not write ~mods or read the game together)
+#[derive(Default)]
+struct Lock { by: String, kind: String, at: Option<std::time::Instant> }
+fn label(f: &str) -> &str { match f { "swapper" => "Skin Swap", "noimpact" => "No Impact", "noshake" => "No Shake", "hitmarker" => "Hitmarker", "shell" | "conflicts" => "the conflict check", o => o } }
+/// 1h 2m 3s / 2m 3s / 3s
+pub fn fmt_dur(ms: u128) -> String { let t = (ms as f64 / 1000.0).round() as u64; let (h, m, s) = (t / 3600, t % 3600 / 60, t % 60); if h > 0 { format!("{h}h {m}m {s}s") } else if m > 0 { format!("{m}m {s}s") } else { format!("{s}s") } }
 
 impl App {
-    pub fn new(paths: Paths, emit: Arc<dyn Fn(&str, &str) + Send + Sync>) -> App { let mut a = App { tools_dir_: PathBuf::new(), engine_dir_: PathBuf::new(), paths, emit, tab: Mutex::new(String::new()), side: Mutex::new(208), cli_ver: Mutex::new(Default::default()) }; a.tools_dir_ = a.find_tools_dir(); a.engine_dir_ = a.find_engine_dir(); a.apply_speed(); a }
+    pub fn new(paths: Paths, emit: Arc<dyn Fn(&str, &str) + Send + Sync>) -> App { let mut a = App { tools_dir_: PathBuf::new(), engine_dir_: PathBuf::new(), paths, emit, tab: Mutex::new(String::new()), side: Mutex::new(208), cli_ver: Mutex::new(Default::default()), lock: Mutex::new(Lock::default()), clis: Mutex::new(HashMap::new()), cancelled: Mutex::new(HashSet::new()), me: Mutex::new(Weak::new()) }; a.tools_dir_ = a.find_tools_dir(); a.engine_dir_ = a.find_engine_dir(); a.apply_speed(); a }
+    /// the app as a shared handle (what the Tauri shell holds): lets a finished build start the follow-up check by itself
+    pub fn new_arc(paths: Paths, emit: Arc<dyn Fn(&str, &str) + Send + Sync>) -> Arc<App> { let a = Arc::new(App::new(paths, emit)); *a.me.lock().unwrap() = Arc::downgrade(&a); a }
     pub fn user_dir(&self) -> &Path { &self.paths.data_dir }
     fn settings_file(&self) -> PathBuf { self.paths.data_dir.join("settings.json") }
     pub fn crash_log(&self, msg: &str) { let _ = fs::create_dir_all(&self.paths.data_dir); if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(self.paths.data_dir.join("crash.log")) { use std::io::Write; let _ = writeln!(f, "{} {}", extract::iso_now(), msg); } }
@@ -193,6 +204,83 @@ impl App {
         s
     }
 
+    // ------------------------------------------------------------ one task at a time, one Cli per feature (core.js)
+    /// events for one feature's page (the shell delivers them as task:event:<feature>)
+    pub fn task_emit(&self, feature: &str, evt: V) { (self.emit)(&format!("task:event:{feature}"), &evt.dump()); }
+    /// kind: "build" or "scan" (only a scan can be stopped by Refresh)
+    pub fn acquire(&self, feature: &str, kind: &str) -> Result<(), String> {
+        { let mut l = self.lock.lock().unwrap();
+          if !l.by.is_empty() { return Err(if l.by == feature { "Another task is running.".to_string() } else { format!("Another task is running in {}. Wait for it to finish.", label(&l.by)) }); }
+          l.by = feature.to_string(); l.kind = kind.to_string(); l.at = Some(std::time::Instant::now()); }
+        if kind == "build" { self.task_emit(feature, V::obj_of(vec![("type", V::s("build-state")), ("on", V::Bool(true))])); }
+        Ok(())
+    }
+    pub fn release(&self, feature: &str) {
+        let (who, was_build, took) = { let mut l = self.lock.lock().unwrap();
+            if !feature.is_empty() && l.by != feature { return; }
+            let was = !l.by.is_empty() && l.kind == "build" && l.by != "conflicts" && l.by != "shell";
+            let r = (l.by.clone(), was, l.at.map(|t| t.elapsed().as_millis()).unwrap_or(0)); l.by.clear(); l.kind.clear(); l.at = None; r };
+        if was_build { self.task_emit(&who, V::obj_of(vec![("type", V::s("log")), ("line", V::s(&format!("Finished in {}", fmt_dur(took)))), ("level", V::s("ok"))])); }
+        if was_build || (!who.is_empty() && who != "conflicts") { self.task_emit(&who, V::obj_of(vec![("type", V::s("build-state")), ("on", V::Bool(false))])); }
+        if was_build { if let Some(me) = self.me.lock().unwrap().upgrade() { std::thread::spawn(move || { std::thread::sleep(std::time::Duration::from_millis(500)); me.after_build(&who); }); } }
+    }
+    /// runs once a build has finished (main.js setAfterBuild): the conflict check when Settings asks for it. (Skin Swap's "update the No Shake sounds" joins here when No Shake is ported.)
+    pub fn after_build(&self, _who: &str) { if self.load_settings().get("cfAfterBuild").map_or(false, |x| x.truthy()) { self.cf_check_after_build(); } }
+    pub fn make_cli(&self, feature: &str) -> Result<Arc<Cli>, String> {
+        let e = self.env(); if e.get("exeFound").and_then(|x| x.bool()) != Some(true) { return Err("rivals-cli.exe not found. Set the tools folder in Settings.".into()); }
+        let usmap = if e.get("usmapFound").and_then(|x| x.bool()) == Some(true) { sstr(&e, "usmap") } else { String::new() };
+        let c = Arc::new(Cli::new(&sstr(&e, "exe"), &sstr(&e, "gameRoot"), &usmap)); if !feature.is_empty() { self.clis.lock().unwrap().insert(feature.to_string(), c.clone()); } Ok(c)
+    }
+    pub fn cancel_cli(&self, feature: &str) { let c = self.clis.lock().unwrap().get(feature).cloned(); if let Some(c) = c { c.cancel(); } }
+    fn was_cancelled(&self, feature: &str) -> bool { self.cancelled.lock().unwrap().contains(feature) }
+    /// Refresh on a page: stops its running scan (never a build). -> { state: idle | stopped | build | other, by? }
+    pub fn refresh_scan(&self, feature: &str) -> V {
+        let (by, kind) = { let l = self.lock.lock().unwrap(); (l.by.clone(), l.kind.clone()) };
+        if by.is_empty() { return V::obj_of(vec![("state", V::s("idle"))]); }
+        if by != feature { return V::obj_of(vec![("state", V::s("other")), ("by", V::s(label(&by)))]); }
+        if kind != "scan" { return V::obj_of(vec![("state", V::s("build"))]); }
+        self.cancelled.lock().unwrap().insert(feature.to_string()); self.cancel_cli(feature);
+        for _ in 0..100 { if self.lock.lock().unwrap().by != feature { break; } std::thread::sleep(std::time::Duration::from_millis(50)); }
+        V::obj_of(vec![("state", V::s(if self.lock.lock().unwrap().by == feature { "build" } else { "stopped" }))])
+    }
+
+    // ------------------------------------------------------------ Conflicts page (features/conflicts/ipc.js)
+    fn cf_last_file(&self) -> PathBuf { self.paths.data_dir.join("conflicts-last.json") }
+    fn cf_names(&self) -> (Vec<String>, Vec<String>) { (cf::no_shake_names(&sstr(&self.load_settings(), "nsModName")), cf::read_swap_names(&self.paths.data_dir)) }
+    fn cf_present(&self, report: &V, at: V) -> Vec<(&'static str, V)> {
+        let (ns, sw) = self.cf_names(); vec![("at", at), ("result", cf::classify(report, &ns, &sw)), ("names", V::obj_of(vec![("noShake", V::strs(&ns)), ("swap", V::strs(&sw))]))]
+    }
+    fn err_v(m: &str) -> V { V::obj_of(vec![("error", V::s(m))]) }
+    /// one `rivals-cli mods conflicts --assets --json` call, classified -> { ok, at, result, names } | { error } | { cancelled } | { error, busy }
+    pub fn cf_check(&self) -> V {
+        let e = self.env();
+        if e.get("exeFound").and_then(|x| x.bool()) != Some(true) { return App::err_v("rivals-cli.exe was not found. Set it in Settings."); }
+        if e.get("gameFound").and_then(|x| x.bool()) != Some(true) { return App::err_v("The Marvel Rivals folder was not found. Set it in Settings."); }
+        let cli = match self.make_cli("conflicts").and_then(|c| self.acquire("conflicts", "scan").map(|_| c)) { Ok(c) => c, Err(m) => return V::obj_of(vec![("error", V::s(&m)), ("busy", V::Bool(true))]) };
+        self.cancelled.lock().unwrap().remove("conflicts");
+        let r = cli.run(&["mods", "conflicts", "--assets"], true);
+        let out = (|| -> V {
+            let rep = match cf::find_doc(&r.docs) { Some(d) => cf::parse_report(d), None => Err(if r.error.is_empty() { "rivals-cli returned no conflict report".to_string() } else { format!("rivals-cli: {}", r.error) }) };
+            if self.was_cancelled("conflicts") { return V::obj_of(vec![("cancelled", V::Bool(true))]); }
+            match rep {
+                Err(m) => { self.crash_log(&format!("conflicts {m}")); App::err_v(&m) }
+                Ok(report) => {
+                    let at = V::Int(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0));
+                    self.write_json(&self.cf_last_file(), &V::obj_of(vec![("at", at.clone()), ("report", report.clone())]));
+                    let mut o = vec![("ok", V::Bool(true))]; o.extend(self.cf_present(&report, at)); V::obj_of(o)
+                }
+            }
+        })();
+        self.release("conflicts"); out
+    }
+    /// the saved report, classified again with today's mod names
+    pub fn cf_last(&self) -> V {
+        let d = self.read_json(&self.cf_last_file());
+        match d.get("report").filter(|r| r.truthy()).map(|r| cf::parse_report(r)) { Some(Ok(rep)) => { let mut o = vec![("ok", V::Bool(true))]; o.extend(self.cf_present(&rep, d.get("at").cloned().unwrap_or(V::Null))); V::obj_of(o) } _ => V::obj_of(vec![("none", V::Bool(true))]) }
+    }
+    /// quiet re-check after a build (Settings > Conflicts) that also refreshes the Conflicts page
+    pub fn cf_check_after_build(&self) { let r = self.cf_check(); if r.get("ok").and_then(|x| x.bool()) == Some(true) { let mut o = vec![("type", V::s("report"))]; for (k, v) in r.obj() { o.push((k.as_str(), v.clone())); } self.task_emit("conflicts", V::obj_of(o)); } }
+
     // ------------------------------------------------------------ the wire
     /// channel + a JSON array of arguments -> JSON text (an object with "error" when the handler fails)
     pub fn handle(&self, channel: &str, args: &str) -> String {
@@ -207,7 +295,9 @@ impl App {
             "settings:set" => self.settings_set(a0),
             "env:get" => self.env(),
             "view:bg" => V::Bool(true),
-            "scan:refresh" => V::obj_of(vec![("state", V::s("idle"))]),
+            "scan:refresh" => self.refresh_scan(a0.str().unwrap_or("")),
+            "cf:check" => self.cf_check(),
+            "cf:last" => self.cf_last(),
             "layout:get" => V::obj_of(vec![("side", V::Int(*self.side.lock().unwrap()))]),
             "shell:side" => { let w = (a0.int().unwrap_or(208)).clamp(56, 208); *self.side.lock().unwrap() = w; (self.emit)("layout", &V::obj_of(vec![("side", V::Int(w))]).dump()); V::Null }
             "shell:tab:get" => { let t = self.tab.lock().unwrap().clone(); if t.is_empty() { V::s(&sstr(&self.load_settings(), "tab")) } else { V::s(&t) } }

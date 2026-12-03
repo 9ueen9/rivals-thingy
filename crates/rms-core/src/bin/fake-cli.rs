@@ -4,6 +4,7 @@
 //!   fake-cli echo <text>...          prints the arguments as JSON            fake-cli exit <n> <text>   prints <text> on stdout and stderr, exits n
 //!   fake-cli docs                    prints a report, then an error object (two JSON documents), exits 1
 //!   fake-cli usmap                   fails with "failed to parse usmap" unless the usmap given ends with .fixed.usmap
+//!   fake-cli mods conflicts --assets [--json]   prints the file named by $FAKE_CONFLICTS_FILE; waits $FAKE_CONFLICTS_SLEEP ms first; fails when $FAKE_CONFLICTS_FAIL is set
 //!   fake-cli sleep <ms>              waits, then prints "slept"
 use std::fs;
 use std::path::Path;
@@ -20,6 +21,7 @@ fn main() {
         Some("usmap") => { if usmap.ends_with(".fixed.usmap") { println!("{{\"used\": \"{}\"}}", esc(&usmap)); } else { eprintln!("failed to parse usmap: unknown trailing block"); std::process::exit(1); } }
         Some("sleep") => { std::thread::sleep(std::time::Duration::from_millis(a[1].parse().unwrap_or(0))); println!("slept"); }
         Some("mods") if a.get(1).map(|s| s.as_str()) == Some("extract") => extract(&a[2..]),
+        Some("mods") if a.get(1).map(|s| s.as_str()) == Some("conflicts") => conflicts(),
         _ => { eprintln!("fake-cli: unknown command {a:?}"); std::process::exit(2); }
     }
 }
@@ -44,4 +46,10 @@ fn extract(a: &[String]) {
     if ex.is_empty() && errs.is_empty() { println!("No matching packages in {stem}"); std::process::exit(1); }
     let q = |v: &[String]| v.iter().map(|x| format!("\"{}\"", esc(x))).collect::<Vec<_>>().join(", ");
     println!("{{\n  \"extracted\": [{}],\n  \"errors\": [{}]\n}}", q(&ex), q(&errs));
+}
+
+fn conflicts() {
+    if let Some(ms) = std::env::var("FAKE_CONFLICTS_SLEEP").ok().and_then(|v| v.parse::<u64>().ok()) { std::thread::sleep(std::time::Duration::from_millis(ms)); }
+    if let Ok(m) = std::env::var("FAKE_CONFLICTS_FAIL") { if !m.is_empty() { eprintln!("{m}"); std::process::exit(1); } }
+    match std::env::var("FAKE_CONFLICTS_FILE").ok().and_then(|f| fs::read_to_string(f).ok()) { Some(t) => print!("{t}"), None => { eprintln!("no report"); std::process::exit(1); } }
 }

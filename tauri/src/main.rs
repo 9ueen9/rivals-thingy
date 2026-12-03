@@ -103,7 +103,7 @@ fn main() {
         .setup(move |tauri_app| {
             let handle = tauri_app.handle().clone();
             let emit: Arc<dyn Fn(&str, &str) + Send + Sync> = Arc::new(move |ev, payload| { let _ = handle.emit(ev, payload.to_string()); });
-            let core = Arc::new(App::new(Paths { data_dir, app_data, app_dir: ui.clone(), exe_dir, resources: None, version }, emit));
+            let core = App::new_arc(Paths { data_dir, app_data, app_dir: ui.clone(), exe_dir, resources: None, version }, emit);
             tauri_app.manage(State(core.clone()));
             if let Some(w) = tauri_app.get_webview_window("main") {
                 let w2 = w.clone(); let c2 = core.clone();
