@@ -1,0 +1,18 @@
+name	Punisher_501_9999999_P	true	Punisher_501Build_9999999_P
+name	zNoImpact_9999999_P	true	zNoImpactBuild_9999999_P
+name	zzNoShake_9999999_P	true	zzNoShakeBuild_9999999_P
+name	Name_P	false	Name_P
+name	Name_1_P	true	NameBuild_1_P
+name	_1_P	true	Build_1_P
+name	a_b_P	false	a_b_P
+name	x_12_p	false	x_12_p
+name	x_12_P.pak	false	x_12_P.pak
+name	Foo__9_P	true	Foo_Build_9_P
+name	Foo_9_P_	false	Foo_9_P_
+name	Hitmarker_9999999_P	true	HitmarkerBuild_9999999_P
+name	Spidey_1_2_3_P	true	Spidey_1_2Build_3_P
+name	no suffix	false	no suffix
+ovr	ovr-hand.txt	{"packages":6,"matching":2,"other":[{"pkg":"Game/b.uasset","verdict":"differs: 3 rows added"},{"pkg":"Game/d.uasset(Blueprint)","verdict":"no space before paren"},{"pkg":"Game/e.uasset.bak","verdict":"verdict"},{"pkg":"Game/h.uasset","verdict":""}],"changes":15}
+ovr	ovr-empty.txt	{"packages":0,"matching":0,"other":[],"changes":0}
+ovr	../ni/overrides-b.txt	{"packages":81,"matching":81,"other":[],"changes":911}
+ovr	../ni/overrides-c.txt	{"packages":9,"matching":1,"other":[{"pkg":"Marvel/Content/Marvel/AbilitySystem/1043/104321/CameraInterp_104321.uasset","verdict":"differs from the game: layout moved"},{"pkg":"Marvel/Content/Marvel/AbilitySystem/1043/104321/CameraInterp_Other.uasset","verdict":"Default EnableCameraLag: game true, here True"},{"pkg":"Marvel/Content/Marvel/Characters/1043/1043001/Animations/104321_Ejection_Fwd.uasset","verdict":"matches"},{"pkg":"Marvel/Content/Marvel/Characters/1043/1043001/Animations/104321_Ejection_Fwd_MT.uasset","verdict":"Marvel/Content/Marvel/Weapons/Weapon_BladeShotgun.uasset  (Blueprint)"},{"pkg":"Marvel/Content/Marvel/Weapons/Weapon_BladeShotgun.uasset","verdict":"WeaponCrosshairSpec ShakePitch: game 2, here 0"},{"pkg":"Marvel/Content/Marvel/Foo/CameraShakeScaleToDamageCurve_103761.uasset","verdict":"C Value: game 1, here 0"},{"pkg":"Marvel/Content/Marvel/Foo/bar2.uasset (Odd)","verdict":"Marvel/x.uasset"},{"pkg":"Marvel/Content/Marvel/Foo/CameraShake_x.uasset","verdict":"O P: game 1, here 0"}],"changes":5}

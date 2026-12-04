@@ -8,6 +8,7 @@ use crate::json::{self, V};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, Weak};
+use std::time::Duration;
 use std::collections::{HashMap, HashSet};
 
 /// Where things live. Portable layout: `<exe folder>/{ui, tools, engine}`; `app_dir` is the UI folder (tools are looked up next to it, like Electron's app/../tools).
@@ -70,7 +71,10 @@ fn newest_in(dir: &Path, skip: &std::collections::HashSet<String>) -> String {
 pub fn cpus() -> usize { std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4) }
 pub fn job_limit(speed: &str) -> usize { let n = cpus().max(2); match speed { "light" => 1, "fast" => 8.min(3.max(n / 2)), _ => 4.min(2.max(n / 4)) } }
 
-pub struct App { pub paths: Paths, tools_dir_: PathBuf, engine_dir_: PathBuf, pub emit: Arc<dyn Fn(&str, &str) + Send + Sync>, tab: Mutex<String>, side: Mutex<i64>, cli_ver: Mutex<std::collections::HashMap<String, String>>, lock: Mutex<Lock>, clis: Mutex<HashMap<String, Arc<Cli>>>, cancelled: Mutex<HashSet<String>>, me: Mutex<Weak<App>> }
+pub struct App { pub paths: Paths, tools_dir_: PathBuf, engine_dir_: PathBuf, pub emit: Arc<dyn Fn(&str, &str) + Send + Sync>, tab: Mutex<String>, side: Mutex<i64>, cli_ver: Mutex<std::collections::HashMap<String, String>>, lock: Mutex<Lock>, clis: Mutex<HashMap<String, Arc<Cli>>>, cancelled: Mutex<HashSet<String>>, me: Mutex<Weak<App>>, serial_gate: Mutex<()>, dialogs: Mutex<Option<DialogFn>> }
+
+/// what the shell gives the core to ask the person for a file or folder: (kind: "open" | "folder" | "save", options) -> { canceled, paths }
+pub type DialogFn = Arc<dyn Fn(&str, &V) -> V + Send + Sync>;
 
 /// who holds the one-task-at-a-time lock (two tools must not write ~mods or read the game together)
 #[derive(Default)]
@@ -80,7 +84,7 @@ fn label(f: &str) -> &str { match f { "swapper" => "Skin Swap", "noimpact" => "N
 pub fn fmt_dur(ms: u128) -> String { let t = (ms as f64 / 1000.0).round() as u64; let (h, m, s) = (t / 3600, t % 3600 / 60, t % 60); if h > 0 { format!("{h}h {m}m {s}s") } else if m > 0 { format!("{m}m {s}s") } else { format!("{s}s") } }
 
 impl App {
-    pub fn new(paths: Paths, emit: Arc<dyn Fn(&str, &str) + Send + Sync>) -> App { let mut a = App { tools_dir_: PathBuf::new(), engine_dir_: PathBuf::new(), paths, emit, tab: Mutex::new(String::new()), side: Mutex::new(208), cli_ver: Mutex::new(Default::default()), lock: Mutex::new(Lock::default()), clis: Mutex::new(HashMap::new()), cancelled: Mutex::new(HashSet::new()), me: Mutex::new(Weak::new()) }; a.tools_dir_ = a.find_tools_dir(); a.engine_dir_ = a.find_engine_dir(); a.apply_speed(); a }
+    pub fn new(paths: Paths, emit: Arc<dyn Fn(&str, &str) + Send + Sync>) -> App { let mut a = App { tools_dir_: PathBuf::new(), engine_dir_: PathBuf::new(), paths, emit, tab: Mutex::new(String::new()), side: Mutex::new(208), cli_ver: Mutex::new(Default::default()), lock: Mutex::new(Lock::default()), clis: Mutex::new(HashMap::new()), cancelled: Mutex::new(HashSet::new()), me: Mutex::new(Weak::new()), serial_gate: Mutex::new(()), dialogs: Mutex::new(None) }; a.tools_dir_ = a.find_tools_dir(); a.engine_dir_ = a.find_engine_dir(); a.apply_speed(); a }
     /// the app as a shared handle (what the Tauri shell holds): lets a finished build start the follow-up check by itself
     pub fn new_arc(paths: Paths, emit: Arc<dyn Fn(&str, &str) + Send + Sync>) -> Arc<App> { let a = Arc::new(App::new(paths, emit)); *a.me.lock().unwrap() = Arc::downgrade(&a); a }
     pub fn user_dir(&self) -> &Path { &self.paths.data_dir }
@@ -180,6 +184,7 @@ impl App {
         match feature {
             "swapper" => vec![("engineDir", ps(self.engine_dir())), ("toolsDir", ps(self.tools_dir())), ("cacheDir", ps(u.join("game-extract")))],
             "settings" => vec![("cacheDir", ps(u.join("game-extract"))), ("hmCacheDir", ps(u.join("hm-game-extract")))],
+            "noimpact" => crate::app_noimpact::extras(self), "noshake" => crate::app_noshake::extras(self),
             _ => vec![],
         }
     }
@@ -232,14 +237,49 @@ impl App {
         let c = Arc::new(Cli::new(&sstr(&e, "exe"), &sstr(&e, "gameRoot"), &usmap)); if !feature.is_empty() { self.clis.lock().unwrap().insert(feature.to_string(), c.clone()); } Ok(c)
     }
     pub fn cancel_cli(&self, feature: &str) { let c = self.clis.lock().unwrap().get(feature).cloned(); if let Some(c) = c { c.cancel(); } }
-    fn was_cancelled(&self, feature: &str) -> bool { self.cancelled.lock().unwrap().contains(feature) }
+    pub fn was_cancelled(&self, feature: &str) -> bool { self.cancelled.lock().unwrap().contains(feature) }
+    /// a feature starts a task: forget an earlier Cancel
+    pub fn clear_cancel(&self, feature: &str) { self.cancelled.lock().unwrap().remove(feature); }
+    /// Cancel on a page: the running task of that feature stops at its next check, and its rivals-cli processes are killed
+    pub fn request_cancel(&self, feature: &str) { self.cancelled.lock().unwrap().insert(feature.to_string()); self.cancel_cli(feature); }
+    /// the environment check shared by everything that reads the game (core.js requireGame)
+    pub fn require_game(&self) -> Result<V, String> {
+        let e = self.env();
+        if e.get("exeFound").and_then(|x| x.bool()) != Some(true) { return Err("rivals-cli.exe not found. Set the tools folder in Settings.".into()); }
+        if e.get("gameFound").and_then(|x| x.bool()) != Some(true) { return Err("Marvel Rivals folder not found. Set it in Settings (the folder that contains MarvelGame).".into()); }
+        if e.get("usmapFound").and_then(|x| x.bool()) != Some(true) { return Err("No .usmap mappings file found. Set it in Settings (rivals-cli needs it to read the game).".into()); }
+        Ok(e)
+    }
+    /// all rivals-cli extractions run one after another (core.js serial)
+    pub fn serial<T>(&self, f: impl FnOnce() -> T) -> T { let _g = self.serial_gate.lock().unwrap_or_else(|p| p.into_inner()); f() }
+    /// how many rivals-cli processes Settings > Speed allows
+    pub fn jobs(&self) -> usize { job_limit(&sstr(&self.load_settings(), "speed")) }
+    /// an extraction event -> what the pages receive
+    pub fn event_v(ev: &crate::extract::Event) -> V {
+        match ev { crate::extract::Event::Log { line, level } => V::obj_of(vec![("type", V::s("log")), ("line", V::s(line)), ("level", V::s(level))]),
+            crate::extract::Event::Progress { done, total, label } => V::obj_of(vec![("type", V::s("progress")), ("done", V::Int(*done as i64)), ("total", V::Int(*total as i64)), ("label", V::s(label))]) }
+    }
+    pub fn set_dialogs(&self, f: DialogFn) { *self.dialogs.lock().unwrap() = Some(f); }
+    /// kind: "open" (opts: title, defaultPath, multi, filters [{name, extensions}]) | "folder" (title, defaultPath, createDirectory) | "save" (title, defaultPath, filters) -> { canceled, paths }
+    pub fn dialog(&self, kind: &str, opts: &V) -> V {
+        let f = self.dialogs.lock().unwrap().clone();
+        match f { Some(f) => f(kind, opts), None => V::obj_of(vec![("canceled", V::Bool(true)), ("paths", V::Arr(vec![]))]) }
+    }
+    /// app.getPath('documents')
+    pub fn documents_dir(&self) -> PathBuf {
+        let home = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")).map(PathBuf::from).unwrap_or_default(); home.join("Documents")
+    }
+    /// the window closes: every running task is stopped
+    pub fn stop_all(&self) { let names: Vec<String> = self.clis.lock().unwrap().keys().cloned().collect(); for n in names { self.request_cancel(&n); } }
+    /// a few seconds after the window opened (main.js did-finish-load + 4s): the pages that check for a game update by themselves
+    pub fn start(self: &Arc<App>) { let me = self.clone(); std::thread::spawn(move || { std::thread::sleep(Duration::from_millis(4000)); crate::app_noshake::on_start(&me); }); }
     /// Refresh on a page: stops its running scan (never a build). -> { state: idle | stopped | build | other, by? }
     pub fn refresh_scan(&self, feature: &str) -> V {
         let (by, kind) = { let l = self.lock.lock().unwrap(); (l.by.clone(), l.kind.clone()) };
         if by.is_empty() { return V::obj_of(vec![("state", V::s("idle"))]); }
         if by != feature { return V::obj_of(vec![("state", V::s("other")), ("by", V::s(label(&by)))]); }
         if kind != "scan" { return V::obj_of(vec![("state", V::s("build"))]); }
-        self.cancelled.lock().unwrap().insert(feature.to_string()); self.cancel_cli(feature);
+        self.request_cancel(feature);
         for _ in 0..100 { if self.lock.lock().unwrap().by != feature { break; } std::thread::sleep(std::time::Duration::from_millis(50)); }
         V::obj_of(vec![("state", V::s(if self.lock.lock().unwrap().by == feature { "build" } else { "stopped" }))])
     }
@@ -257,7 +297,7 @@ impl App {
         if e.get("exeFound").and_then(|x| x.bool()) != Some(true) { return App::err_v("rivals-cli.exe was not found. Set it in Settings."); }
         if e.get("gameFound").and_then(|x| x.bool()) != Some(true) { return App::err_v("The Marvel Rivals folder was not found. Set it in Settings."); }
         let cli = match self.make_cli("conflicts").and_then(|c| self.acquire("conflicts", "scan").map(|_| c)) { Ok(c) => c, Err(m) => return V::obj_of(vec![("error", V::s(&m)), ("busy", V::Bool(true))]) };
-        self.cancelled.lock().unwrap().remove("conflicts");
+        self.clear_cancel("conflicts");
         let r = cli.run(&["mods", "conflicts", "--assets"], true);
         let out = (|| -> V {
             let rep = match cf::find_doc(&r.docs) { Some(d) => cf::parse_report(d), None => Err(if r.error.is_empty() { "rivals-cli returned no conflict report".to_string() } else { format!("rivals-cli: {}", r.error) }) };
@@ -308,7 +348,7 @@ impl App {
             "app:datadir" => V::s(&self.paths.data_dir.to_string_lossy()),
             "speed:info" => { let sp = { let s = sstr(&self.load_settings(), "speed"); if s.is_empty() { "balanced".to_string() } else { s } };
                 V::obj_of(vec![("speed", V::s(&sp)), ("limits", V::obj_of(vec![("light", V::Int(job_limit("light") as i64)), ("balanced", V::Int(job_limit("balanced") as i64)), ("fast", V::Int(job_limit("fast") as i64))])), ("cpus", V::Int(cpus() as i64))]) }
-            _ => return Err(format!("not ported yet: {ch}")),
+            _ => { if let Some(r) = crate::app_hitmarker::route(self, ch, a).or_else(|| crate::app_noimpact::route(self, ch, a)).or_else(|| crate::app_noshake::route(self, ch, a)).or_else(|| crate::app_swapper::route(self, ch, a)) { return r; } return Err(format!("not ported yet: {ch}")) }
         })
     }
 }

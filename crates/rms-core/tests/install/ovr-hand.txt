@@ -1,0 +1,21 @@
+Overrides:
+  Game/a.uasset  (Blueprint)
+    matches the game's current layout
+  Game/b.uasset  (DataTable)
+    differs: 3 rows added
+  Game/Map.umap  (World)
+    MATCHES THE GAME'S CURRENT LAYOUT
+  Game/c.uexp  (x)
+    ignored
+  Game/d.uasset(Blueprint)
+    no space before paren
+    changes 12 value(s):
+   changes 3 value(s)
+changes 4 value(s)
+  Game/e.uasset.bak  (x)
+    verdict
+  Game/f.uasset  ( x)
+    verdict f
+  Game/g.uassetx  (Blueprint)
+    wrong
+  Game/h.uasset  (Blueprint)

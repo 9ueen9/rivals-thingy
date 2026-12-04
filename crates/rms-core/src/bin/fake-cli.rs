@@ -4,6 +4,9 @@
 //!   fake-cli echo <text>...          prints the arguments as JSON            fake-cli exit <n> <text>   prints <text> on stdout and stderr, exits n
 //!   fake-cli docs                    prints a report, then an error object (two JSON documents), exits 1
 //!   fake-cli usmap                   fails with "failed to parse usmap" unless the usmap given ends with .fixed.usmap
+//!   fake-cli mods pack|check|overrides|copy|delete|rename ...   a mod store in the folder $FAKE_MODS (one sub-folder per mod). pack copies the folder; it "crashes" ("panicked ... out of bounds", exit 101) while
+//!       a file whose path holds $FAKE_PACK_PANIC is in the folder; $FAKE_CHECK_FAIL makes check fail; $FAKE_OVERRIDES_FILE is what overrides prints; $FAKE_COPY_FAIL / $FAKE_DELETE_FAIL / $FAKE_RENAME_FAIL make those fail.
+//!       Every call is appended to $FAKE_MODS/../mods-calls.log, one line each, so a test can see what was run.
 //!   fake-cli mods conflicts --assets [--json]   prints the file named by $FAKE_CONFLICTS_FILE; waits $FAKE_CONFLICTS_SLEEP ms first; fails when $FAKE_CONFLICTS_FAIL is set
 //!   fake-cli sleep <ms>              waits, then prints "slept"
 use std::fs;
@@ -22,6 +25,8 @@ fn main() {
         Some("sleep") => { std::thread::sleep(std::time::Duration::from_millis(a[1].parse().unwrap_or(0))); println!("slept"); }
         Some("mods") if a.get(1).map(|s| s.as_str()) == Some("extract") => extract(&a[2..]),
         Some("mods") if a.get(1).map(|s| s.as_str()) == Some("conflicts") => conflicts(),
+        Some("mods") if matches!(a.get(1).map(|s| s.as_str()), Some("pack" | "check" | "overrides" | "copy" | "delete" | "rename" | "list" | "convert")) => mods_store(&a[1..], json),
+        Some("asset") => asset(&a[1..]),
         _ => { eprintln!("fake-cli: unknown command {a:?}"); std::process::exit(2); }
     }
 }
@@ -52,4 +57,75 @@ fn conflicts() {
     if let Some(ms) = std::env::var("FAKE_CONFLICTS_SLEEP").ok().and_then(|v| v.parse::<u64>().ok()) { std::thread::sleep(std::time::Duration::from_millis(ms)); }
     if let Ok(m) = std::env::var("FAKE_CONFLICTS_FAIL") { if !m.is_empty() { eprintln!("{m}"); std::process::exit(1); } }
     match std::env::var("FAKE_CONFLICTS_FILE").ok().and_then(|f| fs::read_to_string(f).ok()) { Some(t) => print!("{t}"), None => { eprintln!("no report"); std::process::exit(1); } }
+}
+
+fn copy_tree(from: &Path, to: &Path) { fs::create_dir_all(to).unwrap(); for e in fs::read_dir(from).unwrap().flatten() { let p = e.path(); let d = to.join(e.file_name()); if p.is_dir() { copy_tree(&p, &d); } else { fs::copy(&p, &d).unwrap(); } } }
+fn has_file_with(dir: &Path, needle: &str) -> bool { fs::read_dir(dir).map(|rd| rd.flatten().any(|e| { let p = e.path(); if p.is_dir() { has_file_with(&p, needle) } else { p.to_string_lossy().replace('\\', "/").contains(needle) } })).unwrap_or(false) }
+fn mods_store(a: &[String], json: bool) {
+    let store = std::path::PathBuf::from(std::env::var("FAKE_MODS").unwrap_or_else(|_| "fake-mods".into())); fs::create_dir_all(&store).unwrap();
+    if let Some(par) = store.parent() { use std::io::Write; if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(par.join("mods-calls.log")) { let _ = writeln!(f, "{}", a.join(" ")); } }
+    let flag = |n: &str| a.iter().position(|x| x == n).and_then(|i| a.get(i + 1)).cloned();
+    let fail = |var: &str| { if let Ok(m) = std::env::var(var) { if !m.is_empty() { eprintln!("{m}"); std::process::exit(1); } } };
+    let name = a.get(1).cloned().unwrap_or_default();
+    match a[0].as_str() {
+        "pack" => {
+            let (src, to) = (Path::new(&name), flag("--to").unwrap_or_default());
+            if let Ok(p) = std::env::var("FAKE_PACK_PANIC") { if !p.is_empty() && has_file_with(src, &p) { eprintln!("thread 'main' panicked at src/convert.rs:1: index out of bounds"); std::process::exit(101); } }
+            let dst = store.join(&to); let _ = fs::remove_dir_all(&dst); copy_tree(src, &dst); println!("Packed {to}\nwrote 1 container");
+        }
+        "check" => { fail("FAKE_CHECK_FAIL"); println!("checked {name}: 1 package(s) read back"); }
+        "overrides" => { match std::env::var("FAKE_OVERRIDES_FILE").ok().and_then(|f| fs::read_to_string(f).ok()) { Some(t) => print!("{t}"), None => println!("Overrides in {name}:\n  Game/Content/a.uasset  (Blueprint)\n    matches the game's current layout\n") } }
+        "copy" => { fail("FAKE_COPY_FAIL"); let to = flag("--to").unwrap_or_default(); let dst = Path::new(&to).join(&name); copy_tree(&store.join(&name), &dst); println!("copied {name}"); }
+        "rename" => { fail("FAKE_RENAME_FAIL"); let to = flag("--to").unwrap_or_default(); fs::rename(store.join(&name), store.join(&to)).unwrap(); println!("renamed {name} to {to}"); }
+        "list" => {
+            let mut names: Vec<String> = fs::read_dir(&store).map(|rd| rd.flatten().filter(|e| e.path().is_dir()).map(|e| e.file_name().to_string_lossy().to_string()).collect()).unwrap_or_default(); names.sort();
+            let ms: Vec<String> = names.iter().map(|n| format!("{{\"display_name\": \"{}.pak\", \"kind\": \"iostore\", \"enabled\": true, \"obfuscated\": {}}}", n, store.join(n).join(".obf").exists())).collect();
+            println!("{{\"mods\": [{}]}}", ms.join(", "));
+        }
+        "convert" => {
+            if let Ok(m) = std::env::var("FAKE_CONVERT_FAIL") { if !m.is_empty() { println!("{{\"results\": [{{\"ok\": false, \"error\": \"{}\"}}]}}", esc(&m)); std::process::exit(1); } }
+            let d = store.join(&name); if d.exists() { fs::write(d.join(".obf"), "1").unwrap(); }
+            println!("{{\"results\": [{{\"ok\": true, \"report\": {{\"obfuscated\": {}}}}}]}}", std::env::var("FAKE_CONVERT_NOOBF").is_err());
+        }
+        "delete" => {
+            let dry = a.iter().any(|x| x == "--dry-run"); let here = store.join(&name).exists();
+            if !dry { fail("FAKE_DELETE_FAIL"); if here { fs::remove_dir_all(store.join(&name)).unwrap(); } }
+            if json { println!("{{\n  \"results\": [{{\"name\": \"{}\", \"ok\": {}}}]\n}}", name.replace('\\', "\\\\"), here); } else if here || dry { println!("{}{name}", if dry { "would delete " } else { "deleted " }); } else { eprintln!("no mod named {name}"); std::process::exit(1); }
+        }
+        _ => unreachable!(),
+    }
+}
+
+/// fake-cli asset list|sweep|revert: the game is the list of paths in $FAKE_ASSETS_FILE (one per line); $FAKE_SWEEP_FAIL / $FAKE_NOCHANGE name a path fragment that fails / is left unchanged
+fn asset(a: &[String]) {
+    let store = std::path::PathBuf::from(std::env::var("FAKE_MODS").unwrap_or_else(|_| "fake-mods".into())); fs::create_dir_all(&store).unwrap();
+    if let Some(par) = store.parent() { use std::io::Write; if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(par.join("mods-calls.log")) { let _ = writeln!(f, "asset {}", a.join(" ")); } }
+    let flag = |n: &str| a.iter().position(|x| x == n).and_then(|i| a.get(i + 1)).cloned();
+    let all: Vec<String> = std::env::var("FAKE_ASSETS_FILE").ok().and_then(|f| fs::read_to_string(f).ok()).unwrap_or_default().lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect();
+    let q = |v: &[String]| v.iter().map(|x| format!("\"{}\"", esc(x))).collect::<Vec<_>>().join(", ");
+    match a[0].as_str() {
+        "list" => {
+            if a.get(1).map_or(false, |m| m != "game") { let d = store.join(&a[1]); let mut v: Vec<String> = fs::read_dir(&d).map(|rd| rd.flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect()).unwrap_or_default(); v.sort(); println!("[{}]", q(&v)); return; }
+            let f = flag("--filter").unwrap_or_default().to_lowercase(); let v: Vec<String> = all.iter().filter(|p| p.to_lowercase().contains(&f)).cloned().collect(); println!("[{}]", q(&v));
+        }
+        "sweep" => {
+            let f = flag("--filter").unwrap_or_default().to_lowercase(); let into = flag("--into").unwrap_or_default(); let dry = a.iter().any(|x| x == "--dry-run");
+            let hit: Vec<&String> = all.iter().filter(|p| { let l = p.to_lowercase(); if f.ends_with('/') { l.starts_with(&f) } else { l == f } }).collect();
+            let fail = std::env::var("FAKE_SWEEP_FAIL").unwrap_or_default(); let nochange = std::env::var("FAKE_NOCHANGE").unwrap_or_default();
+            let (mut changed, mut failed, mut untouched) = (vec![], vec![], 0);
+            for p in hit { if !fail.is_empty() && p.contains(&fail) { failed.push(format!("{{\"entry\": \"{}\", \"reason\": \"could not read\"}}", esc(p))); } else if !nochange.is_empty() && p.contains(&nochange) { untouched += 1; } else {
+                changed.push(format!("{{\"entry\": \"{}\", \"changes\": [{{\"prop\": \"QualityLevelMask\"}}]}}", esc(p)));
+                if !dry { let d = store.join(&into); fs::create_dir_all(&d).unwrap(); fs::write(d.join(Path::new(p).file_name().unwrap()), p.as_bytes()).unwrap(); } } }
+            println!("{{\"matched\": {}, \"changed\": [{}], \"untouched\": {untouched}, \"failed\": [{}]}}", changed.len() + failed.len() + untouched, changed.join(", "), failed.join(", "));
+            if !failed.is_empty() { std::process::exit(1); }
+            if changed.is_empty() && untouched == 0 { eprintln!("no match"); std::process::exit(1); }
+        }
+        "revert" => {
+            let from = flag("--from").unwrap_or_default(); let want = Path::new(&a[1]).file_name().unwrap().to_string_lossy().to_lowercase();
+            let f = fs::read_dir(store.join(&from)).ok().and_then(|rd| rd.flatten().map(|e| e.path()).find(|p| p.file_name().map_or(false, |n| n.to_string_lossy().to_lowercase() == want))).unwrap_or_else(|| store.join(&from).join("?"));
+            if !f.exists() { eprintln!("{} is not in {from}", a[1]); std::process::exit(1); }
+            fs::remove_file(f).unwrap(); println!("reverted {}", a[1]);
+        }
+        _ => { eprintln!("fake-cli: unknown asset command {a:?}"); std::process::exit(2); }
+    }
 }

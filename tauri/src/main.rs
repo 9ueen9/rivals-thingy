@@ -86,6 +86,25 @@ async fn ipc(window: WebviewWindow, state: tauri::State<'_, State>, channel: Str
     }).await.map_err(|e| e.to_string())
 }
 
+/// the dialogs the core asks for (rms_core::ipc::App::dialog): "open" | "folder" | "save" -> { canceled, paths }
+fn core_dialog(app: &tauri::AppHandle, kind: &str, o: &V) -> V {
+    let s = |k: &str| o.get(k).and_then(|x| x.str()).unwrap_or("").to_string();
+    let (title, dp) = (s("title"), s("defaultPath")); let mut b = app.dialog().file(); if !title.is_empty() { b = b.set_title(title); }
+    if kind == "save" { let p = Path::new(&dp); if let Some(par) = p.parent().filter(|x| !x.as_os_str().is_empty() && x.exists()) { b = b.set_directory(par); } if let Some(n) = p.file_name() { b = b.set_file_name(n.to_string_lossy().to_string()); } }
+    else if !dp.is_empty() && Path::new(&dp).is_dir() { b = b.set_directory(&dp); }
+    for f in o.get("filters").map(|v| v.arr()).unwrap_or(&[]) {
+        let name = f.get("name").and_then(|x| x.str()).unwrap_or("Files").to_string(); let exts: Vec<String> = f.get("extensions").map(|e| e.arr().iter().filter_map(|x| x.str()).filter(|x| *x != "*").map(String::from).collect()).unwrap_or_default();
+        if !exts.is_empty() { let r: Vec<&str> = exts.iter().map(|x| x.as_str()).collect(); b = b.add_filter(name, &r); }
+    }
+    let paths: Vec<String> = match kind {
+        "folder" => b.blocking_pick_folder().and_then(|p| p.into_path().ok()).map(|p| vec![p.to_string_lossy().to_string()]).unwrap_or_default(),
+        "save" => b.blocking_save_file().and_then(|p| p.into_path().ok()).map(|p| vec![p.to_string_lossy().to_string()]).unwrap_or_default(),
+        _ if o.get("multi").and_then(|x| x.bool()) == Some(true) => b.blocking_pick_files().map(|v| v.into_iter().filter_map(|p| p.into_path().ok()).map(|p| p.to_string_lossy().to_string()).collect()).unwrap_or_default(),
+        _ => b.blocking_pick_file().and_then(|p| p.into_path().ok()).map(|p| vec![p.to_string_lossy().to_string()]).unwrap_or_default(),
+    };
+    V::obj_of(vec![("canceled", V::Bool(paths.is_empty())), ("paths", V::strs(&paths))])
+}
+
 fn appdata() -> PathBuf {
     if let Some(p) = std::env::var_os("APPDATA") { return PathBuf::from(p); }
     std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")).unwrap_or_else(|| PathBuf::from("."))
@@ -104,10 +123,12 @@ fn main() {
             let handle = tauri_app.handle().clone();
             let emit: Arc<dyn Fn(&str, &str) + Send + Sync> = Arc::new(move |ev, payload| { let _ = handle.emit(ev, payload.to_string()); });
             let core = App::new_arc(Paths { data_dir, app_data, app_dir: ui.clone(), exe_dir, resources: None, version }, emit);
+            { let h = tauri_app.handle().clone(); core.set_dialogs(Arc::new(move |kind, o| core_dialog(&h, kind, o))); }
             tauri_app.manage(State(core.clone()));
+            core.start();
             if let Some(w) = tauri_app.get_webview_window("main") {
                 let w2 = w.clone(); let c2 = core.clone();
-                w.on_window_event(move |e| { if let WindowEvent::Resized(_) = e { let m = w2.is_maximized().unwrap_or(false); (c2.emit)("win:state", &V::obj_of(vec![("maximized", V::Bool(m))]).dump()); } });
+                w.on_window_event(move |e| { if let WindowEvent::Destroyed = e { c2.stop_all(); } if let WindowEvent::Resized(_) = e { let m = w2.is_maximized().unwrap_or(false); (c2.emit)("win:state", &V::obj_of(vec![("maximized", V::Bool(m))]).dump()); } });
             }
             Ok(())
         })
