@@ -112,7 +112,7 @@ fn scan_inner(app: &App, force: bool, cache: &GameCache) -> Result<V, String> {
     let lines: Mutex<Vec<String>> = Mutex::new(vec![]);
     let emit = |ev: Event| { if let Event::Log { line, .. } = &ev { if !line.is_empty() { lines.lock().unwrap().push(line.clone()); } } app.task_emit(F, App::event_v(&ev)); };
     let cancelled = || app.was_cancelled(F); let jobs = app.jobs();
-    let run = |list: &[Container]| app.serial(|| x::extract_pass(&cli, list, &cache.dir, &FILTERS, &emit, &cancelled, "Hitmarker", jobs));
+    let run = |list: &[Container]| app.serial(|| { emit(Event::Log { line: format!("Reading {} game container(s) for the reticle files ({} at a time): {}", list.len(), jobs, list.iter().map(|c| c.name.clone()).collect::<Vec<_>>().join(", ")), level: "dim".into() }); x::extract_pass(&cli, list, &cache.dir, &FILTERS, &emit, &cancelled, "Hitmarker", jobs) });
     let mut used: Vec<Container> = prim.clone();
     let mut r = run(if prim.is_empty() { &all } else { &prim });
     if r.cancelled { return Err("Cancelled.".into()); }
