@@ -30,7 +30,7 @@ fn hero_base() -> &'static Vec<(String, String)> {
     H.get_or_init(|| json::parse(HEROES_JSON).unwrap_or_default().obj().iter().filter_map(|(k, v)| v.str().map(|s| (k.clone(), s.to_string()))).collect())
 }
 /// lib/heroes.js pretty: an ALL-CAPS name becomes Title Case
-fn pretty(n: &str) -> String {
+pub fn pretty(n: &str) -> String {
     let n = n.trim(); if n.is_empty() || n != n.to_uppercase() { return n.to_string(); }
     let mut o = String::new(); let mut up = true;
     for c in n.to_lowercase().chars() { if up && c.is_ascii_lowercase() { o.extend(c.to_uppercase()); } else { o.push(c); } up = c.is_whitespace() || c == '-' || c == '(' || c == ':'; }

@@ -196,7 +196,7 @@ pub struct Asset { pub key: String, pub path: String, pub name: String, pub kind
 #[derive(Debug, Clone, Default)]
 pub struct Ability {
     pub key: String, pub hero: String, pub dir_id: String, pub gas: bool, pub dir: String, pub assets: Vec<Asset>, pub montage_only: bool,
-    pub misc: bool, pub misc_label: String, pub counts: [usize; 3], pub label: String, pub named: bool, pub slot: Option<(u32, u32)>, pub ty: &'static str,
+    pub misc: bool, pub misc_label: String, pub counts: [usize; 3], pub label: String, pub name_zh: String, pub named: bool, pub slot: Option<(u32, u32)>, pub ty: &'static str,
 }
 #[derive(Debug, Clone)] pub struct HeroPlan { pub hero: String, pub abilities: Vec<Ability> }
 #[derive(Debug, Clone)] pub struct Plan { pub heroes: Vec<HeroPlan>, pub total: usize }
@@ -441,4 +441,15 @@ pub fn check_value_line(line: &str) -> Option<(String, String, bool)> {
         }
     }
     None
+}
+
+/// stable fingerprint of what the plan contains: changes when the game adds, removes or renames a camera asset
+pub fn plan_hash(plan: &Plan) -> String {
+    let mut lines: Vec<&str> = vec![]; for h in &plan.heroes { for a in &h.abilities { for s in &a.assets { lines.push(&s.key); } } }
+    lines.sort(); crate::sha1::sha1_hex(lines.join("\n").as_bytes())
+}
+pub fn kind_label(kind: &str) -> &'static str { if kind == "shake" { "CameraShake" } else { "CameraInterp" } }
+/// `--set P=false` -> `P=0` for a rivals-cli that wants bools as 0/1
+pub fn numeric_bools(sets: &[String]) -> Vec<String> {
+    sets.iter().map(|s| { let l = s.to_ascii_lowercase(); if l.ends_with("=false") { format!("{}=0", &s[..s.len() - 6]) } else if l.ends_with("=true") { format!("{}=1", &s[..s.len() - 5]) } else { s.clone() } }).collect()
 }

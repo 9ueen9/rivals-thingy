@@ -144,3 +144,49 @@ pub fn inspect_camera_curves(uasset: &[u8], uexp: &[u8]) -> Result<Inspection, S
     let names: Vec<String> = uasset::parse(uasset)?.names.iter().filter(|n| is_camera_name(n) && mine(n)).map(|n| label(n)).collect();
     Ok(Inspection { kind: if names.is_empty() { "none" } else { "sequence" }, curves: vec![], names })
 }
+
+/// every float a zeroing run wrote is zero (or -0) in `buf`
+pub fn all_zero(buf: &[u8], z: &Zeroed) -> bool {
+    z.offsets.iter().all(|&o| match buf.get(o..o + 4) { Some(b) => { let w = u32::from_le_bytes([b[0], b[1], b[2], b[3]]); w == 0 || w == 0x8000_0000 } None => false })
+}
+
+#[derive(Debug, Clone)]
+pub struct SoundRec { pub cls: String, pub tag: Option<i32>, pub pos: Option<usize> }
+fn valid_skin(v: i32) -> bool { v == 0 || v == 1 || v == 999 || (100..=899).contains(&v) }
+fn locate_tag(d: &[u8], k: usize) -> Option<(usize, i32)> {
+    const HDR: [u8; 6] = [0x80, 0x03, 0x01, 0x80, 0x03, 0x01];
+    let hp = find(d, &HDR, k)?; if hp > k + 90 { return None; }
+    let rd = |p: usize| -> Option<i32> { d.get(p..p + 4).map(|b| i32::from_le_bytes([b[0], b[1], b[2], b[3]])) };
+    let (a, b) = (rd(hp + 6)?, rd(hp + 10)?);
+    if valid_skin(a) && !(a == 1 && b != 0 && valid_skin(b)) { return Some((hp + 6, a)); }
+    if ((2..100).contains(&a) || (a == 1 && valid_skin(b))) && valid_skin(b) { return Some((hp + 10, b)); }
+    None
+}
+/// a record per AN_Ak* sound notify of a montage: its class, the skin tag of the sound and where the tag sits in the .uexp
+pub fn sound_records(uasset: &[u8], uexp: &[u8]) -> Result<Vec<SoundRec>, String> {
+    let h = uasset::parse(uasset)?; let mut out = vec![];
+    let akn: Vec<usize> = h.names.iter().enumerate().filter(|(_, n)| n.starts_with("AN_Ak")).map(|(i, _)| i).collect();
+    if akn.is_empty() { return Ok(out); }
+    for (i, e) in h.exports.iter().enumerate() {
+        if e.cls >= 0 { continue; }
+        let Some(imp) = h.imports.get((-(e.cls as i64) - 1) as usize) else { continue };
+        let Some(cls) = h.names.get(imp.on[0] as usize) else { continue }; if !cls.starts_with("AN_Ak") { continue; }
+        let mut k = None;
+        for &ni in &akn { let mut pat = [0u8; 12]; pat[..4].copy_from_slice(&(ni as i32).to_le_bytes()); pat[8..].copy_from_slice(&(i as i32 + 1).to_le_bytes()); k = find(uexp, &pat, 0); if k.is_some() { break; } }
+        let loc = k.and_then(|k| locate_tag(uexp, k));
+        out.push(SoundRec { cls: cls.clone(), tag: loc.map(|l| l.1), pos: loc.map(|l| l.0) });
+    }
+    Ok(out)
+}
+/// same rule as the swapper's retag_asset: per sound class the target skin's notifies are parked (999) and the sound skin's become the target's. -> (parked, promoted)
+pub fn retag_bytes(buf: &mut [u8], sounds: &[SoundRec], sfx_tag: i32, tgt_tag: i32) -> (usize, usize) {
+    let (mut parked, mut promoted) = (0, 0); let mut seen: Vec<&str> = vec![];
+    for s in sounds { if seen.contains(&s.cls.as_str()) { continue; } seen.push(&s.cls);
+        let g: Vec<&SoundRec> = sounds.iter().filter(|x| x.cls == s.cls).collect();
+        let d: Vec<&&SoundRec> = g.iter().filter(|x| x.tag == Some(tgt_tag)).collect(); let t: Vec<&&SoundRec> = g.iter().filter(|x| x.tag == Some(sfx_tag)).collect();
+        if t.is_empty() || d.len() > t.len() { continue; }
+        for r in d { if let Some(p) = r.pos { if p + 2 <= buf.len() { buf[p..p + 2].copy_from_slice(&999u16.to_le_bytes()); parked += 1; } } }
+        for r in t { if let Some(p) = r.pos { if p + 2 <= buf.len() { buf[p..p + 2].copy_from_slice(&(tgt_tag as u16).to_le_bytes()); promoted += 1; } } }
+    }
+    (parked, promoted)
+}

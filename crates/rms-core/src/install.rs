@@ -11,7 +11,7 @@ pub type Emit<'a> = &'a (dyn Fn(Event) + Sync);
 pub type Cancelled<'a> = &'a (dyn Fn() -> bool + Sync);
 
 /// /_\d+_P$/ (case sensitive): -> index of the leading `_`
-fn suffix_at(s: &str) -> Option<usize> {
+pub fn suffix_at(s: &str) -> Option<usize> {
     let b = s.as_bytes(); if b.len() < 4 || b[b.len() - 1] != b'P' || b[b.len() - 2] != b'_' { return None; }
     let end = b.len() - 2; let mut i = end; while i > 0 && b[i - 1].is_ascii_digit() { i -= 1; }
     if i == end || i == 0 || b[i - 1] != b'_' { return None; } Some(i - 1)
@@ -110,7 +110,7 @@ pub struct Overrides { pub packages: i64, pub matching: i64, pub other: Vec<(Str
 impl Overrides { pub fn to_v(&self) -> V { V::obj_of(vec![("packages", V::Int(self.packages)), ("matching", V::Int(self.matching)), ("other", V::Arr(self.other.iter().map(|(p, v)| V::obj_of(vec![("pkg", V::s(p)), ("verdict", V::s(v))])).collect())), ("changes", V::Int(self.changes))]) } }
 fn is_word(c: char) -> bool { c.is_ascii_alphanumeric() || c == '_' }
 /// /^ {2}\S.*\(\w+/ and /\.(uasset|umap)\b/i
-fn is_package_line(l: &str) -> bool {
+pub fn is_package_line(l: &str) -> bool {
     let c: Vec<char> = l.chars().collect(); if c.len() < 4 || c[0] != ' ' || c[1] != ' ' || c[2].is_whitespace() { return false; }
     if !(3..c.len() - 1).any(|i| c[i] == '(' && is_word(c[i + 1])) { return false; }
     let low = l.to_ascii_lowercase();

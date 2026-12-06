@@ -1,0 +1,21 @@
+'use strict';
+// writes crates/rms-core/tests/nsutil/golden.txt: what the JavaScript helpers answer, for rms-core's ns_util to match (run from the repo root: node gen-golden-nsutil.js)
+const fs = require('fs'); const path = require('path');
+const SD = require('./app/features/noshake/swapdetect'), AN = require('./app/features/noshake/abilitynames'), SK = require('./app/features/noshake/skinnames'), OV = require('./app/features/noshake/overlap'), M = require('./app/features/noshake/montage');
+const lines = []; const add = (kind, input, output) => lines.push([kind, JSON.stringify(input), JSON.stringify(output)].join('\t'));
+const heroes = { '1045': 'Namor', '1011': 'Hulk', '1029': 'Magik', '1014': 'Punisher', '1025': 'Cloak & Dagger' };
+const mods = [['Namor_501_9999999_P', '!!Hulk_201_on_001_9999999_P.pak', 'zz_Magik_301_9999999_P', 'Unknown_101_9999999_P', 'Namor_555_9999999_P'], ['Hero_123_456_9999999_P', 'Punisher_501_ON_002_5_p', 'Cloak&Dagger_201_on_203_9999999_P', 'x_Cloak_Dagger_333_9999999_P', 'Hulk_20_9999999_P', 'Hulk_201_9999999_X'], []];
+for (const m of mods) add('detect', m, SD.detectSwapMods(m, heroes).map(e => [e.char, e.sfx, e.target, e.name]));
+const sig = [[{ char: '1045', sfx: '501', target: '001' }, { char: '1011', sfx: '201', target: '001' }], [], [{ char: '1029', sfx: '301', target: '202' }]];
+for (const s of sig) add('sig', s, M.sigOf(s));
+const dump = ['  MarvelAbilityTable_105451_TName = "Phoenix Force"', '1045_AbilityTable_104511_TName="Namor Dash"', 'MarvelAbilityTable_105451_TName = "second"', 'MarvelAbilityTable_1045_TName = "short"', 'MarvelAbilityTable_10545199_TName = "long id"', 'x = "y"', 'MarvelAbilityTable_105452_TName = ""', ' MarvelAbilityTable_105453_TName  =  "a = b" '].join('\n');
+add('names', dump, Object.entries(AN.parse(dump)));
+add('pick', [['105451', '104511'].map(k => k), { '105451': 'A', '104511': 'B', '105459': 'C' }], ['105451', '1054511', '104511', '1054599', '999999'].map(id => AN.pick({ '105451': 'A', '104511': 'B', '105459': 'C' }, id)));
+const skins = ['| 1045 | NAMOR | 1045001 | x |', '1045501\tRETRO X-UNIFORM', '1045502\tsecond (SKIN)', '1045501\tdup', '1011\tHULK\t1011001', '| 1011201 | 12 |', '1011301\tPunisher-war machine:mk'].join('\n');
+const sm = SK.parseSkinNames(skins); add('skins', skins, [...sm.entries()]);
+for (const [c, s] of [['1045', '501'], ['1045', '001'], ['1045', '777'], ['1011', '301']]) add('skinlabel', [c, s, [...sm.entries()]], SK.skinLabel(sm, c, s));
+for (const f of ['D:\\Game\\Marvel\\Content\\Marvel\\Characters\\1045\\X\\NS_A.uasset', 'Marvel/Plugins/Foo/Bar.uexp', 'x/y.uasset', '/a/b/marvel/content/Marvel/Q.ubulk', 'Marvel/Content/Marvel/M.txt']) add('keyfile', f, OV.keyOfFile(f));
+for (const n of ['Hulk', 'CAPTAIN AMERICA', 'RED SKULL (MK-II): THE END', '  ', 'x  Y']) add('pretty', n, SK.pretty(n));
+for (const h of ['1045', '1011']) add('table', h, AN.tablePath(h));
+fs.mkdirSync('crates/rms-core/tests/nsutil', { recursive: true }); fs.writeFileSync('crates/rms-core/tests/nsutil/golden.txt', lines.join('\n') + '\n');
+console.log('wrote', lines.length, 'cases');

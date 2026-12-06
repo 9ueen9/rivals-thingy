@@ -229,8 +229,11 @@ impl App {
         if was_build || (!who.is_empty() && who != "conflicts") { self.task_emit(&who, V::obj_of(vec![("type", V::s("build-state")), ("on", V::Bool(false))])); }
         if was_build { if let Some(me) = self.me.lock().unwrap().upgrade() { std::thread::spawn(move || { std::thread::sleep(std::time::Duration::from_millis(500)); me.after_build(&who); }); } }
     }
-    /// runs once a build has finished (main.js setAfterBuild): the conflict check when Settings asks for it. (Skin Swap's "update the No Shake sounds" joins here when No Shake is ported.)
-    pub fn after_build(&self, _who: &str) { if self.load_settings().get("cfAfterBuild").map_or(false, |x| x.truthy()) { self.cf_check_after_build(); } }
+    /// runs once a build has finished (main.js setAfterBuild): the conflict check when Settings asks for it. (After a Skin Swap build the No Shake sounds are updated first.)
+    pub fn after_build(&self, who: &str) {
+        if who == "swapper" { if let Err(e) = crate::app_noshake::auto_sfx(self, "swapper") { self.task_emit("swapper", V::obj_of(vec![("type", V::s("log")), ("line", V::s(&format!("No Shake sounds were not updated: {e}"))), ("level", V::s("warn"))])); } }
+        if self.load_settings().get("cfAfterBuild").map_or(false, |x| x.truthy()) { self.cf_check_after_build(); }
+    }
     pub fn make_cli(&self, feature: &str) -> Result<Arc<Cli>, String> {
         let e = self.env(); if e.get("exeFound").and_then(|x| x.bool()) != Some(true) { return Err("rivals-cli.exe not found. Set the tools folder in Settings.".into()); }
         let usmap = if e.get("usmapFound").and_then(|x| x.bool()) == Some(true) { sstr(&e, "usmap") } else { String::new() };

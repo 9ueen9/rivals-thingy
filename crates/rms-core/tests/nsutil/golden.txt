@@ -1,0 +1,25 @@
+detect	["Namor_501_9999999_P","!!Hulk_201_on_001_9999999_P.pak","zz_Magik_301_9999999_P","Unknown_101_9999999_P","Namor_555_9999999_P"]	[["1045","501","001","Namor_501_9999999_P"],["1011","201","001","!!Hulk_201_on_001_9999999_P"],["1029","301","001","zz_Magik_301_9999999_P"]]
+detect	["Hero_123_456_9999999_P","Punisher_501_ON_002_5_p","Cloak&Dagger_201_on_203_9999999_P","x_Cloak_Dagger_333_9999999_P","Hulk_20_9999999_P","Hulk_201_9999999_X"]	[["1014","501","002","Punisher_501_ON_002_5_p"],["1025","201","203","Cloak&Dagger_201_on_203_9999999_P"]]
+detect	[]	[]
+sig	[{"char":"1045","sfx":"501","target":"001"},{"char":"1011","sfx":"201","target":"001"}]	"7bf642c262cee7577f55ffe3e5a1ef10c3201f01"
+sig	[]	"97d170e1550eee4afc0af065b78cda302a97674c"
+sig	[{"char":"1029","sfx":"301","target":"202"}]	"fbee2d15c4ba368ce431153d3932b587bc9436b8"
+names	"  MarvelAbilityTable_105451_TName = \"Phoenix Force\"\n1045_AbilityTable_104511_TName=\"Namor Dash\"\nMarvelAbilityTable_105451_TName = \"second\"\nMarvelAbilityTable_1045_TName = \"short\"\nMarvelAbilityTable_10545199_TName = \"long id\"\nx = \"y\"\nMarvelAbilityTable_105452_TName = \"\"\n MarvelAbilityTable_105453_TName  =  \"a = b\" "	[["104511","Namor Dash"],["105451","Phoenix Force"],["105453","a = b"],["10545199","long id"]]
+pick	[["105451","104511"],{"104511":"B","105451":"A","105459":"C"}]	["A","A","B","C",""]
+skins	"| 1045 | NAMOR | 1045001 | x |\n1045501\tRETRO X-UNIFORM\n1045502\tsecond (SKIN)\n1045501\tdup\n1011\tHULK\t1011001\n| 1011201 | 12 |\n1011301\tPunisher-war machine:mk"	[["1045001","x"],["1045501","Retro X-Uniform"],["1045502","second (SKIN)"],["1011301","Punisher-war machine:mk"]]
+skinlabel	["1045","501",[["1045001","x"],["1045501","Retro X-Uniform"],["1045502","second (SKIN)"],["1011301","Punisher-war machine:mk"]]]	"Retro X-Uniform"
+skinlabel	["1045","001",[["1045001","x"],["1045501","Retro X-Uniform"],["1045502","second (SKIN)"],["1011301","Punisher-war machine:mk"]]]	"Default"
+skinlabel	["1045","777",[["1045001","x"],["1045501","Retro X-Uniform"],["1045502","second (SKIN)"],["1011301","Punisher-war machine:mk"]]]	"skin 777"
+skinlabel	["1011","301",[["1045001","x"],["1045501","Retro X-Uniform"],["1045502","second (SKIN)"],["1011301","Punisher-war machine:mk"]]]	"Punisher-war machine:mk"
+keyfile	"D:\\Game\\Marvel\\Content\\Marvel\\Characters\\1045\\X\\NS_A.uasset"	"marvel/content/marvel/characters/1045/x/ns_a"
+keyfile	"Marvel/Plugins/Foo/Bar.uexp"	"marvel/plugins/foo/bar"
+keyfile	"x/y.uasset"	null
+keyfile	"/a/b/marvel/content/Marvel/Q.ubulk"	"marvel/content/marvel/q"
+keyfile	"Marvel/Content/Marvel/M.txt"	"marvel/content/marvel/m.txt"
+pretty	"Hulk"	"Hulk"
+pretty	"CAPTAIN AMERICA"	"Captain America"
+pretty	"RED SKULL (MK-II): THE END"	"Red Skull (Mk-Ii): The End"
+pretty	"  "	""
+pretty	"x  Y"	"x  Y"
+table	"1045"	"Marvel/Content/Marvel/Data/StringTable/Hero_ST/1045/604_Ability_1045_ST.uasset"
+table	"1011"	"Marvel/Content/Marvel/Data/StringTable/Hero_ST/1011/604_Ability_1011_ST.uasset"

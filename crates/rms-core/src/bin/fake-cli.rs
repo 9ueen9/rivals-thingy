@@ -8,6 +8,8 @@
 //!       a file whose path holds $FAKE_PACK_PANIC is in the folder; $FAKE_CHECK_FAIL makes check fail; $FAKE_OVERRIDES_FILE is what overrides prints; $FAKE_COPY_FAIL / $FAKE_DELETE_FAIL / $FAKE_RENAME_FAIL make those fail.
 //!       Every call is appended to $FAKE_MODS/../mods-calls.log, one line each, so a test can see what was run.
 //!   fake-cli mods conflicts --assets [--json]   prints the file named by $FAKE_CONFLICTS_FILE; waits $FAKE_CONFLICTS_SLEEP ms first; fails when $FAKE_CONFLICTS_FAIL is set
+//!   fake-cli asset dump --from game <table>   prints $FAKE_DUMP_DIR/<hero>.txt (the hero in the table's path), fails when there is none
+//!   a container line may end in !fixture=NAME: its bytes are $FAKE_FIXTURES/NAME.uasset / .uexp. mods pack --into MOD adds the folder to an installed mod.
 //!   fake-cli sleep <ms>              waits, then prints "slept"
 use std::fs;
 use std::path::Path;
@@ -44,7 +46,9 @@ fn extract(a: &[String]) {
         if flags.contains(&"!err") { errs.push(format!("{path}: could not convert")); continue; }
         let stemp = path.strip_suffix(".uasset").unwrap_or(path); let base = Path::new(&out).join(stemp); fs::create_dir_all(base.parent().unwrap()).unwrap();
         let mut ua = format!("FAKE:{path}:{stem}").into_bytes(); if flags.contains(&"!sound") { ua.extend_from_slice(b" AN_AkEvent "); }
-        fs::write(format!("{}.uasset", base.display()), ua).unwrap(); fs::write(format!("{}.uexp", base.display()), format!("EXP:{path}:{stem}")).unwrap();
+        let mut ue = format!("EXP:{path}:{stem}").into_bytes();
+        if let Some(fx) = flags.iter().find_map(|f| f.strip_prefix("!fixture=")) { let dir = std::env::var("FAKE_FIXTURES").unwrap_or_default(); ua = fs::read(Path::new(&dir).join(format!("{fx}.uasset"))).unwrap(); ue = fs::read(Path::new(&dir).join(format!("{fx}.uexp"))).unwrap(); }
+        fs::write(format!("{}.uasset", base.display()), ua).unwrap(); fs::write(format!("{}.uexp", base.display()), ue).unwrap();
         ex.push(format!("{stemp}.uasset")); ex.push(format!("{stemp}.uexp"));
         if flags.contains(&"!bulk") { fs::write(format!("{}.ubulk", base.display()), vec![7u8; 2048]).unwrap(); ex.push(format!("{stemp}.ubulk")); }
     }
@@ -60,6 +64,7 @@ fn conflicts() {
 }
 
 fn copy_tree(from: &Path, to: &Path) { fs::create_dir_all(to).unwrap(); for e in fs::read_dir(from).unwrap().flatten() { let p = e.path(); let d = to.join(e.file_name()); if p.is_dir() { copy_tree(&p, &d); } else { fs::copy(&p, &d).unwrap(); } } }
+fn rel_files(root: &Path, dir: &Path, out: &mut Vec<String>) { if let Ok(rd) = fs::read_dir(dir) { for e in rd.flatten() { let p = e.path(); if p.is_dir() { rel_files(root, &p, out); } else { out.push(p.strip_prefix(root).unwrap().to_string_lossy().replace('\\', "/")); } } } }
 fn has_file_with(dir: &Path, needle: &str) -> bool { fs::read_dir(dir).map(|rd| rd.flatten().any(|e| { let p = e.path(); if p.is_dir() { has_file_with(&p, needle) } else { p.to_string_lossy().replace('\\', "/").contains(needle) } })).unwrap_or(false) }
 fn mods_store(a: &[String], json: bool) {
     let store = std::path::PathBuf::from(std::env::var("FAKE_MODS").unwrap_or_else(|_| "fake-mods".into())); fs::create_dir_all(&store).unwrap();
@@ -71,6 +76,7 @@ fn mods_store(a: &[String], json: bool) {
         "pack" => {
             let (src, to) = (Path::new(&name), flag("--to").unwrap_or_default());
             if let Ok(p) = std::env::var("FAKE_PACK_PANIC") { if !p.is_empty() && has_file_with(src, &p) { eprintln!("thread 'main' panicked at src/convert.rs:1: index out of bounds"); std::process::exit(101); } }
+            if let Some(into) = flag("--into") { let dst = store.join(&into); if !dst.exists() { eprintln!("no mod named {into}"); std::process::exit(1); } copy_tree(src, &dst); println!("Packed into {into}"); return; }
             let dst = store.join(&to); let _ = fs::remove_dir_all(&dst); copy_tree(src, &dst); println!("Packed {to}\nwrote 1 container");
         }
         "check" => { fail("FAKE_CHECK_FAIL"); println!("checked {name}: 1 package(s) read back"); }
@@ -105,20 +111,29 @@ fn asset(a: &[String]) {
     let q = |v: &[String]| v.iter().map(|x| format!("\"{}\"", esc(x))).collect::<Vec<_>>().join(", ");
     match a[0].as_str() {
         "list" => {
-            if a.get(1).map_or(false, |m| m != "game") { let d = store.join(&a[1]); let mut v: Vec<String> = fs::read_dir(&d).map(|rd| rd.flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect()).unwrap_or_default(); v.sort(); println!("[{}]", q(&v)); return; }
+            if a.get(1).map_or(false, |m| m != "game") { let d = store.join(&a[1]); let mut v: Vec<String> = vec![]; rel_files(&d, &d, &mut v); v.sort(); println!("[{}]", q(&v)); return; }
             let f = flag("--filter").unwrap_or_default().to_lowercase(); let v: Vec<String> = all.iter().filter(|p| p.to_lowercase().contains(&f)).cloned().collect(); println!("[{}]", q(&v));
         }
         "sweep" => {
             let f = flag("--filter").unwrap_or_default().to_lowercase(); let into = flag("--into").unwrap_or_default(); let dry = a.iter().any(|x| x == "--dry-run");
-            let hit: Vec<&String> = all.iter().filter(|p| { let l = p.to_lowercase(); if f.ends_with('/') { l.starts_with(&f) } else { l == f } }).collect();
+            let cls = flag("--class").unwrap_or_default().to_lowercase();
+            let by_class = |l: &str| { let n = l.rsplit('/').next().unwrap_or(""); match cls.as_str() { "legacycamerashakepattern" => n.contains("shake"), "camerainterp" => n.contains("camerainterp"), _ => true } };
+            let hit: Vec<&String> = all.iter().filter(|p| { let l = p.to_lowercase(); (if f.ends_with('/') { l.starts_with(&f) } else { l == f || l == format!("{f}.uasset") }) && by_class(&l) }).collect();
+            let sets: Vec<String> = a.iter().enumerate().filter(|(_, x)| *x == "--set").filter_map(|(i, _)| a.get(i + 1)).map(|s| { let (k, v) = s.split_once('=').unwrap_or((s, "0")); format!("\"{} = {} -> {}\"", k, if v == "false" { "true" } else { "1" }, v) }).collect();
+            let changes_of = |p: &str| if cls == "niagarasystem" || cls.is_empty() { let _ = p; "{\"prop\": \"QualityLevelMask\"}".to_string() } else { sets.join(", ") };
             let fail = std::env::var("FAKE_SWEEP_FAIL").unwrap_or_default(); let nochange = std::env::var("FAKE_NOCHANGE").unwrap_or_default();
             let (mut changed, mut failed, mut untouched) = (vec![], vec![], 0);
             for p in hit { if !fail.is_empty() && p.contains(&fail) { failed.push(format!("{{\"entry\": \"{}\", \"reason\": \"could not read\"}}", esc(p))); } else if !nochange.is_empty() && p.contains(&nochange) { untouched += 1; } else {
-                changed.push(format!("{{\"entry\": \"{}\", \"changes\": [{{\"prop\": \"QualityLevelMask\"}}]}}", esc(p)));
+                changed.push(format!("{{\"entry\": \"{}\", \"changes\": [{}]}}", esc(p), changes_of(p)));
                 if !dry { let d = store.join(&into); fs::create_dir_all(&d).unwrap(); fs::write(d.join(Path::new(p).file_name().unwrap()), p.as_bytes()).unwrap(); } } }
             println!("{{\"matched\": {}, \"changed\": [{}], \"untouched\": {untouched}, \"failed\": [{}]}}", changed.len() + failed.len() + untouched, changed.join(", "), failed.join(", "));
             if !failed.is_empty() { std::process::exit(1); }
             if changed.is_empty() && untouched == 0 { eprintln!("no match"); std::process::exit(1); }
+        }
+        "dump" => {
+            let table = a.last().cloned().unwrap_or_default(); let hero = table.split("Hero_ST/").nth(1).and_then(|r| r.split('/').next()).unwrap_or("").to_string();
+            let dir = std::env::var("FAKE_DUMP_DIR").unwrap_or_default();
+            match fs::read_to_string(Path::new(&dir).join(format!("{hero}.txt"))) { Ok(t) => print!("{t}"), Err(_) => { eprintln!("no table for {hero}"); std::process::exit(1); } }
         }
         "revert" => {
             let from = flag("--from").unwrap_or_default(); let want = Path::new(&a[1]).file_name().unwrap().to_string_lossy().to_lowercase();
