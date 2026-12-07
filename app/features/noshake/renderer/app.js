@@ -108,7 +108,14 @@ function markNew() {
   S.freshAll = now;
 }
 function seeHero(c) { if (!S.fresh || !S.fresh[c] || S.heroSeen.has(c)) return; S.heroSeen.add(c); save({ nsSeen: { ...(S.cfg.nsSeen || {}), [c]: S.freshAll[c] } }); }
-function setPlan(p, status) { if (p) { S.plan = p; markNew(); } if (status) S.status = status; renderAll(); }
+// A hero switch and its ability switches stay in step: the hero switch sets every ability, and the hero is on while at least one ability is on.
+function setHero(h, on) { h.on = on; h.abilities.forEach(a => { a.on = on; }); }
+function heroFollows(h) { if (!h || !h.abilities.length) return; const on = h.abilities.some(a => a.on); if (on !== h.on) { h.on = on; api.toggle({ hero: h.hero, on }); } }
+function syncPlan() {                                   // older versions kept the two apart (hero off, abilities still on): make them agree once
+  const fix = S.plan.heroes.filter(h => h.abilities.length && h.on !== h.abilities.some(a => a.on)); if (!fix.length) return;
+  fix.forEach(h => setHero(h, false)); api.toggle({ heroes: fix.map(h => h.hero), on: false, withAbilities: true });
+}
+function setPlan(p, status) { if (p) { S.plan = p; syncPlan(); markNew(); } if (status) S.status = status; renderAll(); }
 
 // ---- actions
 let scanning = false;
@@ -140,18 +147,18 @@ $('#btn-copy').onclick = () => { navigator.clipboard.writeText(S.log.join('\n'))
 document.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey)) return; const k = e.key.toLowerCase(); if (k === 'b') { e.preventDefault(); if (!$('#btn-build').disabled) run(); } else if (k === 'r') { e.preventDefault(); refresh(); } });
 
 $('#heroes').addEventListener('click', e => {
-  const sw = e.target.closest('[data-hsw]'); if (sw) { const h = S.plan.heroes.find(x => x.hero === sw.dataset.hsw); h.on = sw.checked; api.toggle({ hero: h.hero, on: h.on }); renderHeroes(); renderSummary(); return; }
+  const sw = e.target.closest('[data-hsw]'); if (sw) { const h = S.plan.heroes.find(x => x.hero === sw.dataset.hsw); setHero(h, sw.checked); api.toggle({ hero: h.hero, on: h.on, allHeroAbilities: { hero: h.hero, on: h.on } }); renderHeroes(); renderPlan(); renderSummary(); return; }
   const r = e.target.closest('.hero'); if (r) { S.hero = r.dataset.hero; renderHeroes(); renderPlan(); seeHero(S.hero); setTimeout(renderHeroes, 0); }
 });
 const setKeep = (p) => { api.toggle(p); };
 $('#plan').addEventListener('click', e => {
   const kc = e.target.closest('[data-keep]'); if (kc && !kc.disabled) { const a = S.plan.heroes.flatMap(h => h.abilities).find(x => x.key === kc.dataset.keep); a.zeroOwn = !a.zeroOwn; a.zeroInterp = a.zeroOwn; setKeep({ interpAbility: a.key, keep: a.zeroOwn }); renderAll(); return; }
   const kh = e.target.closest('[data-keephero]'); if (kh) { const h = S.plan.heroes.find(x => x.hero === kh.dataset.keephero); h.zeroInterp = !h.zeroInterp; for (const a of h.abilities) { if (!h.zeroInterp) a.zeroOwn = false; a.zeroInterp = h.zeroInterp || a.zeroOwn; } setKeep({ interpHero: h.hero, keep: h.zeroInterp }); renderAll(); return; }
-  const sw = e.target.closest('[data-asw]'); if (sw) { const a = S.plan.heroes.flatMap(h => h.abilities).find(x => x.key === sw.dataset.asw); a.on = sw.checked; api.toggle({ ability: a.key, on: a.on }); renderHeroes(); renderPlan(); renderSummary(); return; }
+  const sw = e.target.closest('[data-asw]'); if (sw) { const a = S.plan.heroes.flatMap(h => h.abilities).find(x => x.key === sw.dataset.asw); a.on = sw.checked; api.toggle({ ability: a.key, on: a.on }); heroFollows(S.plan.heroes.find(h => h.abilities.includes(a))); renderHeroes(); renderPlan(); renderSummary(); return; }
   if (e.target.closest('[data-more]')) { const row = e.target.closest('.ab'); row.classList.toggle('open'); const k = row.dataset.ab; row.classList.contains('open') ? S.open.add(k) : S.open.delete(k); return; }
   const all = e.target.closest('[data-all]'); if (all) {
     const [v, title] = all.dataset.all.split(':'); const on = v === '1'; const h = S.plan.heroes.find(x => x.hero === S.hero); const gas = /Team/.test(title);
-    for (const a of h.abilities.filter(x => !!x.gas === gas)) { a.on = on; api.toggle({ ability: a.key, on }); } renderHeroes(); renderPlan(); renderSummary();
+    for (const a of h.abilities.filter(x => !!x.gas === gas)) { a.on = on; api.toggle({ ability: a.key, on }); } heroFollows(h); renderHeroes(); renderPlan(); renderSummary();
   }
 });
 const paintInterp = () => $('#opt-interp').classList.toggle('on', !interpOn());   // on = keep the game's CameraInterp
@@ -195,7 +202,7 @@ try { api.onTask(e => { if (e && e.type === 'build-state') showStop(e.on); }); }
 function setShown(on) {                                         // the heroes the list shows (search + role filter); all of them when neither is set
   if (!S.plan) return; const q = (S.q || '').trim().toLowerCase();
   const list = S.plan.heroes.filter(h => Roles.passes(h.hero) && (!q || h.hero.includes(q) || h.name.toLowerCase().includes(q))); if (!list.length) return;
-  list.forEach(h => { h.on = on; }); api.toggle({ heroes: list.map(h => h.hero), on });
+  list.forEach(h => setHero(h, on)); api.toggle({ heroes: list.map(h => h.hero), on, withAbilities: true });
   renderHeroes(); renderPlan(); renderSummary();
 }
 Roles.bar($('#rolebar'), { mode: 'filter', onPick: () => renderHeroes() });      // a role button only shows that role's heroes (click again for all)

@@ -611,8 +611,12 @@ fn ns_toggle(app: &App, p: &V) {
     let s = app.load_settings(); let mut off = strs_of(s.get("nsOff")); let mut hoff = strs_of(s.get("nsHeroOff")); let on = flag(p, "on");
     let ab = sget(p, "ability"); if !ab.is_empty() { if on { vdel(&mut off, &ab); } else { vadd(&mut off, &ab); } }
     let hero = sget(p, "hero"); if !hero.is_empty() { if on { vdel(&mut hoff, &hero); } else { vadd(&mut hoff, &hero); } }
-    if let Some(V::Arr(hs)) = p.get("heroes") { for h in hs { let h = match h { V::Str(s) => s.clone(), V::Int(i) => i.to_string(), _ => String::new() }; if on { vdel(&mut hoff, &h); } else { vadd(&mut hoff, &h); } } }
     let plan_now = sc().plan.clone();
+    if let Some(V::Arr(hs)) = p.get("heroes") {         // { heroes:[id], on, withAbilities?: also every ability of those heroes }
+        let with_ab = p.get("withAbilities").map_or(false, |x| x.truthy());
+        for h in hs { let h = match h { V::Str(s) => s.clone(), V::Int(i) => i.to_string(), _ => String::new() };
+            if on { vdel(&mut hoff, &h); } else { vadd(&mut hoff, &h); }
+            if with_ab { if let Some(pl) = &plan_now { for hh in pl.heroes.iter().filter(|x| x.hero == h) { for a in &hh.abilities { if on { vdel(&mut off, &a.key); } else { vadd(&mut off, &a.key); } } } } } } }
     if let (Some(all), Some(pl)) = (p.get("allHeroAbilities").filter(|x| x.truthy()), &plan_now) { let (h, o) = (sget(all, "hero"), flag(all, "on")); for hh in pl.heroes.iter().filter(|x| x.hero == h) { for a in &hh.abilities { if o { vdel(&mut off, &a.key); } else { vadd(&mut off, &a.key); } } } }
     let mut ko = strs_of(s.get("nsInterpZero")); let mut kh = strs_of(s.get("nsInterpHeroZero")); let keep = flag(p, "keep");     // CameraInterp exclusion list
     let ia = sget(p, "interpAbility"); if !ia.is_empty() { if keep { vadd(&mut ko, &ia); } else { vdel(&mut ko, &ia); } }

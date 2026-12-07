@@ -249,7 +249,10 @@ function register(h0) {
     const s = loadSettings(); const off = new Set(s.nsOff || []), hoff = new Set(s.nsHeroOff || []);
     if (p.ability) { p.on ? off.delete(p.ability) : off.add(p.ability); }
     if (p.hero) { p.on ? hoff.delete(p.hero) : hoff.add(p.hero); }
-    if (Array.isArray(p.heroes)) for (const x of p.heroes) p.on ? hoff.delete(String(x)) : hoff.add(String(x));
+    if (Array.isArray(p.heroes)) {                      // { heroes:[id], on, withAbilities?: also every ability of those heroes }
+      const ids = new Set(p.heroes.map(String)); for (const x of ids) p.on ? hoff.delete(x) : hoff.add(x);
+      if (p.withAbilities && S.plan) for (const hh of S.plan.heroes) if (ids.has(hh.hero)) for (const a of hh.abilities) p.on ? off.delete(a.key) : off.add(a.key);
+    }
     if (p.allHeroAbilities && S.plan) for (const hh of S.plan.heroes) if (hh.hero === p.allHeroAbilities.hero) for (const a of hh.abilities) p.allHeroAbilities.on ? off.delete(a.key) : off.add(a.key);
     const ko = new Set(s.nsInterpZero || []), kh = new Set(s.nsInterpHeroZero || []);            // CameraInterp exclusion list (abilities / heroes zeroed while the global switch keeps the default): { interpAbility:key | interpHero:id, keep:boolean = on the list }
     if (p.interpAbility) { p.keep ? ko.add(p.interpAbility) : ko.delete(p.interpAbility); }

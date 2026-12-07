@@ -56,6 +56,12 @@ fn noshake_flow() {
     // switches
     assert!(bs(&call("ns:toggle", "[{\"ability\":\"1011/101122\",\"on\":false}]"), "") || true);
     assert_eq!(app.load_settings().get("nsOff").unwrap().dump(), "[\"1011/101122\"]");
+    // a hero switch that also sets its abilities (Select all / Deselect all on the shown heroes)
+    call("ns:toggle", "[{\"heroes\":[\"1011\"],\"on\":false,\"withAbilities\":true}]");
+    let set = app.load_settings(); assert_eq!(set.get("nsHeroOff").unwrap().dump(), "[\"1011\"]"); assert!(set.get("nsOff").unwrap().dump().contains("1011/101122") && set.get("nsOff").unwrap().arr().len() >= 3, "{}", set.get("nsOff").unwrap().dump());
+    call("ns:toggle", "[{\"heroes\":[\"1011\"],\"on\":true,\"withAbilities\":true}]");
+    let set = app.load_settings(); assert_eq!(set.get("nsHeroOff").unwrap().dump(), "[]"); assert_eq!(set.get("nsOff").unwrap().dump(), "[]");
+    call("ns:toggle", "[{\"ability\":\"1011/101122\",\"on\":false}]");
     call("ns:toggle", "[{\"interpHero\":\"1011\",\"keep\":true}]"); assert_eq!(app.load_settings().get("nsInterpHeroZero").unwrap().dump(), "[\"1011\"]"); call("ns:toggle", "[{\"interpHero\":\"1011\",\"keep\":false}]"); assert_eq!(app.load_settings().get("nsInterpHeroZero").unwrap().dump(), "[]");
     let r = call("ns:state", "[]"); let ab = &r.get("plan").unwrap().get("heroes").unwrap().arr()[0].get("abilities").unwrap().arr()[2]; assert!(!bs(ab, "on"));
 
