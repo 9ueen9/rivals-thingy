@@ -72,6 +72,7 @@ h1 { font-size: 17px; margin: 0 0 4px; } .sub { color: var(--muted); margin-bott
 #keep-body[hidden] { display: none; } #keep-body { margin-top: 8px; } .xcard #keep-list { max-height: 260px; overflow-y: auto; padding-right: 4px; }
 
 .selrow { display: flex; gap: 6px; margin: 6px 0 8px; } .selrow .btn { flex: 1; justify-content: center; }
+.selhint { margin: -2px 2px 8px; font-size: 11px; color: var(--muted); }
 
 .ab-t .zh { margin-left: 8px; color: var(--muted); font-size: 12px; }
 

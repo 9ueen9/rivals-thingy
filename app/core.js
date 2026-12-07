@@ -54,7 +54,9 @@ const writeJson = (f, v) => { try { fs.mkdirSync(path.dirname(f), { recursive: t
 /** how many rivals-cli jobs may run at once, from Settings > Speed (never more than the machine can feed) */
 function jobLimit(speed) {
   const n = Math.max(2, (os.cpus() || []).length || 4);
-  return speed === 'light' ? 1 : speed === 'fast' ? Math.min(8, Math.max(3, Math.floor(n / 2))) : Math.min(4, Math.max(2, Math.floor(n / 4)));
+  const byCpu = speed === 'light' ? 1 : speed === 'fast' ? Math.min(8, Math.max(3, Math.floor(n / 2))) : Math.min(4, Math.max(2, Math.floor(n / 4)));
+  let byRam = byCpu; try { byRam = Math.max(1, Math.floor(os.totalmem() / (3 * 1024 ** 3))); } catch { /* unknown: no cap */ }    // about one job per 3 GB of RAM, so a small PC is never pushed into swapping
+  return Math.min(byCpu, byRam);
 }
 function applySpeed(s = loadSettings()) { setLimits({ limit: jobLimit(s.speed), lowPriority: s.speed !== 'fast' }); }
 const loadSettings = () => ({ ...DEFAULTS, ...readJson(SETTINGS_FILE(), {}) });

@@ -41,9 +41,15 @@ function renderStatus() {
   b.className = st.kind; b.hidden = st.kind === 'current' && !st.builtAt;
   b.innerHTML = esc(st.text) + `<span>${esc(when)}${st.error ? ' ' + esc(st.error) : ''}${st.kind === 'update' && S.cfg.nsAutoRun ? ' Rebuilds automatically when the app starts.' : ''}${st.kind === 'update' ? ' Press Build mod to rebuild now.' : ''}</span>`;
 }
+function paintSelBtns(n, filtered) {                              // Select all / Deselect all act on the heroes the list shows: say so when a search or role filter narrows the list
+  const a = $('#hero-all'), b = $('#hero-none'), h = $('#selhint'); if (!a || !b) return;
+  const tip = filtered ? 'only the heroes shown in the list' : 'every hero'; a.title = 'Switch on ' + tip; b.title = 'Switch off ' + tip; a.disabled = b.disabled = !n;
+  if (h) { h.hidden = !filtered || !n; h.textContent = `Applies to the ${n} hero${n === 1 ? '' : 'es'} shown`; }
+}
 function renderHeroes() {
-  const el = $('#heroes'); if (!S.plan) { el.innerHTML = ''; return; }
+  const el = $('#heroes'); if (!S.plan) { el.innerHTML = ''; paintSelBtns(0, false); return; }
   const q = (S.q || '').trim().toLowerCase(), list = S.plan.heroes.filter(h => Roles.passes(h.hero) && (!q || h.hero.includes(q) || h.name.toLowerCase().includes(q)));
+  paintSelBtns(list.length, !!(q || Roles.filter));
   if ((q || Roles.filter) && !list.length) { el.innerHTML = '<div class="nomatch">No hero matches.</div>'; return; }
   el.innerHTML = list.map(h => `<div class="hero ${S.hero === h.hero ? 'active' : ''}" data-hero="${h.hero}"><label class="sw" title="Switch the whole hero on/off"><input type="checkbox" data-hsw="${h.hero}" ${h.on ? 'checked' : ''}><i></i></label><span class="nm">${esc(h.name)}</span>${Roles.tag(h.hero)}${S.fresh && S.fresh[h.hero] && !S.heroSeen.has(h.hero) ? '<span class="newtag" title="New abilities">NEW</span>' : ''}<span class="ct">${abilitiesOn(h)}/${h.abilities.length}</span></div>`).join('');
 }
