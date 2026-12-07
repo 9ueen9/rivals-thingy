@@ -69,13 +69,13 @@ pub fn sig_of(entries: &[SwapSfx]) -> String {
 }
 fn alnum(s: &str) -> String { s.chars().filter(|c| c.is_ascii_alphanumeric()).collect::<String>().to_lowercase() }
 /// the hero a mod name starts with once a prefix of the user's own is left out: the longest hero name the name ends with
-fn hero_of(by_name: &HashMap<String, String>, text: &str) -> String {
+pub fn hero_of(by_name: &HashMap<String, String>, text: &str) -> String {
     let t = alnum(text); if let Some(h) = by_name.get(&t) { return h.clone(); }
     let mut best = String::new(); for k in by_name.keys() { if k.len() > best.len() && t.ends_with(k.as_str()) { best = k.clone(); } }
     by_name.get(&best).cloned().unwrap_or_default()
 }
 /// ^!*(.+?)_(\d{3})(?:_on_(\d{3}))?_\d+_P$ (case-insensitive) -> (hero text, sfx, target)
-fn swap_name(name: &str) -> Option<(String, String, String)> {
+pub fn swap_name(name: &str) -> Option<(String, String, String)> {
     let n = name.trim_start_matches('!'); let core = n.strip_suffix("_P").or_else(|| n.strip_suffix("_p"))?;
     let i = core.rfind('_')?; let digits = &core[i + 1..]; if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) { return None; }
     let rest = &core[..i]; let d3 = |s: Option<&str>| s.map_or(false, |s| s.len() == 3 && s.bytes().all(|b| b.is_ascii_digit()));

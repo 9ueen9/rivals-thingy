@@ -51,21 +51,25 @@ async function startBridge() {
   const builtin = fs.existsSync(BUILTIN);
   pyInfo = builtin ? { builtin: true, exe: BUILTIN, version: 'built-in' } : await detectPython(loadSettings().pythonPath);
   if (!pyInfo) return { ok: false, error: 'No Python 3.8+ found. Install Python 3.12 from python.org (tick "Add to PATH") or set its path in Settings.' };
-  py = builtin ? spawn(BUILTIN, [ENGINE_DIR], { cwd: ENGINE_DIR, windowsHide: true })
+  const me = builtin ? spawn(BUILTIN, [ENGINE_DIR], { cwd: ENGINE_DIR, windowsHide: true })
     : spawn(pyInfo.cmd, [...pyInfo.args, '-u', path.join(ENGINE_DIR, 'bridge.py')], {
       cwd: ENGINE_DIR, windowsHide: true, env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' }
     });
-  readline.createInterface({ input: py.stdout }).on('line', line => {
+  py = me;
+  readline.createInterface({ input: me.stdout }).on('line', line => {
     let m; try { m = JSON.parse(line); } catch { return; }
     if (m.event === 'log') { log(m.line); return; }
     const p = pending.get(m.id); if (!p) return; pending.delete(m.id);
     m.ok ? p.resolve(m.result) : p.reject(new Error(m.error || 'engine error'));
   });
-  py.stderr.on('data', d => log('ERROR: ' + String(d).trim(), 'err'));
-  py.on('exit', () => { for (const p of pending.values()) p.reject(new Error('Engine stopped')); pending.clear(); py = null; });
+  me.stderr.on('data', d => log('ERROR: ' + String(d).trim(), 'err'));
+  me.on('error', e => { log('ERROR: engine could not start: ' + e.message, 'err'); if (py === me) { py = null; rejectAll('Engine could not start'); } });
+  // only the engine that is current may clear `py` - a killed old one reports its exit late and must not wipe the new one (the built-in engine starts instantly, Python was slow enough to hide this)
+  me.on('exit', () => { if (py === me) { py = null; rejectAll('Engine stopped'); } });
   return { ok: true, python: pyInfo.exe, version: pyInfo.version, builtin };
 }
-function stopBridge() { if (py) { try { py.kill(); } catch {} py = null; } }
+function rejectAll(msg) { for (const p of pending.values()) p.reject(new Error(msg)); pending.clear(); }
+function stopBridge() { if (py) { try { py.kill(); } catch {} py = null; rejectAll('Engine stopped'); } }
 function request(cmd, args) {
   return new Promise((resolve, reject) => {
     if (!py) return reject(new Error('Python is not running. Check Settings > Python.'));
@@ -135,11 +139,12 @@ function modFiles() {                              // name -> [{file,size}] for 
 const mvpModName = () => { const n = String(loadSettings().swMvpName || '').trim(); return /_\d+_P$/.test(n) ? n : 'zMvpScenes_9999999_P'; };
 const mvpFile = () => path.join(U(), 'swap-mvp.json');
 const mvpRecords = () => { const j = readJson(mvpFile(), {}) || {}; return Array.isArray(j.entries) ? j.entries : []; };
-function setMvpRecord(e) {                       // { char, skin, target, chain, name } sets (one per hero), { char, clear:true } or { removeName } drops
-  let list = mvpRecords();
+function setMvpRecord(e) {                       // { char, skin, target, chain, name } sets (one per hero and base skin), { char, target, name, clear:true } drops it and notes the swap as "no MVP wanted", { removeName } drops a deleted swap
+  const j = readJson(mvpFile(), {}) || {}; let list = mvpRecords(), skip = (Array.isArray(j.skipped) ? j.skipped : []).filter(n => n !== e.name && n !== e.removeName);
+  const same = x => x.char === e.char && String(x.target || '001') === String(e.target || '001');
   if (e.removeName) list = list.filter(x => x.name !== e.removeName);
-  else { list = list.filter(x => x.char !== e.char); if (!e.clear) list.push(e); }
-  C.writeJson(mvpFile(), { ...(readJson(mvpFile(), {}) || {}), entries: list });
+  else { list = list.filter(x => !same(x)); if (e.clear) { if (e.name) skip.push(e.name); } else list.push(e); }
+  C.writeJson(mvpFile(), { ...j, entries: list, skipped: skip });
 }
 /** the game's MVP table (UIHeroMVPTable) as files + a JSON dump of its rows */
 async function extractMvp(dir) {
@@ -159,37 +164,41 @@ async function extractMvp(dir) {
 }
 function names0(out) { const n = []; (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) e.isDirectory() ? walk(path.join(d, e.name)) : /\.uasset$/i.test(e.name) && n.push(e.name.replace(/\.uasset$/i, '')); })(out); return n; }
 /** rebuild the shared MVP table mod from the records of the swap mods that are still installed (none left: remove it) */
-async function syncMvpTable(cli, cancelledFn) {
+async function syncMvpTable(cli, cancelledFn, opts = {}) {      // opts.fresh: read the game's tables again (not the saved copy). Returns { ok, edits, warns }
+  const info = { ok: false, edits: 0, warns: [] };
   const have = modFiles(), s = loadSettings(), MVP_MOD = mvpModName(), old = String((readJson(mvpFile(), {}) || {}).mod || '');
   if (old && old !== MVP_MOD && have.has(old.toLowerCase())) { const r = await uninstallMod(cli, old); if (r.ok) log('MVP: removed the MVP scene mod under its old name ' + old, 'dim'); }
   const keep = mvpRecords().filter(x => have.has(String(x.name).toLowerCase()));
   if (keep.length !== mvpRecords().length) C.writeJson(mvpFile(), { ...(readJson(mvpFile(), {}) || {}), entries: keep });
-  if (!keep.length) { if (have.has(MVP_MOD.toLowerCase())) { const r = await uninstallMod(cli, MVP_MOD); if (r.ok) log('MVP: no MVP scene swap is left - removed ' + MVP_MOD + ' from ~mods', 'dim'); } return; }
+  if (!keep.length) { if (have.has(MVP_MOD.toLowerCase())) { const r = await uninstallMod(cli, MVP_MOD); if (r.ok) log('MVP: no MVP scene swap is left - removed ' + MVP_MOD + ' from ~mods', 'dim'); } return info; }
   const dir = path.join(U(), 'work', 'mvp' + Date.now()), tdir = path.join(dir, 't'), out = path.join(dir, 'out'); fs.mkdirSync(tdir, { recursive: true });
   try {
     const t0 = Date.now(), cdir = path.join(U(), 'mvp-cache'), ctx0 = extractCtx(), sig = (() => { try { return X.signature(X.listContainers(ctx0.gameRoot, true)); } catch { return ''; } })();
     const cst = readJson(path.join(cdir, 'stamp.json'), null);
-    if (sig && cst && cst.sig === sig && fs.existsSync(path.join(cdir, 't', 'UIHeroMVPTable.json')) && fs.existsSync(path.join(cdir, 't', 'MarvelHeroSkinTable.json'))) {
+    if (!opts.fresh && sig && cst && cst.sig === sig && fs.existsSync(path.join(cdir, 't', 'UIHeroMVPTable.json')) && fs.existsSync(path.join(cdir, 't', 'MarvelHeroSkinTable.json'))) {
       fs.cpSync(path.join(cdir, 't'), tdir, { recursive: true }); log('MVP: using the saved game tables (the game has not changed)', 'dim');
     } else {
       log('Reading the game\'s MVP table...', 'dim');
-      if (!await C.serial(() => extractMvp(tdir))) { log('MVP: the game\'s MVP table was not found - the MVP scene is not swapped', 'warn'); return; }
+      if (!await C.serial(() => extractMvp(tdir))) { log('MVP: the game\'s MVP table was not found - the MVP scene is not swapped', 'warn'); return info; }
       if (sig) { try { fs.rmSync(cdir, { recursive: true, force: true }); fs.mkdirSync(cdir, { recursive: true }); fs.cpSync(tdir, path.join(cdir, 't'), { recursive: true }); C.writeJson(path.join(cdir, 'stamp.json'), { sig }); } catch { /* the cache is only a speed-up */ } }
     }
     const r = await request('mvptable', { out, mvpDir: tdir, records: keep.map(x => ({ char: x.char, skin: x.skin, target: x.target, sources: x.chain, mvp: x.mvp !== false, bg: !!x.bg, portrait: !!x.pt, voice: x.voice || '', look: !!x.look, have: x.have || [] })) });
-    (r.log || []).forEach(l => log(l, l.includes('left unchanged') ? 'warn' : 'dim'));
-    if (!r.ok) { if (have.has(MVP_MOD.toLowerCase())) await uninstallMod(cli, MVP_MOD); return; }
+    (r.log || []).forEach(l => { log(l, l.includes('left unchanged') ? 'warn' : 'dim'); if (l.includes('left unchanged')) info.warns.push(l); });
+    info.edits = r.edits || 0;
+    if (!r.ok) { if (have.has(MVP_MOD.toLowerCase())) await uninstallMod(cli, MVP_MOD); return info; }
     try { const names = []; (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) e.isDirectory() ? walk(path.join(d, e.name)) : /\.uasset$/i.test(e.name) && names.push(e.name.replace(/\.uasset$/i, '')); })(out); log('Tables in the mod: ' + names.join(', '), 'dim'); } catch (_) { /* only a log line */ }
     const tabKey = [...names0(out)].sort().join('|'), prev = readJson(mvpFile(), {}) || {};
     if (have.has(MVP_MOD.toLowerCase()) && prev.mod === MVP_MOD && prev.tables === tabKey) {     // same tables as before: put the new ones straight into the installed mod (the pack step reads it back before replacing)
       const pk = await cli.run(['mods', 'pack', out, '--into', MVP_MOD]);
-      if (!pk.error) { C.writeJson(mvpFile(), { ...prev, mod: MVP_MOD, tables: tabKey }); log(`MVP scene mod ${MVP_MOD} updated in place (${r.edits} hero(es), ${((Date.now() - t0) / 1000).toFixed(1)}s)`, 'ok'); return; }
+      if (!pk.error) { C.writeJson(mvpFile(), { ...prev, mod: MVP_MOD, tables: tabKey }); log(`MVP scene mod ${MVP_MOD} updated in place (${r.edits} hero(es), ${((Date.now() - t0) / 1000).toFixed(1)}s)`, 'ok'); info.ok = true; return info; }
       log('MVP: could not update the mod in place (' + pk.error + ') - rebuilding it', 'warn');
     }
     const inst = await installMod({ cli, srcDir: out, modName: MVP_MOD, keepBackup: false, backupDir: s.backupDir || path.join(U(), 'backups'), verify: s.verify, obfuscate: s.obfuscate, emit, cancelled: cancelledFn || (() => false) });
     if (inst.installed) C.writeJson(mvpFile(), { ...(readJson(mvpFile(), {}) || {}), mod: MVP_MOD, tables: tabKey });
+    info.ok = !!inst.installed;
     log(inst.installed ? `MVP scene mod ${MVP_MOD} installed (${r.edits} hero(es), ${((Date.now() - t0) / 1000).toFixed(1)}s)` : 'MVP: the MVP table mod could not be installed', inst.installed ? 'ok' : 'warn');
   } finally { try { fs.rmSync(dir, { recursive: true, force: true }); } catch {} }
+  return info;
 }
 
 function register(h) {
@@ -238,6 +247,33 @@ function register(h) {
     }
     await syncMvpTable(cli); return { ok: true };
   });
+  h('swap:mvp:recheck', async () => {            // the refresh icon on the MVP mod card: every installed swap is looked at again; the ones with no MVP scene recorded get one, the game's tables are read again and the shared mod is rebuilt
+    if (loadSettings().source !== 'game') throw new Error('MVP scenes are read from the game files - set the source to "Game (rivals-cli)" in Settings first.');
+    C.acquire(F, 'scan');
+    try {
+      const cli = C.makeCli(F), skipped = new Set(((readJson(mvpFile(), {}) || {}).skipped) || []);
+      const swaps = (await installedSwaps(cli)).filter(m => m.hero && m.skin).sort((a, b) => (b.enabled !== false) - (a.enabled !== false));   // the skin list: hero + skin + base skin, read from the swap's name
+      const tg = m => String(m.target || '001'), sfxRec = (() => { try { return (readJson(path.join(U(), 'swap-sfx.json'), {}) || {}).entries || []; } catch { return []; } })();
+      const added = [], clash = [], failed = [];
+      log(`MVP: checking ${swaps.length} installed swap(s) against the game's skin list...`, 'dim');
+      for (const m of swaps) {
+        const recs = mvpRecords();
+        if (recs.some(r => r.name === m.name) || skipped.has(m.name)) continue;                          // already in the MVP mod, or built without an MVP scene on purpose
+        if (recs.some(r => r.char === m.hero && String(r.target || '001') === tg(m))) { clash.push(m.name); continue; }   // another swap already owns this base skin's scene (only one of them loads)
+        let chain = [m.skin];
+        try { await prepareHero(m.hero); } catch (e) { failed.push(m.name); log(`MVP: ${m.name} skipped - the game files of ${m.heroName || m.hero} could not be read (${e && e.message || e})`, 'warn'); continue; }
+        try { const c = await request('mvpchain', { vanilla: vanillaDir(), char: m.hero, skin: m.skin }); if (c && c.chain && c.chain.length) chain = c.chain.map(String); } catch (_) { /* no parent info: only the skin itself */ }
+        const sf = sfxRec.find(e => e && e.name === m.name), voice = sf && /^\d{3}$/.test(String(sf.sfx)) && String(sf.sfx) !== tg(m) ? String(sf.sfx) : '';
+        setMvpRecord({ char: m.hero, skin: m.skin, target: tg(m), chain, name: m.name, mvp: true, bg: true, pt: false, look: true, voice, have: [] });
+        added.push(m.name); log(`MVP: ${m.heroName || m.hero} skin ${m.skin} (${m.name}) had no MVP scene recorded - added`, 'dim');
+      }
+      if (clash.length) log(`MVP: ${clash.length} swap(s) share a base skin with another swap and were left out (${clash.slice(0, 3).join(', ')}${clash.length > 3 ? '...' : ''})`, 'dim');
+      const info = await syncMvpTable(cli, () => false, { fresh: true });
+      const total = mvpRecords().length;
+      log(info.ok ? `MVP recheck done: ${added.length ? added.length + ' scene(s) added, ' : 'nothing was missing, '}${total} swap(s) in the MVP mod${info.warns.length ? ', ' + info.warns.length + ' without a scene in the game' : ''}` : 'MVP recheck: the MVP scene mod was not changed (see above)', info.ok ? 'ok' : 'warn');
+      return { ok: !!info.ok || !total, checked: swaps.length, added, clash, failed, total, noScene: info.warns.length };
+    } finally { C.release(F); }
+  });
 
   h('swap:hero', async a => { if (!a.light) await prepareHero(a.char); return request('hero', engineArgs(a)); });
   h('swap:preflight', a => request('preflight', engineArgs(a)));
@@ -284,8 +320,8 @@ function register(h) {
         if (inst.installed && inst.ok) rememberMod(inst.name, true);
       }
       if (r.ok && wantInstall && res.installed && res.ok) {   // this hero's MVP scene choice goes into the one shared MVP table mod
-        const had = mvpRecords().some(x => x.char === String(a.char));
-        setMvpRecord(mvpChain ? { char: String(a.char), skin: String(a.newSkin), target: String(a.target || '001'), chain: mvpChain, name: res.name, mvp: wantMvp, bg: wantBg, pt: wantPt, look: wantLook, voice: /^\d{3}$/.test(wantVoice) && wantVoice !== String(a.target || '001') ? wantVoice : '', have: ptHave } : { char: String(a.char), clear: true });
+        const had = mvpRecords().some(x => x.char === String(a.char) && String(x.target || '001') === String(a.target || '001'));
+        setMvpRecord(mvpChain ? { char: String(a.char), skin: String(a.newSkin), target: String(a.target || '001'), chain: mvpChain, name: res.name, mvp: wantMvp, bg: wantBg, pt: wantPt, look: wantLook, voice: /^\d{3}$/.test(wantVoice) && wantVoice !== String(a.target || '001') ? wantVoice : '', have: ptHave } : { char: String(a.char), target: String(a.target || '001'), name: res.name, clear: true });
         if (mvpChain || had) { try { await syncMvpTable(C.makeCli(F), () => cancelled); } catch (e) { log('MVP: could not update the MVP table mod (' + (e.message || e) + ')', 'warn'); } }
       }
       if (r.ok && (res.installed || !wantInstall)) {   // remember the sound choice: No Shake's montages must carry it too

@@ -108,6 +108,16 @@ function bundledUsmap(s = loadSettings()) {
   const best = USMAP.newest(all.map(x => x.n)); const hit = all.find(x => x.n === best) || all.sort((a, b) => a.n.localeCompare(b.n)).pop();
   return hit ? hit.f : '';
 }
+const cliVerMemo = new Map();
+/** the version rivals-cli reports (--version), remembered per file; '' when it cannot be read */
+function cliVersion(exe) {
+  if (!exe) return '';
+  try {
+    const st = fs.statSync(exe), key = `${exe}|${st.size}|${st.mtimeMs}`; if (cliVerMemo.has(key)) return cliVerMemo.get(key);
+    let v = ''; try { const o = require('child_process').execFileSync(exe, ['--version'], { timeout: 4000, windowsHide: true, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); const m = /(\d+\.\d+\.\d+)/.exec(o || ''); v = m ? m[1] : ''; } catch {}
+    cliVerMemo.set(key, v); return v;
+  } catch { return ''; }
+}
 const isGameRoot = r => !!r && fs.existsSync(X.paksDir(r));
 function env() {
   const s = loadSettings(), tk = toolkitSettings(), exe = findCliExe(s);
@@ -116,7 +126,7 @@ function env() {
   let usmap = s.usmap || '', usmapFrom = s.usmap ? 'settings' : '';
   if (!usmap || !fs.existsSync(usmap)) { const pk = pickUsmap(s); usmap = pk.file; usmapFrom = pk.from; if (!usmap && tk.usmap_path && fs.existsSync(tk.usmap_path)) { usmap = tk.usmap_path; usmapFrom = 'toolkit'; } }
   const modsDir = gameRoot ? path.join(gameRoot, 'MarvelGame', 'Marvel', 'Content', 'Paks', '~mods') : '';
-  return { exe, exeFound: !!exe, gameRoot, gameFrom, gameFound: isGameRoot(gameRoot), usmap, usmapFrom, usmapFound: !!usmap && fs.existsSync(usmap), modsDir,
+  return { exe, exeFound: !!exe, cliVersion: cliVersion(exe), gameRoot, gameFrom, gameFound: isGameRoot(gameRoot), usmap, usmapFrom, usmapFound: !!usmap && fs.existsSync(usmap), modsDir,
     usmapBad: Object.entries((readJson(path.join(usmapDir(), 'meta.json'), {}) || {}).bad || {}).map(([n, why]) => ({ name: n, why })),
     modsFound: !!modsDir && fs.existsSync(modsDir), oodle: !!exe && fs.existsSync(path.join(path.dirname(exe), 'oo2core_9_win64.dll')),
     fromToolkit: { gameRoot: gameFrom === 'toolkit', usmap: usmapFrom === 'toolkit' } };

@@ -405,6 +405,7 @@ function renderMvpCard() {                              // the shared MVP scene 
   const off = m.enabled === false, x = /^(.*?)(_\d+_P)$/i.exec(m.name) || [, m.name, ''];
   el.innerHTML = `<div class="inst ${off ? 'off' : ''}" title="${esc(m.name)}"><span class="iph mvp" aria-hidden="true">&#9733;</span>
     <span class="iname">${esc(x[1])}<i>${esc(x[2])}</i><small>${m.heroes ? m.heroes + ' hero' + (m.heroes === 1 ? '' : 'es') : 'no swaps'}${m.size ? ' - ' + fmtSize(m.size) : ''}</small></span>
+    <button class="irefresh ${INST.mvpBusy ? 'spin' : ''}" type="button" data-mvp-recheck="1" ${INST.busy ? 'disabled' : ''} title="Recheck: finds installed swaps that have no MVP scene yet, reads the game's skin tables again and rebuilds this mod"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18.5 2v3.8H14.7M5.5 22v-3.8h3.8"/></svg></button>
     <button class="tog ${off ? '' : 'on'}" type="button" data-mvp-on="1" ${INST.busy ? 'disabled' : ''} title="${off ? 'Switched off - click to switch on' : 'Switched on - click to switch off'}"></button></div>`;
 }
 function renderInst() {
@@ -646,6 +647,14 @@ document.addEventListener('click', async ev => {
   if ((el = t.closest('[data-inst-sel]'))) { const n = el.dataset.instSel; if (el.checked) INST.sel.add(n); else INST.sel.delete(n); const b = $('#btn-inst-all'); b.textContent = INST.sel.size ? `Delete ${INST.sel.size} selected` : 'Delete all'; return; }
   if (t.closest('[data-bgtog]')) { S.prevBg = S.prevBg === false; renderPrev(); return; }
   if (t.closest('#sfx-tog')) { await save({ swSfxOn: !sfxOn() }); if (S.sfx === 'default') S.sfx = 'same'; renderSoundBar(); runChecks(); updateBuildState(); return; }
+  if ((el = t.closest('[data-mvp-recheck]'))) {                       // refresh icon: look for swaps with no MVP scene, read the game's tables again, rebuild the shared mod
+    if (INST.busy) return; INST.busy = INST.mvpBusy = true; renderInst();
+    try {
+      const r = await call(api.mvpRecheck()), n = (r.added || []).length;
+      toast(`MVP recheck: ${n ? n + ' missing scene' + (n === 1 ? '' : 's') + ' added' : 'nothing was missing'}${r.noScene ? ' - ' + r.noScene + ' skin' + (r.noScene === 1 ? ' has' : 's have') + ' no scene in the game' : ''}${(r.failed || []).length ? ' - ' + r.failed.length + ' could not be read (scan the game first)' : ''}`, 5600);
+    } catch (e) { toast('MVP recheck failed: ' + (e.message || e), 6000); }
+    finally { INST.busy = INST.mvpBusy = false; }
+    await loadInst(); return; }
   if ((el = t.closest('[data-mvp-on]'))) { const m = INST.mvp; if (!m) return; const on = m.enabled === false;
     if (!on && !await modal('Disable the MVP scene mod?', 'Disabling this mod will disable MVP scenes.<br><br>The hero intro backgrounds on the Costumes page are part of the same mod, so they go back to normal too.', [['Cancel', false], ['Disable', true, 'danger']])) return;
     INST.busy = true; renderInst(); try { const r = await call(api.modsEnable({ name: m.name, on })); if (r && r.ok) m.enabled = on; else toast((r && r.error) || 'Could not switch it'); } finally { INST.busy = false; renderInst(); } return; }

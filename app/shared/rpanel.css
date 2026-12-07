@@ -43,6 +43,11 @@ body.rzing { cursor: col-resize; user-select: none; }
 .inst .iname i{font-style:normal;font-weight:400;color:var(--muted);opacity:.7}
 .inst .itrash{flex:none;background:none;border:0;color:#e5534b;padding:3px;border-radius:5px;cursor:pointer;display:grid;place-items:center}
 .inst .itrash:hover{background:rgba(229,83,75,.15)} .inst .itrash:disabled{opacity:.4;cursor:not-allowed}
+.inst .irefresh{flex:none;background:none;border:0;color:var(--muted);padding:4px;border-radius:5px;cursor:pointer;display:grid;place-items:center}
+.inst .irefresh:hover{background:rgba(var(--accent-rgb),.15);color:var(--accent)} .inst .irefresh:disabled{opacity:.4;cursor:not-allowed}
+.inst .irefresh.spin svg{animation:irefresh-spin .9s linear infinite} .inst .irefresh.spin:disabled{opacity:1;color:var(--accent)}
+@keyframes irefresh-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.inst .irefresh.spin svg{animation-duration:2.4s}}
 .inst.off .iname{opacity:.45}
 .inst.bad{background:rgba(220,70,70,.15)}
 .muted{opacity:.6;font-weight:400}

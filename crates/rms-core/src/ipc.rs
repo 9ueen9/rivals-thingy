@@ -229,6 +229,8 @@ impl App {
         if was_build || (!who.is_empty() && who != "conflicts") { self.task_emit(&who, V::obj_of(vec![("type", V::s("build-state")), ("on", V::Bool(false))])); }
         if was_build { if let Some(me) = self.me.lock().unwrap().upgrade() { std::thread::spawn(move || { std::thread::sleep(std::time::Duration::from_millis(500)); me.after_build(&who); }); } }
     }
+    /// runs the after-build step for `who` shortly (not on the calling thread): used after mods were removed (core.js runAfterBuild)
+    pub fn run_after_build(&self, who: &str) { if let Some(me) = self.me.lock().unwrap().upgrade() { let who = who.to_string(); std::thread::spawn(move || { std::thread::sleep(std::time::Duration::from_millis(500)); me.after_build(&who); }); } }
     /// runs once a build has finished (main.js setAfterBuild): the conflict check when Settings asks for it. (After a Skin Swap build the No Shake sounds are updated first.)
     pub fn after_build(&self, who: &str) {
         if who == "swapper" { if let Err(e) = crate::app_noshake::auto_sfx(self, "swapper") { self.task_emit("swapper", V::obj_of(vec![("type", V::s("log")), ("line", V::s(&format!("No Shake sounds were not updated: {e}"))), ("level", V::s("warn"))])); } }

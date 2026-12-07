@@ -50,7 +50,7 @@ const API = {
   settings: {
     ...common,
     idsInfo: () => inv('swap:ids:info'), idsUpdate: () => inv('swap:ids:update'), startPython: () => inv('swap:python:start'),
-    mvpSync: () => inv('swap:mvp:sync'), clearSwapCache: () => inv('swap:cache:clear'), clearHitmarkerCache: () => inv('hm:cache:clear'), speedInfo: () => inv('speed:info'),
+    mvpSync: () => inv('swap:mvp:sync'), mvpRecheck: () => inv('swap:mvp:recheck'), clearSwapCache: () => inv('swap:cache:clear'), clearHitmarkerCache: () => inv('hm:cache:clear'), speedInfo: () => inv('speed:info'),
     dataDir: () => inv('app:datadir')
   },
   conflicts: {

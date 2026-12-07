@@ -131,7 +131,12 @@ fn asset(a: &[String]) {
             if changed.is_empty() && untouched == 0 { eprintln!("no match"); std::process::exit(1); }
         }
         "dump" => {
-            let table = a.last().cloned().unwrap_or_default(); let hero = table.split("Hero_ST/").nth(1).and_then(|r| r.split('/').next()).unwrap_or("").to_string();
+            let table = a[1..].iter().rev().find(|s| s.contains(".uasset") || s.contains('/')).cloned().unwrap_or_default();
+            if table.contains("/DataTable/") {      // the game's data tables as a JSON dump: $FAKE_TABLES_DIR/<table>.json
+                let stem = Path::new(&table).file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default(); let dir = std::env::var("FAKE_TABLES_DIR").unwrap_or_default();
+                match fs::read_to_string(Path::new(&dir).join(format!("{stem}.json"))) { Ok(t) => { println!("{}", t.trim()); return; } Err(_) => { eprintln!("no dump for {stem}"); std::process::exit(1); } }
+            }
+            let hero = table.split("Hero_ST/").nth(1).and_then(|r| r.split('/').next()).unwrap_or("").to_string();
             let dir = std::env::var("FAKE_DUMP_DIR").unwrap_or_default();
             match fs::read_to_string(Path::new(&dir).join(format!("{hero}.txt"))) { Ok(t) => print!("{t}"), Err(_) => { eprintln!("no table for {hero}"); std::process::exit(1); } }
         }
