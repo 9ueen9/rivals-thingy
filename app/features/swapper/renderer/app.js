@@ -521,14 +521,14 @@ function markNew() {
 }
 function seeSkin(c, id) { const f = S.fresh && S.fresh[c]; if (!f || !f.includes(id)) return; S.fresh[c] = f.filter(x => x !== id); if (!S.fresh[c].length) delete S.fresh[c]; save({ swSeen: { ...(S.cfg.swSeen || {}), [c]: [...new Set([...((S.cfg.swSeen || {})[c] || []), id])] } }); }
 const b0 = on => { const b = $('#btn-bp-update'); if (b) b.disabled = on; };
-async function rescan(force = false, keepSelection = true) {
+async function rescan(force = false, keepSelection = true, fresh = false) {
   if (S.busy || S.scanning) return;
   await refreshEnv();
   if (!srcReady()) { renderAll(); return; }
   S.scanTried = true; S.scanning = true; S.scanErr = ''; S.heroData = {}; S.checks = []; setBusy(true); renderAll();
   try {
     if (!S.pyOk) throw new Error(S.pyError || 'Python is not available');
-    const r = await call(api.scan(force));
+    const r = await call(api.scan(force, fresh));
     if (r && r.cancelled) { pushLog('Scan stopped', 'dim'); S.scanning = false; setBusy(false); renderAll(); return; }
     S.heroes = r.heroes; markNew();
     if (!r.heroes.length) S.scanErr = r.error === 'folder not found' ? 'That folder does not exist any more.' : (gameMode()
@@ -617,7 +617,7 @@ async function refresh() {
   if (r && r.state === 'other') return toast((r.by || 'Another task') + ' is busy');
   if (S.scanning) { for (let i = 0; i < 120 && S.scanning; i++) await sleep(50); }   // the stopped scan unwinds first
   if (S.busy) return;
-  return rescan();
+  return rescan(false, true, true);                       // the Scan button: read the skin list again (the startup scan may use the saved one)
 }
 async function onSettingsChanged(p) {
   const keys = Array.isArray(p) ? p : Object.keys(p || {});

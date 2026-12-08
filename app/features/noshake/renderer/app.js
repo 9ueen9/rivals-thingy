@@ -13,10 +13,25 @@ function applyAccent(hex) {
   const L = .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(b), root = document.documentElement.style;
   root.setProperty('--accent', hex); root.setProperty('--accent-rgb', `${r},${g},${b}`); root.setProperty('--accent-ink', L > .3 ? '#11150a' : '#ffffff');
 }
+const ICON = {
+  warn: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  err: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>'
+};
+S.problems = [];
+function renderProblems() {
+  const p = S.problems, errs = p.filter(x => x.level === 'error').length, b = $('#prob-badge');
+  b.hidden = !p.length; b.textContent = p.length; b.classList.toggle('err', errs > 0);
+  $('#problems').innerHTML = p.length ? p.map(x => `<div class="prob ${x.level}">${x.level === 'error' ? ICON.err : ICON.warn}<span>${esc(x.text)}</span></div>`).join('') : '<div class="nothing">No problems.</div>';
+}
 function pushLog(line, level = '') {
-  S.log.push(line); const el = document.createElement('div'); el.className = 'll ' + level; el.innerHTML = `<span class="n">${S.log.length}</span><span>${esc(line)}</span>`;
+  S.log.push(line); if (level === 'err' || level === 'warn') { S.problems.push({ level: level === 'err' ? 'error' : 'warn', text: line }); renderProblems(); }
+  const el = document.createElement('div'); el.className = 'll ' + level; el.innerHTML = `<span class="n">${S.log.length}</span><span>${esc(line)}</span>`;
   const box = $('#log'); const stick = box.scrollTop + box.clientHeight >= box.scrollHeight - 40; box.appendChild(el); if (stick) box.scrollTop = box.scrollHeight;
 }
+function switchTab(t) { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t)); $('#log').hidden = t !== 'log'; $('#problems').hidden = t !== 'problems'; }
+document.querySelector('.tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (t) switchTab(t.dataset.tab); });
+$('#btn-clear').addEventListener('click', () => { S.log = []; S.problems = []; $('#log').innerHTML = ''; renderProblems(); });
+renderProblems();
 
 // ---- resizable log panel
 const LOG_MIN = 70, LOG_DEFAULT = 170;
@@ -166,7 +181,7 @@ $('#opt-interp').addEventListener('click', async () => { await save({ nsInterp: 
 
 api.onTask(m => {
   if (m.type === 'log') pushLog(m.line, m.level || '');
-  else if (m.type === 'progress') { $('#bar-fill').style.width = (m.total ? Math.round(100 * m.done / m.total) : 0) + '%'; $('#progress-label').textContent = m.label || ''; $('#progress').hidden = false; if (!S.busy) setBusy(true); }
+  else if (m.type === 'progress') { $('#bar-fill').style.width = (m.total ? Math.round(100 * m.done / m.total) : 0) + '%'; $('#progress-label').textContent = m.total ? `${m.done}/${m.total}` : (m.label || ''); $('#progress').hidden = false; if (!S.busy) setBusy(true); }
   else if (m.type === 'plan') setPlan(m.plan, m.status);
   else if (m.type === 'done') { if (m.result && m.result.status) { S.status = m.result.status; } setBusy(false); renderAll(); }
 });

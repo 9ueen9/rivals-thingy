@@ -59,7 +59,17 @@
       </div></section>
     </aside>
   </div>
-  <footer id="bottom"><div id="splitter" title="Drag to resize the log (double-click to reset)"></div><div class="tabs"><b>Log</b><span class="grow"></span><button id="btn-copy" class="link">Copy log</button></div><div id="log" class="logbox mono"></div></footer>
+  <footer id="bottom"><div id="splitter" title="Drag to resize the log (double-click to reset)"></div>
+    <div class="tabs">
+      <button class="tab active" data-tab="log">Log</button>
+      <button class="tab" data-tab="problems">Problems <span id="prob-badge" class="badge" hidden>0</span></button>
+      <span class="grow"></span>
+      <button id="btn-clear" class="link">Clear</button>
+      <button id="btn-copy" class="link">Copy log</button>
+    </div>
+    <div id="log" class="logbox mono"></div>
+    <div id="problems" class="logbox" hidden></div>
+  </footer>
 </div>
 <div id="toast" hidden></div>
 <script src="../../../shared/themes.js"></script>

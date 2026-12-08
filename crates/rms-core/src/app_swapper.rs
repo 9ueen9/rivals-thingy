@@ -235,13 +235,23 @@ fn prepare_hero(app: &App, ch: &str, cancelled: &(dyn Fn() -> bool + Sync)) -> R
     app.serial(|| x::ensure_hero(&x::Ctx { cli: &cli, game_root: sget(&e, "gameRoot"), cache: &c, emit: &emit, cancelled, force: false, jobs: app.jobs() }, ch)).map(|_| ())
 }
 
-fn scan(app: &App, force: bool) -> Result<V, String> {
+fn scan(app: &App, force: bool, fresh: bool) -> Result<V, String> {
     app.acquire(F, "scan")?; app.clear_cancel(F);
-    let r = scan_inner(app, force);
+    let r = scan_inner(app, force, fresh);
     let out = match r { Err(_) if app.was_cancelled(F) => { log(app, "Scan stopped", "dim"); Ok(V::obj_of(vec![("cancelled", V::Bool(true))])) } o => o };
     app.release(F); out
 }
-fn scan_inner(app: &App, force: bool) -> Result<V, String> {
+fn scan_file(app: &App) -> PathBuf { app.user_dir().join("swap-scan.json") }
+/// what the scan answer depends on (game mode only): the game files, the hero-name list, this app
+fn scan_key(app: &App, game: bool) -> String {
+    if !game { return String::new(); }
+    let Some(st) = cache(app).read_stamp() else { return String::new() }; if !st.get("base").map_or(false, |b| b.truthy()) { return String::new(); }
+    let Ok(m) = fs::metadata(active_ids(app).0) else { return String::new() };
+    let mt = m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis());
+    let mut heroes: Vec<&str> = st.get("heroes").map_or(vec![], |h| h.obj().iter().map(|(k, _)| k.as_str()).collect()); heroes.sort();
+    format!("{}|{}|{}|{}|{}|{}|{}", env!("CARGO_PKG_VERSION"), st.get("sig").and_then(|x| x.str()).unwrap_or(""), st.get("at").and_then(|x| x.str()).unwrap_or(""), heroes.join(","), m.len(), mt, vanilla_dir(app))
+}
+fn scan_inner(app: &App, force: bool, fresh: bool) -> Result<V, String> {
     let s = app.load_settings(); let mut expected = 0usize;
     let u = update_ids(app, false);
     if flag(&u, "ok") { log(app, &format!("Hero names updated from GitHub ({} heroes, {} skins)", sget(&u, "heroes"), sget(&u, "skins")), "dim"); }
@@ -265,7 +275,14 @@ fn scan_inner(app: &App, force: bool) -> Result<V, String> {
         let v = sget(&s, "vanilla"); if v.is_empty() || !Path::new(&v).exists() { return Err("Choose the vanilla folder in Settings, or switch the source to \"Game (rivals-cli)\".".into()); }
     }
     if app.was_cancelled(F) { log(app, "Scan stopped", "dim"); return Ok(V::obj_of(vec![("cancelled", V::Bool(true))])); }
-    let r = request(app, "scan", &V::obj_of(vec![("vanilla", V::s(&vanilla_dir(app))), ("ids", V::s(&active_ids(app).0))]))?;
+    // the skin list only changes when the game files, the hero-name list or this app change: keep the answer and hand it back at once
+    let key = scan_key(app, game); let t1 = std::time::Instant::now();
+    let saved = if !force && !fresh && !key.is_empty() { let j = app.read_json(&scan_file(app)); if j.get("key").and_then(|k| k.str()) == Some(key.as_str()) { j.get("result").cloned() } else { None } } else { None };
+    let r = if let Some(r) = saved { log(app, &format!("Skin list loaded from the saved scan ({:.1}s) - the Scan button reads it again", t1.elapsed().as_secs_f64()), "dim"); r }
+    else { let r = request(app, "scan", &V::obj_of(vec![("vanilla", V::s(&vanilla_dir(app))), ("ids", V::s(&active_ids(app).0))]))?;
+        log(app, &format!("Skin list read in {:.1}s", t1.elapsed().as_secs_f64()), "dim");
+        if !key.is_empty() && r.get("error").is_none() && r.get("heroes").map_or(false, |h| !h.arr().is_empty()) { app.write_json(&scan_file(app), &V::obj_of(vec![("key", V::s(&key)), ("result", r.clone())])); }
+        r };
     let child = r.get("childBps").and_then(|x| x.int()).unwrap_or(0);
     if game && expected > 0 && (child as usize) < expected { log(app, &format!("{} of the game's {expected} hero skin(s) were not extracted - they are shown as incomplete or missing", expected - child as usize), "warn"); }
     Ok(with(&r, vec![("source", V::s(&sget(&s, "source"))), ("expected", V::Int(expected as i64))]))
@@ -482,8 +499,8 @@ pub fn route(app: &App, ch: &str, a: &[V]) -> Option<Result<V, String>> {
         "swap:ids:update" => { let r = update_ids(app, true); if flag(&r, "ok") { log(app, &format!("Hero names updated from GitHub ({} heroes, {} skins)", sget(&r, "heroes"), sget(&r, "skins")), "ok"); } Ok(r) }
         "swap:python:start" => { let d = app.engine_dir(); let exe = d.join(if cfg!(windows) { "rms-bridge.exe" } else { "rms-bridge" });
             let _ = with_engine(app, |_| Ok(())); Ok(V::obj_of(vec![("ok", V::Bool(true)), ("python", V::s(&exe.to_string_lossy())), ("version", V::s("built-in")), ("builtin", V::Bool(true))])) }
-        "swap:scan" => scan(app, flag(&a0, "force")),
-        "swap:cache:clear" => { cache(app).clear(); Ok(V::Bool(true)) }
+        "swap:scan" => scan(app, flag(&a0, "force"), flag(&a0, "fresh")),
+        "swap:cache:clear" => { cache(app).clear(); let _ = fs::remove_file(scan_file(app)); Ok(V::Bool(true)) }
         "swap:mvp:sync" => mvp_sync(app),
         "swap:mvp:recheck" => mvp_recheck(app),
         "swap:hero" => (|| { if !flag(&a0, "light") { prepare_hero(app, &sget(&a0, "char"), &|| false)?; } request(app, "hero", &engine_args(app, &a0)) })(),

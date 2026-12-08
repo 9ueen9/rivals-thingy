@@ -207,6 +207,15 @@ function register(h) {
   h('swap:ids:update', async () => { const r = await updateIds(true); if (r.ok) log(`Hero names updated from GitHub (${r.heroes} heroes, ${r.skins} skins)`, 'ok'); return r; });
   h('swap:python:start', () => startBridge());
 
+  const scanFile = () => path.join(U(), 'swap-scan.json');
+  const scanSaved = key => { const j = readJson(scanFile(), null); return j && j.key === key && j.result ? j.result : null; };
+  function scanKey(s) {                                  // what the scan answer depends on (game mode only)
+    if (s.source !== 'game') return '';
+    try {
+      const st = extractCtx().cache.readStamp(); if (!st || !st.base) return ''; const ids = fs.statSync(activeIds().path);
+      return JSON.stringify([require('../../package.json').version, st.sig, st.at || '', Object.keys(st.heroes || {}).sort(), ids.size, Math.round(ids.mtimeMs), vanillaDir()]);
+    } catch { return ''; }
+  }
   // Scan = make sure the game's hero Blueprints + sound tables are extracted, then let the engine describe them.
   h('swap:scan', async (opts = {}) => {
     C.acquire(F, 'scan'); cancelled = false; let expected = 0; C.onScanCancel(F, () => { cancelled = true; C.cancelCli(F); });
@@ -229,14 +238,17 @@ function register(h) {
         });
       } else if (!s.vanilla || !fs.existsSync(s.vanilla)) throw new Error('Choose the vanilla folder in Settings, or switch the source to "Game (rivals-cli)".');
       if (cancelled) { log('Scan stopped', 'dim'); return { cancelled: true }; }
-      const r = await request('scan', { vanilla: vanillaDir(), ids: activeIds().path });
+      // the skin list only changes when the game files, the hero-name list or this app change: keep the answer and hand it back at once
+      const key = scanKey(s); const t1 = Date.now(); let r = !opts.force && !opts.fresh && key ? scanSaved(key) : null;
+      if (r) log(`Skin list loaded from the saved scan (${((Date.now() - t1) / 1000).toFixed(1)}s) - the Scan button reads it again`, 'dim');
+      else { r = await request('scan', { vanilla: vanillaDir(), ids: activeIds().path }); log(`Skin list read in ${((Date.now() - t1) / 1000).toFixed(1)}s`, 'dim'); if (key && !r.error && r.heroes && r.heroes.length) { try { C.writeJson(scanFile(), { key, result: r }); } catch { /* not saved: the next scan reads it again */ } } }
       if (s.source === 'game' && expected && r.childBps < expected)
         log(`${expected - r.childBps} of the game's ${expected} hero skin(s) were not extracted - they are shown as incomplete or missing`, 'warn');
       return { ...r, source: s.source, expected };
     } catch (e) { if (cancelled) { log('Scan stopped', 'dim'); return { cancelled: true }; } throw e; }
     finally { C.release(F); }
   });
-  h('swap:cache:clear', () => { cache().clear(); return true; });
+  h('swap:cache:clear', () => { cache().clear(); try { fs.rmSync(scanFile(), { force: true }); } catch { /* none */ } return true; });
   h('swap:mvp:sync', async () => {                // Settings: the MVP scene mod name changed - rename the installed mod now (removes the old name, installs the new one)
     if (!mvpRecords().length) return { ok: true, none: true };
     const cli = C.makeCli(F), have = modFiles(), nw = mvpModName(), old = String((readJson(mvpFile(), {}) || {}).mod || '');
