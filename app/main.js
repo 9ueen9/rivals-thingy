@@ -157,7 +157,7 @@ app.whenReady().then(() => {
     const m = /warning: reading without mappings: ([^\r\n]*)/.exec(String(r.err || '')); return m ? m[1].trim() : '';
   }
   const updateUsmap = async force => {
-    const s = C.loadSettings(); if (!force && s.usmapNewest !== true) return { skipped: true };
+    const s = C.loadSettings(); if (!force && s.usmap) return { skipped: true };       // a mappings file picked by hand is never replaced
     const meta = C.readJson(usmapMeta(), {}); const ver = require('./package.json').version, fresh = meta.v !== ver; meta.v = ver;
     meta.bad = (force || fresh) ? {} : (meta.bad || {});          // "Update now" tries every file again (rivals-cli may have been updated)
     if (!force && !fresh && USM.newestIn(C.usmapDir(), C.usmapBad()) && Date.now() - (meta.at || 0) < 12 * 3600e3) return { skipped: true };
@@ -174,7 +174,7 @@ app.whenReady().then(() => {
     }
     try { fs.mkdirSync(C.usmapDir(), { recursive: true }); fs.writeFileSync(usmapMeta(), JSON.stringify({ ...meta, at: Date.now(), name: r.name })); } catch {}
     if (r.fresh) C.crashLog('usmap updated: ' + r.name);
-    if (force && r.ok && r.loads && s.usmapNewest !== true && !s.usmap) { const b = USM.newestIn(C.usmapDir(), C.usmapBad()); const cur = C.env(); if (b && USM.buildOf(b) > USM.buildOf(cur.usmap || '')) { C.saveSettings({ usmapNewest: true }); r.nowUsed = true; } }   // "Update now" must change something: the newer file is switched on
+    if (r.ok && r.loads) r.used = !s.usmap && C.env().usmap && path.basename(C.env().usmap).startsWith(USM.saveName(r.name).replace(/\.usmap$/i, ''));   // is the downloaded file the one in use?
     return r;
   };
   h('usmap:update', () => updateUsmap(true));

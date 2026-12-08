@@ -127,13 +127,13 @@ impl App {
         for d in cand { if d.as_os_str().is_empty() || !exists(&d) { continue; } if !dirs.contains(&d) { dirs.push(d); } }
         let mut all: Vec<(String, String)> = vec![];
         for d in &dirs { if let Ok(rd) = fs::read_dir(d) { for e in rd.flatten() { let n = e.file_name().to_string_lossy().to_string(); if n.to_lowercase().ends_with(".usmap") { all.push((n.clone(), d.join(&n).to_string_lossy().to_string())); } } } }
-        if s.get("usmapNewest").and_then(|x| x.bool()) != Some(true) { if let Some(p) = all.iter().find(|x| x.0.contains(PINNED_BUILD)) { return p.1.clone(); } }
+        if let Some(p) = all.iter().find(|x| x.0.contains(PINNED_BUILD)) { return p.1.clone(); }
         let names: Vec<String> = all.iter().map(|x| x.0.clone()).collect(); let best = newest(&names, &Default::default());
         if let Some(h) = all.iter().find(|x| x.0 == best) { return h.1.clone(); }
         all.sort_by(|a, b| a.0.cmp(&b.0)); all.pop().map(|x| x.1).unwrap_or_default()
     }
     fn pick_usmap(&self, s: &V) -> (String, &'static str) {
-        let b = self.bundled_usmap(s); let d = if s.get("usmapNewest").and_then(|x| x.bool()) != Some(true) { String::new() } else { newest_in(&self.usmap_dir(), &self.usmap_bad()) };
+        let b = self.bundled_usmap(s); let d = { newest_in(&self.usmap_dir(), &self.usmap_bad()) };
         if !d.is_empty() && (b.is_empty() || build_of(&d) > build_of(&b)) { return (d, "downloaded"); }
         if b.is_empty() { (String::new(), "") } else { (b, "bundled") }
     }

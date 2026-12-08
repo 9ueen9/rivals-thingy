@@ -85,7 +85,7 @@ const usmapDir = () => path.join(U(), 'MRSwapperData', 'usmap');
 /** the newest of: the one downloaded from the repository, the bundled one (a newer game build wins) */
 const usmapBad = () => new Set(Object.keys((readJson(path.join(usmapDir(), 'meta.json'), {}) || {}).bad || {}));   // files rivals-cli could not load
 function pickUsmap(s) {
-  const b = bundledUsmap(s), d = s.usmapNewest !== true ? '' : USMAP.newestIn(usmapDir(), usmapBad());
+  const b = bundledUsmap(s), d = USMAP.newestIn(usmapDir(), usmapBad());
   if (d && (!b || USMAP.buildOf(d) > USMAP.buildOf(b))) return { file: d, from: 'downloaded' };      // on a tie the bundled one wins: it is known to load
   return b ? { file: needClean ? ensureClean(b) : b, from: 'bundled' } : { file: '', from: '' };       // the original first: rivals-cli 0.17+ reads it; an older one makes makeCli() switch to the cleaned copy
 }
@@ -106,7 +106,7 @@ function bundledUsmap(s = loadSettings()) {
   const dirs = [...new Set([TOOLS_DIR, path.join(__dirname, '..', 'tools'), path.join(process.resourcesPath || '', 'tools')].filter(d => d && fs.existsSync(d)).map(d => path.resolve(d)))];
   const all = [];
   for (const d of dirs) { try { for (const n of fs.readdirSync(d)) if (/\.usmap$/i.test(n)) all.push({ n, f: path.join(d, n) }); } catch { /* skip */ } }
-  const pin = s.usmapNewest === true ? null : all.find(x => x.n.includes(PINNED_BUILD)); if (pin) return pin.f;
+  const pin = all.find(x => x.n.includes(PINNED_BUILD)); if (pin) return pin.f;      // of the bundled files; a newer downloaded one still wins in pickUsmap
   const best = USMAP.newest(all.map(x => x.n)); const hit = all.find(x => x.n === best) || all.sort((a, b) => a.n.localeCompare(b.n)).pop();
   return hit ? hit.f : '';
 }
