@@ -30,7 +30,7 @@
         <div class="opt edonoff"><button type="button" class="tog" id="ed-onoff" aria-label="Switch the picked mod on or off" title="Switch the picked mod on or off in the game (its files get or lose .disabled). Nothing inside it changes."></button><span id="ed-onoff-l"></span></div>
         <input id="ed-q" class="minisearch" type="search" placeholder="Search file or ability" autocomplete="off" spellcheck="false">
         <select id="ed-kind" class="input" aria-label="Show"><option value="">All files</option><option value="inmod">In the mod</option><option value="absent">Not in the mod</option><option value="shake">Camera shake</option><option value="interp">CameraInterp</option><option value="montage">Camera offset</option><option value="pending">Unsaved edits</option></select>
-        <span class="grow"></span><span id="ed-count" class="muted small"></span>
+        <select id="ed-bulk" class="input" aria-label="Set every row shown" title="Set every row shown in the list (this hero, after the Show filter and the search) in one go. Nothing is saved until Apply edits."><option value="">All shown...</option><option value="zero">Remove shake / zero camera</option><option value="game">Back to the game</option></select><span class="grow"></span><span id="ed-count" class="muted small"></span>
         <button id="ed-reset" class="btn sm" disabled>Clear edits</button>
         <button id="ed-apply" class="btn sm primary" disabled>Apply edits</button>
       </div>

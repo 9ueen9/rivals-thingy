@@ -374,9 +374,9 @@ function register(h0) {
       const t1 = Date.now(); const all = await modPackages(cli, mod);
       const wanted = montagesIn(all, chars);
       log(`${mod} holds ${all.length} package(s), ${wanted.length} of them montages of these heroes (${dur(Date.now() - t1)})`, 'dim');
-      if (!wanted.length) { log('The mod holds no montage of these heroes.', 'dim'); return { ok: true, none: true }; }
       const saveState = () => { const cur = state() || {}; if (cur.name !== mod) return; const clean = new Set(cur.sfxClean || []); for (const c of chars) swapUse.some(e => e.char === c) ? clean.delete(c) : clean.add(c);
         writeJson(stateFile(), { ...cur, sfxSig: M.sigOf(swapUse), sfxMap: mapOf(swapUse), sfxChars: swapUse.map(e => e.char), sfxClean: [...clean], sfxFixed: new Date().toISOString() }); touched(); };
+      if (!wanted.length) { saveState(); log('The mod holds no montage of these heroes, so there is nothing to make again. The check is now up to date.', 'ok'); return { ok: true, none: true }; }
       const t2 = Date.now();
       prep = await M.prepareMontages({ cli, jobs: C.jobLimit(s.speed), gameRoot: env().gameRoot, wanted, soundOnly: true, workDir: path.join(U(), 'ns-sfx-work'), labelOf: e => `${HEROES[e.char] || e.char} <- ${SK.skinLabel(skinNames(), e.char, e.sfx)}`, swapSfx: swapUse, keepMoves: s.nsInterp === false, keepMovesOff: [...(s.nsInterpHeroZero || [])], emit, cancelled: () => cancelled });
       if (prep.cancelled) { log('Cancelled. The mod was not changed.', 'warn'); return { ok: false, cancelled: true }; }

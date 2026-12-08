@@ -23,7 +23,7 @@ const API = {
     scan: force => inv('swap:scan', { force: !!force }), clearCache: () => inv('swap:cache:clear'),
     hero: a => inv('swap:hero', a), preflight: a => inv('swap:preflight', a),
     build: a => inv('swap:build:start', a), cancel: () => inv('swap:build:cancel'), uninstall: n => inv('swap:mod:uninstall', n), modsEnable: a => inv('swap:mods:enable', a), modsList: () => inv('swap:mods:list'), modsBroken: l => inv('swap:mods:broken', l), modsDelete: l => inv('swap:mods:delete', l),
-    sfxState: p => inv('ns:sfx:state', p), sfxFix: p => inv('ns:sfx:fix', p)
+    mvpRecheck: () => inv('swap:mvp:recheck'), sfxState: p => inv('ns:sfx:state', p), sfxFix: p => inv('ns:sfx:fix', p)
   },
   noimpact: {
     ...common,

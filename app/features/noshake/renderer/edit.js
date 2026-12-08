@@ -78,6 +78,21 @@ function renderEdit() {   // keeps the hero list and the asset list where they w
   const hs = $('#ed-heroes'), ls = $('#ed-list'); const st = ED._scr || (ED._scr = { h: 0, l: 0 });
   renderEditInner(); hs.scrollTop = st.h; ls.scrollTop = st.l;
 }
+function shownItems(items, pendPaths) {                  // the rows the list shows: the Show filter and the search box
+  const q = ($('#ed-q').value || '').trim().toLowerCase(), kf = $('#ed-kind').value; pendPaths = pendPaths || new Set(pendingList().map(e => e.path));
+  return items.filter(it => (!kf || (kf === 'pending' ? pendPaths.has(it.path) : kf === 'absent' ? it.absent : kf === 'inmod' ? !it.absent : it.kind === kf)) && (!q || (it.name + ' ' + it.label).toLowerCase().includes(q)));
+}
+function bulkSet(mode) {                                  // one choice for every row shown (the open hero, after the Show filter and the search)
+  const rows = shownItems(ED.items.filter(it => heroKey(it) === ED.hero)); let n = 0;
+  for (const it of rows) {
+    if (mode === 'game') { if (it.absent) ED.sel.delete(it.path); else if (!it.tweak || it.inMod) { ED.sel.set(it.path, { action: 'game' }); n++; } }
+    else if (it.absent) { ED.sel.set(it.path, { action: 'add' }); n++; }
+    else if (it.tweak) continue;
+    else if (it.kind === 'interp') { ED.sel.set(it.path, { action: 'flags', flags: Object.fromEntries(Object.keys(FLAG_LABEL).map(k => [k, false])) }); n++; }
+    else { ED.sel.set(it.path, { action: 'removed' }); n++; }
+  }
+  if (!n && mode !== 'game') toast('Nothing shown can be changed'); renderEdit();
+}
 function renderEditInner() {
   const q = ($('#ed-q').value || '').trim().toLowerCase(), kf = $('#ed-kind').value, hq = ($('#ed-hq').value || '').trim().toLowerCase(); const box = $('#ed-list'), side = $('#ed-heroes');
   const pend = ED.loaded ? pendingList() : []; const pendPaths = new Set(pend.map(e => e.path));
@@ -85,10 +100,10 @@ function renderEditInner() {
   if (!ED.loaded) { side.innerHTML = ''; box.innerHTML = '<div class="empty">Pick the No Shake mod and press Read mod.</div>'; }
   else {
     const byHero = new Map(); for (const it of ED.items) (byHero.get(heroKey(it)) || byHero.set(heroKey(it), []).get(heroKey(it))).push(it);
-    const heroes = [...byHero.entries()].map(([k, list]) => ({ k, name: heroLabel(k, list), n: list.filter(i => !i.absent).length, m: list.filter(i => i.absent).length, p: list.filter(i => pendPaths.has(i.path)).length })).sort((a, b) => (a.k === 'other') - (b.k === 'other') || a.name.localeCompare(b.name));
+    const heroes = [...byHero.entries()].map(([k, list]) => ({ k, name: heroLabel(k, list), n: list.filter(i => !i.absent).length, m: list.filter(i => i.absent).length, p: list.filter(i => pendPaths.has(i.path)).length })).filter(h => h.n > 0).sort((a, b) => (a.k === 'other') - (b.k === 'other') || a.name.localeCompare(b.name));   // heroes the mod has no file of are left out
     if (!heroes.some(h => h.k === ED.hero)) ED.hero = heroes[0] && heroes[0].k;
     side.innerHTML = heroes.filter(h => !hq || h.name.toLowerCase().includes(hq) || h.k.includes(hq)).map(h => `<div class="hero ${ED.hero === h.k ? 'active' : ''}" data-h="${esc(h.k)}"><div class="nm">${esc(h.name)}${h.p ? ' ' + star : ''}</div><span class="ct" title="${h.n} in the mod${h.m ? ', ' + h.m + ' the build left out' : ''}">${h.n}${h.m ? ' <i class="mm">+' + h.m + '</i>' : ''}</span></div>`).join('') || '<div class="nomatch">No hero matches.</div>';
-    const list = (byHero.get(ED.hero) || []).filter(it => (!kf || (kf === 'pending' ? pendPaths.has(it.path) : kf === 'absent' ? it.absent : kf === 'inmod' ? !it.absent : it.kind === kf)) && (!q || (it.name + ' ' + it.label).toLowerCase().includes(q)));
+    const list = shownItems(byHero.get(ED.hero) || [], pendPaths);
     const by = new Map(); for (const it of list) { const k = abilityOf(it); (by.get(k) || by.set(k, []).get(k)).push(it); }
     const h = heroes.find(x => x.k === ED.hero);
     const cards = [...by.entries()].sort((a, b) => (!a[0]) - (!b[0]) || a[0].localeCompare(b[0])).map(([k, rows]) => {
@@ -135,6 +150,7 @@ async function applyEdits() {
   finally { ED.busy = false; await readMod(mode === 'fix'); }
 }
 
+$('#ed-bulk').addEventListener('change', e => { const v = e.target.value; e.target.value = ''; if (v && ED.loaded && !ED.busy) bulkSet(v); });
 $('#ed-load').addEventListener('click', () => readMod()); $('#ed-apply').addEventListener('click', applyEdits);
 $('#ed-reset').addEventListener('click', () => { ED.sel.clear(); renderEdit(); });
 $('#ed-q').addEventListener('input', renderEdit); $('#ed-hq').addEventListener('input', renderEdit);
