@@ -174,6 +174,7 @@ app.whenReady().then(() => {
     }
     try { fs.mkdirSync(C.usmapDir(), { recursive: true }); fs.writeFileSync(usmapMeta(), JSON.stringify({ ...meta, at: Date.now(), name: r.name })); } catch {}
     if (r.fresh) C.crashLog('usmap updated: ' + r.name);
+    if (r.ok && r.loads && s.usmap && USM.buildOf(r.name) > USM.buildOf(s.usmap)) { r.replaced = path.basename(s.usmap); C.saveSettings({ usmap: '' }); s.usmap = ''; }   // a file picked earlier is older than the one just downloaded: let the newest be used
     if (r.ok && r.loads) r.used = !s.usmap && C.env().usmap && path.basename(C.env().usmap).startsWith(USM.saveName(r.name).replace(/\.usmap$/i, ''));   // is the downloaded file the one in use?
     return r;
   };

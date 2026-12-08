@@ -23,6 +23,9 @@ fn usmap_update_flow() {
     let r = call("usmap:update", "[]"); assert!(bs(&r, "ok") && bs(&r, "fresh") && r.get("build").unwrap().int() == Some(4100000), "{r:?}");
     assert!(app.usmap_dir().join("5.3.2-4100000+++depot_marvel+S12.0_release-Marvel.usmap").exists());
     assert!(app.env().get("usmap").and_then(|x| x.str()).unwrap().contains("4100000"), "the downloaded file is the one in use");
+    // an older file picked by hand is let go when a newer one was downloaded
+    let old = base.join("picked.usmap"); fs::write(&old, &body).unwrap(); app.save_settings(&V::obj_of(vec![("usmap", V::s(&old.to_string_lossy()))]));
+    let r = call("usmap:update", "[]"); assert_eq!(r.get("replaced").and_then(|x| x.str()), Some("picked.usmap"), "{r:?}"); assert!(bs(&r, "used"), "{r:?}");
     let r = call("usmap:update", "[]"); assert!(bs(&r, "ok") && !bs(&r, "fresh") && r.get("build").unwrap().int() == Some(4100000), "{r:?}");
     // a list without a usable file says what it saw
     fs::write(&api, list(&[("readme.md", &f1)])).unwrap();

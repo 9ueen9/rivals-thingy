@@ -63,9 +63,12 @@ pub fn update(app: &App, force: bool) -> Result<V, String> {
     let _ = fs::write(&mf, V::obj_of(m).dump());
     if ok && fresh { app.crash_log(&format!("usmap updated: {name}")); }
     if !ok { return Ok(V::obj_of(vec![("error", V::s(&err))])); }
+    let mut s = s; let mut replaced = String::new();      // a file picked earlier is older than the one just downloaded: let the newest be used
+    if loads { let mine = s.get("usmap").and_then(|x| x.str()).unwrap_or("").to_string();
+        if !mine.is_empty() && build_of(&name) > build_of(&mine) { replaced = Path::new(&mine).file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default(); app.save_settings(&V::obj_of(vec![("usmap", V::s(""))])); s = app.load_settings(); } }
     let used = if loads { let cur = app.env(); let u = cur.get("usmap").and_then(|x| x.str()).unwrap_or("").to_string(); let hand = s.get("usmap").and_then(|x| x.str()).map_or(false, |x| !x.is_empty());
         Some(!hand && Path::new(&u).file_name().map_or(false, |f| f.to_string_lossy().starts_with(save_name(&name).trim_end_matches(".usmap")))) } else { None };
     let mut r = vec![("ok", V::Bool(true)), ("name", V::s(&name)), ("build", V::Int(build_of(&name) as i64)), ("fresh", V::Bool(fresh)), ("loads", V::Bool(loads))];
-    if !rejected.is_empty() { r.push(("rejected", V::Arr(rejected))); } if let Some(u) = used { r.push(("used", V::Bool(u))); }
+    if !replaced.is_empty() { r.push(("replaced", V::s(&replaced))); } if !rejected.is_empty() { r.push(("rejected", V::Arr(rejected))); } if let Some(u) = used { r.push(("used", V::Bool(u))); }
     Ok(V::obj_of(r))
 }

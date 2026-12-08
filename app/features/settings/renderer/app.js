@@ -136,9 +136,9 @@ document.addEventListener('click', async ev => {
   switch (id) {
     case 'set-cli-b': return pickDir('cliDir', 'Rivals Toolkit folder (contains rivals-cli.exe)', refreshEnv);
     case 'set-game-b': return pickDir('gameRoot', 'Marvel Rivals folder (contains MarvelGame)', refreshEnv);
-    case 'set-usmap-up': { const b = $('#set-usmap-up'); b.disabled = true; b.textContent = 'Checking...'; let r; try { r = await api.usmapUpdate(); } catch (e) { r = { error: String(e.message || e) }; } await refreshEnv();
+    case 'set-usmap-up': { const b = $('#set-usmap-up'); b.disabled = true; b.textContent = 'Checking...'; let r; try { r = await api.usmapUpdate(); } catch (e) { r = { error: String(e.message || e) }; } S.cfg = await api.getSettings(); await refreshEnv();
       const rej = (r.rejected || []).map(x => `<div>rivals-cli could not load ${esc(String(x.name).replace(/\+\+\+.*$/, ''))}: ${esc(x.why)}</div>`).join('');
-      S.usmapNote = r.ok ? `<div class="note">Newest on GitHub: build ${r.build}${r.listed ? ' (' + r.listed + ' files listed)' : ''}. ${r.fresh ? 'Downloaded just now.' : 'Already downloaded.'} ${r.used === false ? 'Not in use (a file picked by hand, or an older one is preferred).' : r.used ? 'In use.' : ''}${rej}</div>` : `<div class="note">Update failed: ${esc(String(r.error || 'unknown error'))}</div>`;
+      S.usmapNote = r.ok ? `<div class="note">Newest on GitHub: build ${r.build}${r.listed ? ' (' + r.listed + ' files listed)' : ''}. ${r.fresh ? 'Downloaded just now.' : 'Already downloaded.'} ${r.replaced ? 'The older file you had picked (' + esc(r.replaced) + ') is no longer pinned. ' : ''}${r.used === false ? 'Not in use (a file picked by hand, or an older one is preferred).' : r.used ? 'In use.' : ''}${rej}</div>` : `<div class="note">Update failed: ${esc(String(r.error || 'unknown error'))}</div>`;
       b.textContent = r.ok ? (r.fresh ? 'Downloaded and in use: ' : r.used === false ? 'Newest is ' + r.build + ' - not used: ' : 'Up to date: ') + r.build : 'Failed - see below'; b.disabled = false; render && render(); return; }
     case 'set-usmap-b': { const p = await api.pickFile('Mappings file (.usmap)', [{ name: 'usmap', extensions: ['usmap'] }]); if (p) { await save({ usmap: p }); await refreshEnv(); } return; }
     case 'set-backup-b': return pickDir('backupDir', 'Backup folder');
