@@ -14,7 +14,8 @@ button, input, select { font: inherit; color: inherit; } button { cursor: pointe
 .urow.col .head { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .pf { display: flex; gap: 8px; align-items: center; } .pf .input { flex: 1; }
 .stat { margin-left: 8px; font-weight: 500; font-size: 12px; } .stat.ok { color: var(--ok); } .stat.bad { color: var(--err); } .stat.warn { color: var(--warn); }
-.note { color: var(--err); font-size: 11.5px; margin-top: 4px; }
+.note { color: var(--err); font-size: 11.5px; margin-top: 4px; } .note.ok { color: var(--ok); }
+.btn.okbtn { color: var(--ok); border-color: var(--ok); } .btn.badbtn { color: var(--err); border-color: var(--err); }
 .seg { display: inline-flex; border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; }
 .seg button { background: var(--bg1); border: 0; padding: 7px 16px; color: var(--muted); } .seg button + button { border-left: 1px solid var(--line2); }
 .seg button.on { background: rgba(var(--accent-rgb), .14); color: var(--accent); font-weight: 600; }
