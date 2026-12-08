@@ -415,13 +415,13 @@ fn sfx_fix_run(app: &App, p: &V, emit: &(dyn Fn(Event) + Sync), lg: &dyn Fn(&str
         lg(&format!("{} {} hero(es){}: {}", if reset.is_some() { "Resetting the sounds of" } else { "Making the montages of" }, chars.len(), if reset.is_some() { " to the game's own" } else { " again" }, chars.iter().map(|c| hero_or_id(&hs, c)).collect::<Vec<_>>().join(", ")), "");
         let t1 = std::time::Instant::now(); let all = mod_packages(app, &cli, &m)?; let wanted = montages_in(&all, &chars);
         lg(&format!("{m} holds {} package(s), {} of them montages of these heroes ({})", all.len(), wanted.len(), dur(t1.elapsed().as_millis())), "dim");
-        if wanted.is_empty() { lg("The mod holds no montage of these heroes.", "dim"); return ok_obj(vec![("ok", V::Bool(true)), ("none", V::Bool(true))]); }
         let save_state = || {
             let cur = state(app); if sget(&cur, "name") != m { return; } let mut clean = strs_of(cur.get("sfxClean"));
             for c in &chars { if swap_use.iter().any(|e| e.ch == *c) { vdel(&mut clean, c); } else { vadd(&mut clean, c); } }
             app.write_json(&user_file(app, "noshake-state.json"), &with_fields(&cur, vec![("sfxSig", V::s(&u::sig_of(&swap_use))), ("sfxMap", V::Obj(map_of(&swap_use).into_iter().map(|(k, v)| (k, V::s(&v))).collect())),
                 ("sfxChars", V::Arr(swap_use.iter().map(|e| V::s(&e.ch)).collect())), ("sfxClean", V::strs(&clean)), ("sfxFixed", V::s(&u::iso_now()))])); touched();
         };
+        if wanted.is_empty() { save_state(); lg("The mod holds no montage of these heroes, so there is nothing to make again. The check is now up to date.", "ok"); return ok_obj(vec![("ok", V::Bool(true)), ("none", V::Bool(true))]); }
         let sn = skin_names(app); let label = |e: &SwapSfx| sfx_label(&hs, &sn, e); let t2 = std::time::Instant::now();
         let pr = nm::prepare(&nm::Opts { cli: &cli, game_root: sget(&app.env(), "gameRoot"), wanted, work_dir: user_file(app, "ns-sfx-work"), swap_sfx: swap_use.clone(), keep_moves: !interp_on(&s), keep_moves_off: strs_of(s.get("nsInterpHeroZero")),
             sound_only: true, label_of: &label, emit, cancelled: &cancelled, jobs: app.jobs() })?;

@@ -25,4 +25,5 @@ pub mod ns_montage;
 pub mod ns_build;
 pub mod ns_edit;
 pub mod app_swapper;
+pub mod app_usmap;
 pub mod ipc;

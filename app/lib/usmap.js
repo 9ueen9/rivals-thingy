@@ -25,11 +25,11 @@ const looksValid = buf => buf && buf.length > 100000 && buf[0] === 0xC4 && buf[1
 async function update(dir, fetch, skip) {
   try {
     const res = await fetch(API, { signal: AbortSignal.timeout(10000), headers: { Accept: 'application/vnd.github+json' } });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const list = await res.json(); const best = newest(list.filter(f => f.type === 'file').map(f => f.name), skip);
-    if (!best) throw new Error('no mappings file found in the list');
+    if (!res.ok) throw new Error('GitHub answered HTTP ' + res.status + (res.status === 403 ? ' (too many requests from this connection - try again in an hour)' : ''));
+    const list = await res.json(); const names = list.filter(f => f.type === 'file').map(f => f.name), best = newest(names, skip);
+    if (!best) throw new Error(`no usable mappings file in the list (${names.length} file(s): ${names.slice(0, 4).join(', ')})`);
     const dest = path.join(dir, saveName(best));
-    if (fs.existsSync(dest) && fs.statSync(dest).size > 100000) return { ok: true, name: best, build: buildOf(best), fresh: false };
+    if (fs.existsSync(dest) && fs.statSync(dest).size > 100000) return { ok: true, name: best, build: buildOf(best), fresh: false, listed: names.length };
     const f = list.find(x => x.name === best);
     const dl = await fetch(f.download_url, { signal: AbortSignal.timeout(60000) });
     if (!dl.ok) throw new Error('download HTTP ' + dl.status);
@@ -37,7 +37,7 @@ async function update(dir, fetch, skip) {
     if (!looksValid(buf)) throw new Error('the downloaded file is not a mappings file');
     const fixed = clean(buf); const out = fixed || buf;
     fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(dest + '.part', out); fs.renameSync(dest + '.part', dest);
-    return { ok: true, name: best, build: buildOf(best), fresh: true };
+    return { ok: true, name: best, build: buildOf(best), fresh: true, listed: names.length };
   } catch (e) { return { error: String(e && e.message || e) }; }
 }
 const zlib = require('zlib');

@@ -61,6 +61,10 @@ pub fn newest(names: &[String], skip: &std::collections::HashSet<String>) -> Str
     ok.sort_by(|a, b| build_of(b).cmp(&build_of(a)).then((a.to_lowercase().contains("+py") as u8).cmp(&(b.to_lowercase().contains("+py") as u8))).then(a.cmp(b)));
     ok.first().map(|s| s.to_string()).unwrap_or_default()
 }
+pub fn newest_name_in(dir: &Path, skip: &std::collections::HashSet<String>) -> String {
+    let Ok(rd) = fs::read_dir(dir) else { return String::new() };
+    let names: Vec<String> = rd.flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect(); newest(&names, skip)
+}
 fn newest_in(dir: &Path, skip: &std::collections::HashSet<String>) -> String {
     let Ok(rd) = fs::read_dir(dir) else { return String::new() };
     let names: Vec<String> = rd.flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect(); let n = newest(&names, skip);
@@ -69,7 +73,17 @@ fn newest_in(dir: &Path, skip: &std::collections::HashSet<String>) -> String {
 
 /// JS-compatible number of CPUs
 pub fn cpus() -> usize { std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4) }
-pub fn job_limit(speed: &str) -> usize { let n = cpus().max(2); match speed { "light" => 1, "fast" => 8.min(3.max(n / 2)), _ => 4.min(2.max(n / 4)) } }
+pub fn job_limit(speed: &str) -> usize {
+    let n = cpus().max(2); let by_cpu = match speed { "light" => 1, "fast" => 8.min(3.max(n / 2)), _ => 4.min(2.max(n / 4)) };
+    match total_ram() { Some(b) => by_cpu.min(((b / (3u64 << 30)) as usize).max(1)), None => by_cpu }      // about one job per 3 GB of RAM, so a small PC is never pushed into swapping
+}
+#[cfg(windows)] fn total_ram() -> Option<u64> {
+    #[repr(C)] struct Ms { len: u32, load: u32, total: u64, avail: u64, tp: u64, ap: u64, tv: u64, av: u64, ext: u64 }
+    extern "system" { fn GlobalMemoryStatusEx(b: *mut Ms) -> i32; }
+    let mut m = Ms { len: std::mem::size_of::<Ms>() as u32, load: 0, total: 0, avail: 0, tp: 0, ap: 0, tv: 0, av: 0, ext: 0 };
+    if unsafe { GlobalMemoryStatusEx(&mut m) } != 0 { Some(m.total) } else { None }
+}
+#[cfg(not(windows))] fn total_ram() -> Option<u64> { let t = fs::read_to_string("/proc/meminfo").ok()?; let l = t.lines().find(|l| l.starts_with("MemTotal:"))?; Some(l.split_whitespace().nth(1)?.parse::<u64>().ok()? * 1024) }
 
 pub struct App { pub paths: Paths, tools_dir_: PathBuf, engine_dir_: PathBuf, pub emit: Arc<dyn Fn(&str, &str) + Send + Sync>, tab: Mutex<String>, side: Mutex<i64>, cli_ver: Mutex<std::collections::HashMap<String, String>>, lock: Mutex<Lock>, clis: Mutex<HashMap<String, Arc<Cli>>>, cancelled: Mutex<HashSet<String>>, me: Mutex<Weak<App>>, serial_gate: Mutex<()>, dialogs: Mutex<Option<DialogFn>> }
 
@@ -277,7 +291,7 @@ impl App {
     /// the window closes: every running task is stopped
     pub fn stop_all(&self) { let names: Vec<String> = self.clis.lock().unwrap().keys().cloned().collect(); for n in names { self.request_cancel(&n); } }
     /// a few seconds after the window opened (main.js did-finish-load + 4s): the pages that check for a game update by themselves
-    pub fn start(self: &Arc<App>) { let me = self.clone(); std::thread::spawn(move || { std::thread::sleep(Duration::from_millis(4000)); crate::app_noshake::on_start(&me); }); }
+    pub fn start(self: &Arc<App>) { let um = self.clone(); std::thread::spawn(move || { std::thread::sleep(Duration::from_millis(3000)); let _ = crate::app_usmap::update(&um, false); }); let me = self.clone(); std::thread::spawn(move || { std::thread::sleep(Duration::from_millis(4000)); crate::app_noshake::on_start(&me); }); }
     /// Refresh on a page: stops its running scan (never a build). -> { state: idle | stopped | build | other, by? }
     pub fn refresh_scan(&self, feature: &str) -> V {
         let (by, kind) = { let l = self.lock.lock().unwrap(); (l.by.clone(), l.kind.clone()) };
@@ -339,6 +353,7 @@ impl App {
             "settings:get" => self.settings_get(a0.str().unwrap_or("")),
             "settings:set" => self.settings_set(a0),
             "env:get" => self.env(),
+            "usmap:update" => crate::app_usmap::update(self, true)?,
             "view:bg" => V::Bool(true),
             "scan:refresh" => self.refresh_scan(a0.str().unwrap_or("")),
             "cf:check" => self.cf_check(),
