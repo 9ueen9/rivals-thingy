@@ -213,7 +213,7 @@ function register(h) {
     if (s.source !== 'game') return '';
     try {
       const st = extractCtx().cache.readStamp(); if (!st || !st.base) return ''; const ids = fs.statSync(activeIds().path);
-      return JSON.stringify([require('../../package.json').version, st.sig, st.at || '', Object.keys(st.heroes || {}).sort(), ids.size, Math.round(ids.mtimeMs), vanillaDir()]);
+      return JSON.stringify([require('../../package.json').version, st.sig, st.at || '', ids.size, Math.round(ids.mtimeMs), vanillaDir()]);
     } catch { return ''; }
   }
   // Scan = make sure the game's hero Blueprints + sound tables are extracted, then let the engine describe them.
@@ -240,7 +240,7 @@ function register(h) {
       if (cancelled) { log('Scan stopped', 'dim'); return { cancelled: true }; }
       // the skin list only changes when the game files, the hero-name list or this app change: keep the answer and hand it back at once
       const key = scanKey(s); const t1 = Date.now(); let r = !opts.force && !opts.fresh && key ? scanSaved(key) : null;
-      if (r) log(`Skin list loaded from the saved scan (${((Date.now() - t1) / 1000).toFixed(1)}s) - the Scan button reads it again`, 'dim');
+      if (r) { log(`Skin list loaded from the saved scan (${((Date.now() - t1) / 1000).toFixed(1)}s) - the Scan button reads it again`, 'dim'); request('scan', { vanilla: vanillaDir(), ids: activeIds().path }).catch(() => {}); }   // the engine reads the folder in the background, so picking a skin does not wait for it
       else { r = await request('scan', { vanilla: vanillaDir(), ids: activeIds().path }); log(`Skin list read in ${((Date.now() - t1) / 1000).toFixed(1)}s`, 'dim'); if (key && !r.error && r.heroes && r.heroes.length) { try { C.writeJson(scanFile(), { key, result: r }); } catch { /* not saved: the next scan reads it again */ } } }
       if (s.source === 'game' && expected && r.childBps < expected)
         log(`${expected - r.childBps} of the game's ${expected} hero skin(s) were not extracted - they are shown as incomplete or missing`, 'warn');
@@ -248,7 +248,7 @@ function register(h) {
     } catch (e) { if (cancelled) { log('Scan stopped', 'dim'); return { cancelled: true }; } throw e; }
     finally { C.release(F); }
   });
-  h('swap:cache:clear', () => { cache().clear(); try { fs.rmSync(scanFile(), { force: true }); } catch { /* none */ } return true; });
+  h('swap:cache:clear', () => { cache().clear(); try { fs.rmSync(scanFile(), { force: true }); fs.rmSync(path.join(U(), 'swap-hero-light.json'), { force: true }); lightMem = null; } catch { /* none */ } return true; });
   h('swap:mvp:sync', async () => {                // Settings: the MVP scene mod name changed - rename the installed mod now (removes the old name, installs the new one)
     if (!mvpRecords().length) return { ok: true, none: true };
     const cli = C.makeCli(F), have = modFiles(), nw = mvpModName(), old = String((readJson(mvpFile(), {}) || {}).mod || '');
@@ -287,7 +287,15 @@ function register(h) {
     } finally { C.release(F); }
   });
 
-  h('swap:hero', async a => { if (!a.light) await prepareHero(a.char); return request('hero', engineArgs(a)); });
+  // the skin list of a hero (light) only depends on the game's Blueprints: keep every answer on disk next to the saved scan, so expanding the list after a restart is instant
+  const lightFile = () => path.join(U(), 'swap-hero-light.json'); let lightMem = null, lightTimer = null;
+  const lightLoad = key => { if (!key) return null; if (!lightMem || lightMem.key !== key) { const j = readJson(lightFile(), null); lightMem = { key, heroes: j && j.key === key && j.heroes ? j.heroes : {} }; } return lightMem; };
+  const lightSave = () => { clearTimeout(lightTimer); lightTimer = setTimeout(() => { try { if (lightMem) C.writeJson(lightFile(), lightMem); } catch { /* not saved: read again next time */ } }, 800); };
+  h('swap:hero', async a => {
+    if (!a.light) { await prepareHero(a.char); return request('hero', engineArgs(a)); }
+    const lm = lightLoad(scanKey(loadSettings())); if (lm && lm.heroes[a.char]) return lm.heroes[a.char];
+    const r = await request('hero', engineArgs(a)); if (lm && r && !r.error && r.skins) { lm.heroes[a.char] = r; lightSave(); } return r;
+  });
   h('swap:preflight', a => request('preflight', engineArgs(a)));
 
   h('swap:build:start', async a => {

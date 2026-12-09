@@ -242,14 +242,30 @@ fn scan(app: &App, force: bool, fresh: bool) -> Result<V, String> {
     app.release(F); out
 }
 fn scan_file(app: &App) -> PathBuf { app.user_dir().join("swap-scan.json") }
+fn light_file(app: &App) -> PathBuf { app.user_dir().join("swap-hero-light.json") }
+static LIGHT: Mutex<Option<(String, Vec<(String, V)>)>> = Mutex::new(None);
+/// the skin list of a hero (light) only depends on the game's Blueprints: keep every answer on disk next to the saved scan, so expanding the list after a restart is instant
+fn hero_light(app: &App, a: &V) -> Result<V, String> {
+    let ch = sget(a, "char"); let key = scan_key(app, sget(&app.load_settings(), "source") == "game");
+    if !key.is_empty() {
+        let mut g = LIGHT.lock().unwrap_or_else(|e| e.into_inner());
+        if g.as_ref().map_or(true, |(k, _)| *k != key) { let j = app.read_json(&light_file(app)); let list = if j.get("key").and_then(|k| k.str()) == Some(key.as_str()) { j.get("heroes").map(|h| h.obj().to_vec()).unwrap_or_default() } else { vec![] }; *g = Some((key.clone(), list)); }
+        if let Some((_, l)) = g.as_ref() { if let Some((_, v)) = l.iter().find(|(k, _)| *k == ch) { return Ok(v.clone()); } }
+    }
+    let r = request(app, "hero", &engine_args(app, a))?;
+    if !key.is_empty() && r.get("error").is_none() && r.get("skins").is_some() {
+        let mut g = LIGHT.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some((k, l)) = g.as_mut() { if *k == key { l.retain(|(c, _)| *c != ch); l.push((ch, r.clone())); app.write_json(&light_file(app), &V::obj_of(vec![("key", V::s(&key)), ("heroes", V::Obj(l.clone()))])); } }
+    }
+    Ok(r)
+}
 /// what the scan answer depends on (game mode only): the game files, the hero-name list, this app
 fn scan_key(app: &App, game: bool) -> String {
     if !game { return String::new(); }
     let Some(st) = cache(app).read_stamp() else { return String::new() }; if !st.get("base").map_or(false, |b| b.truthy()) { return String::new(); }
     let Ok(m) = fs::metadata(active_ids(app).0) else { return String::new() };
     let mt = m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis());
-    let mut heroes: Vec<&str> = st.get("heroes").map_or(vec![], |h| h.obj().iter().map(|(k, _)| k.as_str()).collect()); heroes.sort();
-    format!("{}|{}|{}|{}|{}|{}|{}", env!("CARGO_PKG_VERSION"), st.get("sig").and_then(|x| x.str()).unwrap_or(""), st.get("at").and_then(|x| x.str()).unwrap_or(""), heroes.join(","), m.len(), mt, vanilla_dir(app))
+    format!("{}|{}|{}|{}|{}|{}", env!("CARGO_PKG_VERSION"), st.get("sig").and_then(|x| x.str()).unwrap_or(""), st.get("at").and_then(|x| x.str()).unwrap_or(""), m.len(), mt, vanilla_dir(app))
 }
 fn scan_inner(app: &App, force: bool, fresh: bool) -> Result<V, String> {
     let s = app.load_settings(); let mut expected = 0usize;
@@ -278,7 +294,9 @@ fn scan_inner(app: &App, force: bool, fresh: bool) -> Result<V, String> {
     // the skin list only changes when the game files, the hero-name list or this app change: keep the answer and hand it back at once
     let key = scan_key(app, game); let t1 = std::time::Instant::now();
     let saved = if !force && !fresh && !key.is_empty() { let j = app.read_json(&scan_file(app)); if j.get("key").and_then(|k| k.str()) == Some(key.as_str()) { j.get("result").cloned() } else { None } } else { None };
-    let r = if let Some(r) = saved { log(app, &format!("Skin list loaded from the saved scan ({:.1}s) - the Scan button reads it again", t1.elapsed().as_secs_f64()), "dim"); r }
+    let r = if let Some(r) = saved { log(app, &format!("Skin list loaded from the saved scan ({:.1}s) - the Scan button reads it again", t1.elapsed().as_secs_f64()), "dim");
+        let args = V::obj_of(vec![("vanilla", V::s(&vanilla_dir(app))), ("ids", V::s(&active_ids(app).0))]);   // the engine reads the folder in the background, so picking a skin does not wait for it
+        if let Some(a2) = app.me.lock().unwrap().upgrade() { std::thread::spawn(move || { let _ = request(&a2, "scan", &args); }); } r }
     else { let r = request(app, "scan", &V::obj_of(vec![("vanilla", V::s(&vanilla_dir(app))), ("ids", V::s(&active_ids(app).0))]))?;
         log(app, &format!("Skin list read in {:.1}s", t1.elapsed().as_secs_f64()), "dim");
         if !key.is_empty() && r.get("error").is_none() && r.get("heroes").map_or(false, |h| !h.arr().is_empty()) { app.write_json(&scan_file(app), &V::obj_of(vec![("key", V::s(&key)), ("result", r.clone())])); }
@@ -500,10 +518,10 @@ pub fn route(app: &App, ch: &str, a: &[V]) -> Option<Result<V, String>> {
         "swap:python:start" => { let d = app.engine_dir(); let exe = d.join(if cfg!(windows) { "rms-bridge.exe" } else { "rms-bridge" });
             let _ = with_engine(app, |_| Ok(())); Ok(V::obj_of(vec![("ok", V::Bool(true)), ("python", V::s(&exe.to_string_lossy())), ("version", V::s("built-in")), ("builtin", V::Bool(true))])) }
         "swap:scan" => scan(app, flag(&a0, "force"), flag(&a0, "fresh")),
-        "swap:cache:clear" => { cache(app).clear(); let _ = fs::remove_file(scan_file(app)); Ok(V::Bool(true)) }
+        "swap:cache:clear" => { cache(app).clear(); let _ = fs::remove_file(scan_file(app)); let _ = fs::remove_file(light_file(app)); *LIGHT.lock().unwrap_or_else(|e| e.into_inner()) = None; Ok(V::Bool(true)) }
         "swap:mvp:sync" => mvp_sync(app),
         "swap:mvp:recheck" => mvp_recheck(app),
-        "swap:hero" => (|| { if !flag(&a0, "light") { prepare_hero(app, &sget(&a0, "char"), &|| false)?; } request(app, "hero", &engine_args(app, &a0)) })(),
+        "swap:hero" => (|| { if flag(&a0, "light") { return hero_light(app, &a0); } prepare_hero(app, &sget(&a0, "char"), &|| false)?; request(app, "hero", &engine_args(app, &a0)) })(),
         "swap:preflight" => request(app, "preflight", &engine_args(app, &a0)),
         "swap:build:start" => build_start(app, &a0),
         "swap:build:cancel" => { app.request_cancel(F); Ok(V::Bool(true)) }

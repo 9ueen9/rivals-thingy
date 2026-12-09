@@ -85,7 +85,7 @@ pub fn job_limit(speed: &str) -> usize {
 }
 #[cfg(not(windows))] fn total_ram() -> Option<u64> { let t = fs::read_to_string("/proc/meminfo").ok()?; let l = t.lines().find(|l| l.starts_with("MemTotal:"))?; Some(l.split_whitespace().nth(1)?.parse::<u64>().ok()? * 1024) }
 
-pub struct App { pub paths: Paths, tools_dir_: PathBuf, engine_dir_: PathBuf, pub emit: Arc<dyn Fn(&str, &str) + Send + Sync>, tab: Mutex<String>, side: Mutex<i64>, cli_ver: Mutex<std::collections::HashMap<String, String>>, lock: Mutex<Lock>, clis: Mutex<HashMap<String, Arc<Cli>>>, cancelled: Mutex<HashSet<String>>, me: Mutex<Weak<App>>, serial_gate: Mutex<()>, dialogs: Mutex<Option<DialogFn>> }
+pub struct App { pub paths: Paths, tools_dir_: PathBuf, engine_dir_: PathBuf, pub emit: Arc<dyn Fn(&str, &str) + Send + Sync>, tab: Mutex<String>, side: Mutex<i64>, cli_ver: Mutex<std::collections::HashMap<String, String>>, lock: Mutex<Lock>, clis: Mutex<HashMap<String, Arc<Cli>>>, cancelled: Mutex<HashSet<String>>, pub me: Mutex<Weak<App>>, serial_gate: Mutex<()>, dialogs: Mutex<Option<DialogFn>> }
 
 /// what the shell gives the core to ask the person for a file or folder: (kind: "open" | "folder" | "save", options) -> { canceled, paths }
 pub type DialogFn = Arc<dyn Fn(&str, &V) -> V + Send + Sync>;
