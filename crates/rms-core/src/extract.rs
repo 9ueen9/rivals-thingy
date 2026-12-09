@@ -127,9 +127,7 @@ pub fn extract_pass(cli: &Cli, containers: &[Container], out: &Path, filters: &[
         emit(Event::Progress { done: 0, total: containers.len(), label: format!("{label}: {jobs} containers at once") });
         pool(jobs, containers.len(), &|i| {
             let c = &containers[i]; let a = args_for(c, &part_of(i).to_string_lossy()); let ar: Vec<&str> = a.iter().map(|s| s.as_str()).collect();
-            emit(Event::Log { line: format!("Started reading {}", c.name), level: "dim".into() });
             *results[i].lock().unwrap() = Some(cli.run(&ar, true));
-            emit(Event::Log { line: format!("Finished {}", c.name), level: "dim".into() });
             emit(Event::Progress { done: done.fetch_add(1, Ordering::SeqCst) + 1, total: containers.len(), label: format!("{label}: {}", c.name) });
         }, cancelled);
         if cancelled() { rm_parts(); res.cancelled = true; return res; }
@@ -146,7 +144,6 @@ pub fn extract_pass(cli: &Cli, containers: &[Container], out: &Path, filters: &[
         if cancelled() { res.cancelled = true; return res; }
         emit(Event::Progress { done: i, total: containers.len(), label: format!("{label}: {}", c.name) });
         let a = args_for(c, &outs); let ar: Vec<&str> = a.iter().map(|s| s.as_str()).collect();
-        emit(Event::Log { line: format!("Started reading {}", c.name), level: "dim".into() });
         let r = cli.run(&ar, true); take(c, &r, &mut res, &mut seen, emit);
     }
     emit(Event::Progress { done: containers.len(), total: containers.len(), label: label.to_string() });
