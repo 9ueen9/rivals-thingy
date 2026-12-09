@@ -56,17 +56,21 @@ jobs:
             tauri
       - run: node tauri/test-shim.js app
       - run: node tauri/prepare-ui.js app tauri/dist/ui
-      - run: cargo build --release
-        working-directory: tauri
       - run: cargo build --release -p rms-core --bin rms-bridge
-      - name: Assemble the portable folder
+      - name: Pack the interface and engine files into the exe
         shell: pwsh
         run: |
-          $d = 'rivals-mods-suite'
-          New-Item -ItemType Directory $d, "$d/engine" | Out-Null
-          Copy-Item tauri/target/release/rivals-mods-suite.exe "$d/Rivals Mods Suite.exe"
-          Copy-Item tauri/dist/ui "$d/ui" -Recurse
-          Copy-Item target/release/rms-bridge.exe, engine/hero_id.txt, engine/skin_parents.json "$d/engine/"
+          New-Item -ItemType Directory pk/engine | Out-Null
+          Copy-Item target/release/rms-bridge.exe, engine/hero_id.txt, engine/skin_parents.json pk/engine/
+          Copy-Item tauri/dist/ui pk/ui -Recurse
+          node tauri/pack-payload.js tauri/payload.bin pk/ui pk/engine
+      - run: cargo build --release
+        working-directory: tauri
+      - name: Single exe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory rivals-mods-suite | Out-Null
+          Copy-Item tauri/target/release/rivals-mods-suite.exe "rivals-mods-suite/Rivals Mods Suite.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: rivals-mods-suite-tauri

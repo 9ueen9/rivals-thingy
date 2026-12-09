@@ -110,9 +110,26 @@ fn appdata() -> PathBuf {
     std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")).unwrap_or_else(|| PathBuf::from("."))
 }
 
+static PAYLOAD: &[u8] = include_bytes!("../payload.bin");
+/// the interface and engine files inside the exe -> <data>/runtime (again only when they changed); returns the folder that holds ui/ and engine/
+fn unpack(data_dir: &Path) -> Option<PathBuf> {
+    if PAYLOAD.is_empty() { return None; }
+    let root = data_dir.join("runtime"); let mut h = 0xcbf29ce484222325u64; for &b in PAYLOAD { h ^= b as u64; h = h.wrapping_mul(0x100000001b3); }
+    let stamp = format!("{h:016x}-{}", PAYLOAD.len()); let sf = root.join(".stamp");
+    if std::fs::read_to_string(&sf).map(|x| x == stamp).unwrap_or(false) && root.join("ui").is_dir() { return Some(root); }
+    let _ = std::fs::remove_dir_all(&root); let mut o = 0usize; let p = PAYLOAD;
+    while o + 2 <= p.len() {
+        let nl = u16::from_le_bytes([p[o], p[o + 1]]) as usize; o += 2; let name = String::from_utf8_lossy(&p[o..o + nl]).to_string(); o += nl;
+        let n = u32::from_le_bytes([p[o], p[o + 1], p[o + 2], p[o + 3]]) as usize; o += 4; let dest = name.split('/').fold(root.clone(), |d, x| d.join(x));
+        if let Some(d) = dest.parent() { let _ = std::fs::create_dir_all(d); } let _ = std::fs::write(&dest, &p[o..o + n]); o += n;
+    }
+    let _ = std::fs::write(&sf, stamp); Some(root)
+}
+
 fn main() {
     let exe = std::env::current_exe().unwrap_or_default(); let exe_dir = exe.parent().map(|p| p.to_path_buf()).unwrap_or_default();
-    let ui = exe_dir.join("ui"); let version = std::fs::read_to_string(ui.join("version.txt")).unwrap_or_default().trim().to_string();
+    let data_dir0 = appdata().join("Rivals Mods Suite");
+    let ui = unpack(&data_dir0).map(|r| r.join("ui")).unwrap_or_else(|| exe_dir.join("ui")); let version = std::fs::read_to_string(ui.join("version.txt")).unwrap_or_default().trim().to_string();
     let app_data = appdata(); let data_dir = app_data.join("Rivals Mods Suite");     // the same folder the Electron app uses: settings, caches and backups carry over
     let ui_for_proto = ui.clone();
     tauri::Builder::default()
