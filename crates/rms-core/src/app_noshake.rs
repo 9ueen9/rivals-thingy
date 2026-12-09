@@ -571,8 +571,9 @@ pub fn route(app: &App, ch: &str, a: &[V]) -> Option<Result<V, String>> {
     let a0 = a.get(0).cloned().unwrap_or(V::Null);
     Some(match ch {
         "roles:get" => roles_get(app),
-        "portraits:get" | "abicons:get" => Ok(V::Obj(vec![])),                                       // pictures read from the game: the pages show their own placeholders without them
-        "skin:art" => ok_obj(vec![("heads", V::Obj(vec![])), ("shows", V::Obj(vec![]))]),
+        "portraits:get" => crate::art::portraits(app),                                              // pictures read from the game (art.rs)
+        "abicons:get" => crate::art::abicons(app),
+        "skin:art" => crate::art::skin_art(app, &a0),
         "ns:state" => { if sc().plan.is_none() { use_saved(app); } let pl = sc().plan.clone(); ok_obj(vec![("status", status(app)), ("plan", pl.map_or(V::Null, |p| view(app, &p))), ("state", state(app))]) }
         "ns:scan" => ns_scan(app),
         "ns:toggle" => { ns_toggle(app, &a0); Ok(V::Bool(true)) }
