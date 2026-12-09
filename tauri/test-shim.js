@@ -54,6 +54,10 @@ for (const F of FEATURES) {
   const t3 = tauriApi('swapper'); const pr = t3.api.env().then(() => 'ok', e => 'err:' + e.message); t3.win.__deliver({ rms: 1, op: 'result', id: 1, error: 'boom' }); ok((await pr) === 'err:boom', 'an error answer rejects the call');
   // events of another page's task channel are not delivered here
   const t4 = tauriApi('noshake'); t4.api.onTask(() => {}); ok(t4.rec.some(x => x[0] === 'on' && x[1] === 'task:event:noshake'), 'task events are per page');
+  // the shim must not leave names in the page's global scope: hitmarker's app.js declares its own `const F`, a clash kills the whole page
+  { const w = { window: null, document: {}, location: { pathname: '/features/hitmarker/renderer/index.html' }, addEventListener() {}, postMessage() {}, top: { postMessage() {} } }; w.window = w; vm.createContext(w); vm.runInContext(shimSrc, w);
+    let clash = ''; for (const n of ['F', 'on', 'inv', 'API', 'common', 'post', 'calls', 'subs', 'seq', 'hubWin']) { try { vm.runInContext('const ' + n + ' = 1;', w); } catch (e) { clash += n + ' '; } }
+    ok(!clash, 'the shim leaves page-level names free (clash: ' + clash + ')'); }
   console.log(fail ? fail + ' FAILED' : 'shim test passed: ' + FEATURES.length + ' pages');
   process.exit(fail ? 1 : 0);
 })();

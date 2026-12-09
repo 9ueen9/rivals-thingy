@@ -351,7 +351,7 @@ function setProgress(p) { const e = $('#progress'); e.hidden = !p; if (p) { $('#
 /** Reads the widgets from the game's UI / HQ containers. The first run extracts and caches them; after that they come straight from the cache. */
 async function scanGame(force) {
   if (busy) return;
-  busy = true; scanning = true; $('#btn-refresh').classList.add('spin'); $('#open').disabled = true; paintInstall(); crumb();
+  busy = true; scanning = true; $('#btn-refresh').classList.add('spin'); showStop(true); paintInstall(); crumb();
   log(force ? 'Rescanning the game (UI / HQ containers)…' : 'Looking for the vanilla reticle files…');
   try {
     const r = await window.api.scan(force);
@@ -365,7 +365,7 @@ async function scanGame(force) {
       if (r.note) log(r.note, 'warn');
     }
   } catch (e) { status('Could not read the game: ' + (e && e.message || e), 'bad'); }
-  setProgress(null); busy = false; scanning = false; $('#btn-refresh').classList.remove('spin'); $('#open').disabled = false; renderFiles();
+  setProgress(null); busy = false; scanning = false; $('#btn-refresh').classList.remove('spin'); showStop(false); renderFiles();
 }
 async function installMod() {
   const files = collect(), k = S.tab; if (!files.length) return;
