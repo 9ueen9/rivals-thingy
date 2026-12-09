@@ -156,8 +156,12 @@ impl App {
         if exe.is_empty() { return String::new(); }
         let Ok(m) = fs::metadata(exe) else { return String::new() };
         let key = format!("{exe}|{}|{:?}", m.len(), m.modified().ok()); if let Some(v) = self.cli_ver.lock().unwrap().get(&key) { return v.clone(); }
+        static ONE: Mutex<()> = Mutex::new(());                       // several pages ask at once at start: one asks the exe, the others wait and use its answer
+        let _one = ONE.lock().unwrap_or_else(|e| e.into_inner()); if let Some(v) = self.cli_ver.lock().unwrap().get(&key) { return v.clone(); }
         let mut v = String::new();
-        if let Ok(mut ch) = std::process::Command::new(exe).arg("--version").stdin(std::process::Stdio::null()).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::null()).spawn() {
+        let mut cmd = std::process::Command::new(exe); cmd.arg("--version").stdin(std::process::Stdio::null()).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::null());
+        #[cfg(windows)] { use std::os::windows::process::CommandExt; cmd.creation_flags(0x08000000); }          // no console window
+        if let Ok(mut ch) = cmd.spawn() {
             use std::io::Read; let mut so = ch.stdout.take().unwrap(); let t = std::thread::spawn(move || { let mut b = vec![]; let _ = so.read_to_end(&mut b); b });
             let t0 = std::time::Instant::now(); loop { match ch.try_wait() { Ok(Some(_)) => break, Ok(None) if t0.elapsed().as_millis() < 4000 => std::thread::sleep(std::time::Duration::from_millis(10)), _ => { let _ = ch.kill(); let _ = ch.wait(); break; } } }
             let out = String::from_utf8_lossy(&t.join().unwrap_or_default()).to_string();
