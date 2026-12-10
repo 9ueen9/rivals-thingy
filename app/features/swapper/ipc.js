@@ -209,11 +209,12 @@ function register(h) {
 
   const scanFile = () => path.join(U(), 'swap-scan.json');
   const scanSaved = key => { const j = readJson(scanFile(), null); return j && j.key === key && j.result ? j.result : null; };
+  const SCAN_FORMAT = 1;                                  // bump when the saved scan / hero list change shape
   function scanKey(s) {                                  // what the scan answer depends on (game mode only)
     if (s.source !== 'game') return '';
     try {
       const st = extractCtx().cache.readStamp(); if (!st || !st.base) return ''; const ids = fs.statSync(activeIds().path);
-      return JSON.stringify([require('../../package.json').version, st.sig, st.at || '', ids.size, Math.round(ids.mtimeMs), vanillaDir()]);
+      return JSON.stringify([SCAN_FORMAT, st.sig, st.at || '', ids.size, Math.floor(ids.mtimeMs)]);   // the same text in the Rust app (app_swapper.rs): the saved lists of one app are valid for the other
     } catch { return ''; }
   }
   // Scan = make sure the game's hero Blueprints + sound tables are extracted, then let the engine describe them.

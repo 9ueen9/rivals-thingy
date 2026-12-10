@@ -265,7 +265,8 @@ fn scan_key(app: &App, game: bool) -> String {
     let Some(st) = cache(app).read_stamp() else { return String::new() }; if !st.get("base").map_or(false, |b| b.truthy()) { return String::new(); }
     let Ok(m) = fs::metadata(active_ids(app).0) else { return String::new() };
     let mt = m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis());
-    format!("{}|{}|{}|{}|{}|{}", env!("CARGO_PKG_VERSION"), st.get("sig").and_then(|x| x.str()).unwrap_or(""), st.get("at").and_then(|x| x.str()).unwrap_or(""), m.len(), mt, vanilla_dir(app))
+    // the same text as scanKey() in features/swapper/ipc.js: the saved lists of one app are valid for the other
+    format!("[1,{},{},{},{}]", V::s(st.get("sig").and_then(|x| x.str()).unwrap_or("")).dump(), V::s(st.get("at").and_then(|x| x.str()).unwrap_or("")).dump(), m.len(), mt)
 }
 fn scan_inner(app: &App, force: bool, fresh: bool) -> Result<V, String> {
     let s = app.load_settings(); let mut expected = 0usize;
