@@ -106,7 +106,7 @@ function showTab(id) {
 function createWindow() {
   nativeTheme.themeSource = 'dark';
   win = new BrowserWindow({
-    width: 1320, height: 900, minWidth: 1040, minHeight: 680, frame: false, backgroundColor: '#060607', title: APP_NAME,
+    width: 1320, height: 900, minWidth: 1040, minHeight: 680, frame: false, backgroundColor: '#060607', title: APP_NAME, icon: path.join(__dirname, 'shell', 'logo.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), additionalArguments: ['--feature=shell'], contextIsolation: true, nodeIntegration: false, sandbox: false }
   });
   C.ctx.win = win;
