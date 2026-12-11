@@ -436,14 +436,16 @@ fn check_fail(cli: &Cli, name: &str) -> Option<String> {
     let r = cli.run(&["mods", "check", name, "--skip-audit"], false); let steps = edit::parse_check(&r.out);
     if r.code != 0 || steps.iter().any(|x| x.status == "fail") { Some(steps.iter().find(|x| x.status == "fail").map(|x| x.name.clone()).unwrap_or_else(|| "check failed".into())) } else { None }
 }
-/// which of these mods do not pass `mods check` (progress goes to the log)
+/// which of these mods do not pass `mods check` (several at once, like the extraction; progress goes to the log)
 fn mods_broken(app: &App, cli: &Cli, list: &[String]) -> V {
-    let names: Vec<&String> = list.iter().take(200).collect(); let n = names.len(); let mut bad = vec![];
-    log(app, &format!("Checking {n} swap mod(s) with rivals-cli (mods check)..."), "dim");
-    for (i, name) in names.iter().enumerate() {
-        progress(app, i, n, &format!("Checking {name}"));
-        match check_fail(cli, name) { Some(why) => { log(app, &format!("{}/{n}: {name} - BROKEN ({why})", i + 1), "warn"); bad.push(V::obj_of(vec![("name", V::s(name)), ("why", V::s(&why))])); } None => log(app, &format!("{}/{n}: {name} - ok", i + 1), "dim") }
-    }
+    let names: Vec<&String> = list.iter().take(200).collect(); let n = names.len(); let jobs = app.jobs();
+    let why: std::sync::Mutex<Vec<Option<String>>> = std::sync::Mutex::new(vec![None; n]); let done = std::sync::atomic::AtomicUsize::new(0);
+    log(app, &format!("Checking {n} swap mod(s) with rivals-cli (mods check{})...", if jobs > 1 && n > 1 { format!(", {} at a time", jobs.min(n)) } else { String::new() }), "dim");
+    x::pool(jobs, n, &|i| {
+        let w = check_fail(cli, names[i]); let k = done.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1; progress(app, k, n, "Checking");
+        log(app, &match &w { Some(why) => format!("{k}/{n}: {} - BROKEN ({why})", names[i]), None => format!("{k}/{n}: {} - ok", names[i]) }, if w.is_some() { "warn" } else { "dim" }); why.lock().unwrap()[i] = w;
+    }, &|| false);
+    let why = why.into_inner().unwrap(); let bad: Vec<V> = names.iter().zip(why).filter_map(|(name, w)| w.map(|w| V::obj_of(vec![("name", V::s(name)), ("why", V::s(&w))]))).collect();
     progress(app, 0, 0, "");
     if bad.is_empty() { log(app, &format!("Check done: all {n} swap mod(s) are fine."), "ok"); } else { log(app, &format!("Check done: {} of {n} broken. Press \"Fix {} broken\" to build them again.", bad.len(), bad.len()), "warn"); }
     V::obj_of(vec![("bad", V::Arr(bad))])

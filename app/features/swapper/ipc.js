@@ -389,17 +389,16 @@ function register(h) {
     try { for (const { file } of list) { const dis = /\.disabled$/i.test(file); if (on && dis) fs.renameSync(file, file.replace(/\.disabled$/i, '')); else if (!on && !dis) fs.renameSync(file, file + '.disabled'); } return { ok: true }; }
     catch (e) { return { ok: false, error: String(e.message || e) }; }
   });
-  h('swap:mods:broken', async list => {            // which of these mods do not pass `mods check` (progress goes to the log)
-    const cli = C.makeCli(F), bad = [], names = (list || []).slice(0, 200), n = names.length;
-    log(`Checking ${n} swap mod(s) with rivals-cli (mods check)...`, 'dim');
-    for (let i = 0; i < n; i++) {
-      const name = names[i]; emit({ type: 'progress', done: i, total: n, label: 'Checking ' + name });
-      try {
-        const c = await EDITM.checkMod(cli, name), f = (c.steps || []).find(x => x.status === 'fail');
-        if (c.code !== 0 || f) { const why = (f || {}).name || 'check failed'; bad.push({ name, why }); log(`${i + 1}/${n}: ${name} - BROKEN (${why})`, 'warn'); }
-        else log(`${i + 1}/${n}: ${name} - ok`, 'dim');
-      } catch (e) { const why = String(e.message || e).slice(0, 120); bad.push({ name, why }); log(`${i + 1}/${n}: ${name} - BROKEN (${why})`, 'warn'); }
-    }
+  h('swap:mods:broken', async list => {            // which of these mods do not pass `mods check` (several at once, like the extraction; progress goes to the log)
+    const cli = C.makeCli(F), names = (list || []).slice(0, 200), n = names.length, why = new Array(n).fill(null), jobs = C.jobLimit(loadSettings().speed); let done = 0;
+    log(`Checking ${n} swap mod(s) with rivals-cli (mods check${jobs > 1 ? ', ' + Math.min(jobs, n) + ' at a time' : ''})...`, 'dim');
+    await X.pool(jobs, n, async i => {
+      const name = names[i];
+      try { const c = await EDITM.checkMod(cli, name), f = (c.steps || []).find(x => x.status === 'fail'); if (c.code !== 0 || f) why[i] = (f || {}).name || 'check failed'; }
+      catch (e) { why[i] = String(e.message || e).slice(0, 120); }
+      done++; emit({ type: 'progress', done, total: n, label: 'Checking' }); log(`${done}/${n}: ${name} - ${why[i] ? 'BROKEN (' + why[i] + ')' : 'ok'}`, why[i] ? 'warn' : 'dim');
+    });
+    const bad = names.map((name, i) => why[i] ? { name, why: why[i] } : null).filter(Boolean);
     emit({ type: 'progress', done: 0, total: 0, label: '' });
     log(bad.length ? `Check done: ${bad.length} of ${n} broken. Press "Fix ${bad.length} broken" to build them again.` : `Check done: all ${n} swap mod(s) are fine.`, bad.length ? 'warn' : 'ok');
     return { bad };
