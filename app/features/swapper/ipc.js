@@ -299,7 +299,7 @@ function register(h) {
   });
   h('swap:preflight', a => request('preflight', engineArgs(a)));
 
-  h('swap:build:start', async a => {
+  const buildSwap = async a => {
     C.acquire(F); cancelled = false;
     let work = '';
     try {
@@ -362,7 +362,8 @@ function register(h) {
       C.release(F);
       if (work) try { fs.rmSync(work, { recursive: true, force: true }); } catch {}
     }
-  });
+  };
+  h('swap:build:start', buildSwap);
   h('swap:build:cancel', () => { cancelled = true; C.cancelCli(F); return true; });
 
   // ---- installed Skin Swap mods: find them by name (a prefix of the user's own is fine), check them, remove the broken or all of them
@@ -388,13 +389,40 @@ function register(h) {
     try { for (const { file } of list) { const dis = /\.disabled$/i.test(file); if (on && dis) fs.renameSync(file, file.replace(/\.disabled$/i, '')); else if (!on && !dis) fs.renameSync(file, file + '.disabled'); } return { ok: true }; }
     catch (e) { return { ok: false, error: String(e.message || e) }; }
   });
-  h('swap:mods:broken', async list => {            // which of these mods do not pass `mods check`
-    const cli = C.makeCli(F), bad = [];
-    for (const name of (list || []).slice(0, 200)) {
-      try { const c = await EDITM.checkMod(cli, name); if (c.code !== 0 || (c.steps || []).some(x => x.status === 'fail')) bad.push({ name, why: ((c.steps || []).find(x => x.status === 'fail') || {}).name || 'check failed' }); }
-      catch (e) { bad.push({ name, why: String(e.message || e).slice(0, 120) }); }
+  h('swap:mods:broken', async list => {            // which of these mods do not pass `mods check` (progress goes to the log)
+    const cli = C.makeCli(F), bad = [], names = (list || []).slice(0, 200), n = names.length;
+    log(`Checking ${n} swap mod(s) with rivals-cli (mods check)...`, 'dim');
+    for (let i = 0; i < n; i++) {
+      const name = names[i]; emit({ type: 'progress', done: i, total: n, label: 'Checking ' + name });
+      try {
+        const c = await EDITM.checkMod(cli, name), f = (c.steps || []).find(x => x.status === 'fail');
+        if (c.code !== 0 || f) { const why = (f || {}).name || 'check failed'; bad.push({ name, why }); log(`${i + 1}/${n}: ${name} - BROKEN (${why})`, 'warn'); }
+        else log(`${i + 1}/${n}: ${name} - ok`, 'dim');
+      } catch (e) { const why = String(e.message || e).slice(0, 120); bad.push({ name, why }); log(`${i + 1}/${n}: ${name} - BROKEN (${why})`, 'warn'); }
     }
+    emit({ type: 'progress', done: 0, total: 0, label: '' });
+    log(bad.length ? `Check done: ${bad.length} of ${n} broken. Press "Fix ${bad.length} broken" to build them again.` : `Check done: all ${n} swap mod(s) are fine.`, bad.length ? 'warn' : 'ok');
     return { bad };
+  });
+  h('swap:mods:fix', async list => {               // each broken swap is built again from its name (hero, skin, base skin) with the current settings, then checked
+    const cli = C.makeCli(F), names = (list || []).slice(0, 200), n = names.length, fixed = [], still = [], gm = loadSettings().source === 'game';
+    const by = new Map((await installedSwaps(cli)).map(m => [m.name, m]));
+    log(`Fixing ${n} broken swap mod(s): each is built again from its name with your current Skin Swap settings and checked.`, 'dim');
+    for (let i = 0; i < n; i++) {
+      const name = names[i], m = by.get(name); emit({ type: 'progress', done: i, total: n, label: 'Fixing ' + name });
+      if (!m || !m.hero || !m.skin) { still.push({ name, why: 'its name does not show the hero and skin it was built from' }); log(`${i + 1}/${n}: ${name} - cannot be rebuilt (the name does not show the hero and skin)`, 'warn'); continue; }
+      log(`${i + 1}/${n}: ${name} - building ${m.heroName || m.hero} skin ${m.skin}${m.target && m.target !== '001' ? ' on ' + m.target : ''} again...`, 'dim');
+      try {
+        const r = await buildSwap({ char: m.hero, newSkin: m.skin, target: m.target || '001', sfx: 'same', name, parts: { child: true, show: true, like: true, soundTable: true, gas: true, anim: true, mvp: gm, bg: gm, pt: gm } });
+        if (!r || !r.ok || !r.installed) throw new Error(r && r.cancelled ? 'cancelled' : 'the build did not finish (see the log above)');
+        const c = await EDITM.checkMod(cli, name), f = (c.steps || []).find(x => x.status === 'fail');
+        if (c.code !== 0 || f) { const why = (f || {}).name || 'check failed'; still.push({ name, why }); log(`${i + 1}/${n}: ${name} - rebuilt, but the check still fails (${why})`, 'warn'); }
+        else { fixed.push(name); log(`${i + 1}/${n}: ${name} - fixed`, 'ok'); }
+      } catch (e) { const why = String(e.message || e).slice(0, 160); still.push({ name, why }); log(`${i + 1}/${n}: ${name} - could not be fixed (${why})`, 'err'); }
+    }
+    emit({ type: 'progress', done: 0, total: 0, label: '' });
+    log(`Fix done: ${fixed.length} fixed${still.length ? ', ' + still.length + ' still broken' : ''}.`, still.length ? 'warn' : 'ok');
+    return { fixed, still };
   });
   h('swap:mods:delete', async list => {
     const cli = C.makeCli(F), done = [], failed = [], nRec = mvpRecords().length;

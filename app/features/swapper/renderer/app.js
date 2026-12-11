@@ -434,11 +434,16 @@ async function instDelete(names) {
   try { const r = await call(api.modsDelete(names)); for (const n of r.done || []) INST.bad.delete(n); } finally { INST.busy = false; }
   await loadInst();
 }
+const findLabel = () => INST.bad.size ? `Fix ${INST.bad.size} broken` : 'Find broken';
 async function instFind() {
-  INST.busy = true; $('#btn-inst-find').textContent = 'Checking...'; renderInst();
+  INST.busy = true; $('#btn-inst-find').textContent = 'Checking...'; renderInst(); switchTab('log');
   try { const r = await call(api.modsBroken(INST.mods.map(m => m.name))); INST.bad = new Map((r.bad || []).map(b => [b.name, b.why])); }
-  finally { INST.busy = false; $('#btn-inst-find').textContent = INST.bad.size ? `Delete ${INST.bad.size} broken` : 'Find broken'; renderInst(); }
-  if (!INST.bad.size) $('#btn-inst-find').textContent = 'Find broken';
+  finally { INST.busy = false; $('#btn-inst-find').textContent = findLabel(); renderInst(); setProgress(null); }
+}
+async function instFix(names) {                         // the broken swaps are built again; the ones that still fail stay marked
+  INST.busy = true; $('#btn-inst-find').textContent = 'Fixing...'; renderInst(); switchTab('log');
+  try { const r = await call(api.modsFix(names)); for (const n of r.fixed || []) INST.bad.delete(n); for (const x of r.still || []) INST.bad.set(x.name, x.why); }
+  finally { INST.busy = false; $('#btn-inst-find').textContent = findLabel(); setProgress(null); await loadInst(); }
 }
 function suggestName() {
   const n = String(heroName(S.hero)).replace(/[^A-Za-z0-9]+/g, '') || S.hero;
@@ -662,7 +667,15 @@ document.addEventListener('click', async ev => {
   if ((el = t.closest('[data-inst-del]'))) { if (await askDelete([el.dataset.instDel])) await instDelete([el.dataset.instDel]); return; }
   if ((el = t.closest('.tab'))) return switchTab(el.dataset.tab);
   switch (t.closest('button')?.id) {
-    case 'btn-inst-find': { const n = [...INST.bad.keys()]; if (n.length && /^Delete/.test($('#btn-inst-find').textContent)) { if (await askDelete(n, 'broken swap mods')) { await instDelete(n); $('#btn-inst-find').textContent = 'Find broken'; } return; } return instFind(); }
+    case 'btn-inst-find': {
+      const n = [...INST.bad.keys()];
+      if (n.length && /^Fix/.test($('#btn-inst-find').textContent)) {
+        const list = n.slice(0, 5).map(x => `<span class="mono">${esc(x)}</span>`).join('<br>') + (n.length > 5 ? `<br>and ${n.length - 5} more` : '');
+        if (await modal(n.length === 1 ? 'Fix this swap mod?' : `Fix ${n.length} broken swap mods?`, `${list}<br><br>Each one is built again from its name (hero, skin, base skin) with your current Skin Swap settings and replaces the broken mod in ~mods. It can take a while; the log shows the progress.`, [['Cancel', false], ['Fix', true]])) await instFix(n);
+        return;
+      }
+      return instFind();
+    }
     case 'btn-inst-all': { const names = INST.sel.size ? [...INST.sel] : INST.mods.map(m => m.name); if (names.length && await askDelete(names, INST.sel.size ? 'selected swap mods' : 'swap mods')) { await instDelete(names); INST.sel.clear(); renderInst(); } return; }
     case 'btn-build': return build();
     case 'btn-refresh': return refresh();

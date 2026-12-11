@@ -430,16 +430,51 @@ fn mods_enable(app: &App, name: &str, on: bool) -> V {
     V::obj_of(vec![("ok", V::Bool(true))])
 }
 /// which of these mods do not pass `mods check`
-fn mods_broken(cli: &Cli, list: &[String]) -> V {
-    let mut bad = vec![];
-    for name in list.iter().take(200) {
-        let r = cli.run(&["mods", "check", name, "--skip-audit"], false); let steps = edit::parse_check(&r.out);
-        if r.code != 0 || steps.iter().any(|x| x.status == "fail") {
-            let why = steps.iter().find(|x| x.status == "fail").map(|x| x.name.clone()).unwrap_or_else(|| "check failed".into());
-            bad.push(V::obj_of(vec![("name", V::s(name)), ("why", V::s(&why))]));
+fn progress(app: &App, done: usize, total: usize, label: &str) { app.task_emit(F, App::event_v(&Event::Progress { done, total, label: label.to_string() })); }
+/// the first failing step of `mods check` for one mod, None when it passes
+fn check_fail(cli: &Cli, name: &str) -> Option<String> {
+    let r = cli.run(&["mods", "check", name, "--skip-audit"], false); let steps = edit::parse_check(&r.out);
+    if r.code != 0 || steps.iter().any(|x| x.status == "fail") { Some(steps.iter().find(|x| x.status == "fail").map(|x| x.name.clone()).unwrap_or_else(|| "check failed".into())) } else { None }
+}
+/// which of these mods do not pass `mods check` (progress goes to the log)
+fn mods_broken(app: &App, cli: &Cli, list: &[String]) -> V {
+    let names: Vec<&String> = list.iter().take(200).collect(); let n = names.len(); let mut bad = vec![];
+    log(app, &format!("Checking {n} swap mod(s) with rivals-cli (mods check)..."), "dim");
+    for (i, name) in names.iter().enumerate() {
+        progress(app, i, n, &format!("Checking {name}"));
+        match check_fail(cli, name) { Some(why) => { log(app, &format!("{}/{n}: {name} - BROKEN ({why})", i + 1), "warn"); bad.push(V::obj_of(vec![("name", V::s(name)), ("why", V::s(&why))])); } None => log(app, &format!("{}/{n}: {name} - ok", i + 1), "dim") }
+    }
+    progress(app, 0, 0, "");
+    if bad.is_empty() { log(app, &format!("Check done: all {n} swap mod(s) are fine."), "ok"); } else { log(app, &format!("Check done: {} of {n} broken. Press \"Fix {} broken\" to build them again.", bad.len(), bad.len()), "warn"); }
+    V::obj_of(vec![("bad", V::Arr(bad))])
+}
+/// each broken swap is built again from its name (hero, skin, base skin) with the current settings, then checked
+fn mods_fix(app: &App, cli: &Cli, list: &[String]) -> Result<V, String> {
+    let names: Vec<&String> = list.iter().take(200).collect(); let n = names.len(); let gm = sget(&app.load_settings(), "source") == "game";
+    let all = installed_swaps(app, cli)?; let by: HashMap<String, V> = all.arr().iter().map(|m| (sget(m, "name"), m.clone())).collect();
+    let (mut fixed, mut still) = (vec![], vec![]); let bad = |name: &str, why: &str| V::obj_of(vec![("name", V::s(name)), ("why", V::s(why))]);
+    log(app, &format!("Fixing {n} broken swap mod(s): each is built again from its name with your current Skin Swap settings and checked."), "dim");
+    for (i, name) in names.iter().enumerate() {
+        progress(app, i, n, &format!("Fixing {name}")); let k = i + 1;
+        let m = by.get(name.as_str()).filter(|m| !sget(m, "hero").is_empty() && !sget(m, "skin").is_empty());
+        let Some(m) = m else { still.push(bad(name, "its name does not show the hero and skin it was built from")); log(app, &format!("{k}/{n}: {name} - cannot be rebuilt (the name does not show the hero and skin)"), "warn"); continue; };
+        let (hero, skin, target) = (sget(m, "hero"), sget(m, "skin"), { let t = sget(m, "target"); if t.is_empty() { "001".to_string() } else { t } });
+        let hn = { let h = sget(m, "heroName"); if h.is_empty() { hero.clone() } else { h } };
+        log(app, &format!("{k}/{n}: {name} - building {hn} skin {skin}{} again...", if target != "001" { format!(" on {target}") } else { String::new() }), "dim");
+        let parts = V::obj_of(["child", "show", "like", "soundTable", "gas", "anim"].iter().map(|k| (*k, V::Bool(true))).chain([("mvp", V::Bool(gm)), ("bg", V::Bool(gm)), ("pt", V::Bool(gm))]).collect());
+        let args = V::obj_of(vec![("char", V::s(&hero)), ("newSkin", V::s(&skin)), ("target", V::s(&target)), ("sfx", V::s("same")), ("name", V::s(name)), ("parts", parts)]);
+        match build_start(app, &args) {
+            Err(e) => { log(app, &format!("{k}/{n}: {name} - could not be fixed ({e})"), "err"); still.push(bad(name, &e)); }
+            Ok(r) if !flag(&r, "ok") || !flag(&r, "installed") => { let why = if flag(&r, "cancelled") { "cancelled" } else { "the build did not finish (see the log above)" }; log(app, &format!("{k}/{n}: {name} - could not be fixed ({why})"), "err"); still.push(bad(name, why)); }
+            Ok(_) => match check_fail(cli, name) {
+                Some(why) => { log(app, &format!("{k}/{n}: {name} - rebuilt, but the check still fails ({why})"), "warn"); still.push(bad(name, &why)); }
+                None => { log(app, &format!("{k}/{n}: {name} - fixed"), "ok"); fixed.push(V::s(name)); }
+            },
         }
     }
-    V::obj_of(vec![("bad", V::Arr(bad))])
+    progress(app, 0, 0, "");
+    log(app, &format!("Fix done: {} fixed{}.", fixed.len(), if still.is_empty() { String::new() } else { format!(", {} still broken", still.len()) }), if still.is_empty() { "ok" } else { "warn" });
+    Ok(V::obj_of(vec![("fixed", V::Arr(fixed)), ("still", V::Arr(still))]))
 }
 fn forget_mod(app: &App, name: &str) { u::record_swap_sfx(&app.user_dir().join("swap-sfx.json"), u::Rec::RemoveName(name)); set_mvp_record(app, MvpRec::RemoveName(name.to_string())); remember_mod(app, name, false); }
 /// after mods were removed: the MVP table mod follows the records that are left
@@ -528,7 +563,8 @@ pub fn route(app: &App, ch: &str, a: &[V]) -> Option<Result<V, String>> {
         "swap:build:cancel" => { app.request_cancel(F); Ok(V::Bool(true)) }
         "swap:mods:list" => (|| { let cli = app.make_cli(F)?; Ok(V::obj_of(vec![("mods", installed_swaps(app, &cli)?), ("mvp", mvp_info(app, &cli)?)])) })(),
         "swap:mods:enable" => Ok(mods_enable(app, &sget(&a0, "name"), flag(&a0, "on"))),
-        "swap:mods:broken" => app.make_cli(F).map(|cli| mods_broken(&cli, &strs_of(&a0))),
+        "swap:mods:broken" => app.make_cli(F).map(|cli| mods_broken(app, &cli, &strs_of(&a0))),
+        "swap:mods:fix" => app.make_cli(F).and_then(|cli| mods_fix(app, &cli, &strs_of(&a0))),
         "swap:mods:delete" => mods_delete(app, &strs_of(&a0)),
         "swap:mod:uninstall" => mod_uninstall(app, a0.str().unwrap_or("")),
         _ => return None,

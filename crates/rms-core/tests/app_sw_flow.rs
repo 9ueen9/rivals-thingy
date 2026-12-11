@@ -90,6 +90,11 @@ fn swap_flow() {
     // check
     let r = call("swap:mods:broken", "[[\"Hulk_304_9999999_P\"]]"); assert_eq!(r.get("bad").unwrap().arr().len(), 0, "{r:?}");
     std::env::set_var("FAKE_CHECK_FAIL", "1"); let r = call("swap:mods:broken", "[[\"Hulk_304_9999999_P\"]]"); std::env::remove_var("FAKE_CHECK_FAIL"); assert_eq!(r.get("bad").unwrap().arr().len(), 1, "{r:?}");
+    assert!(has_log("Checking 1 swap mod(s) with rivals-cli") && has_log("1/1: Hulk_304_9999999_P - BROKEN (") && has_log("Check done: 1 of 1 broken."), "{:?}", logs());
+    // fix: a name that does not show hero and skin cannot be rebuilt; the others are built again and checked; the progress goes to the log
+    let r = call("swap:mods:fix", "[[\"Test_302_9999999_P\",\"Hulk_304_9999999_P\"]]"); assert!(r.get("error").is_none(), "{r:?}\n{:?}", logs());
+    assert_eq!(r.get("fixed").unwrap().arr().len() + r.get("still").unwrap().arr().len(), 2, "{r:?}");
+    assert!(has_log("Fixing 2 broken swap mod(s)") && has_log("1/2: Test_302_9999999_P - cannot be rebuilt") && has_log("2/2: Hulk_304_9999999_P - building Hulk skin 304 again...") && has_log("Fix done:"), "{:?}", logs());
 
     // the shared MVP table mod: records of installed swaps -> one mod
     let rec = |name: &str| V::obj_of(vec![("char", V::s("1011")), ("skin", V::s("304")), ("target", V::s("001")), ("chain", V::strs(&["304"])), ("name", V::s(name)), ("mvp", V::Bool(true)), ("bg", V::Bool(false)), ("pt", V::Bool(false)), ("look", V::Bool(false)), ("voice", V::s("")), ("have", V::Arr(vec![]))]);
