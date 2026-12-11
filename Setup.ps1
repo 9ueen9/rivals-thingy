@@ -38,6 +38,8 @@ try {
   Copy-Item (Join-Path $here 'app')    (Join-Path $out 'resources\app')    -Recurse
   Copy-Item (Join-Path $here 'engine') (Join-Path $out 'resources\engine') -Recurse
   if (Test-Path (Join-Path $here 'tools')) { Copy-Item (Join-Path $here 'tools') (Join-Path $out 'resources\tools') -Recurse }
+  # the app logo on the exe itself (skipped quietly when offline)
+  $ai = Join-Path $here 'Apply-Icon.ps1'; if (Test-Path $ai) { & $ai -Folder $out -Quiet }
   $cliOk = Test-Path (Join-Path $out 'resources\tools\rivals-cli.exe'); $dllOk = Test-Path (Join-Path $out 'resources\tools\oo2core_9_win64.dll')
   if ($cliOk -and $dllOk) { Write-Host 'rivals-cli.exe + oo2core_9_win64.dll + .usmap bundled.' } else { Write-Host 'Note: the tools folder (rivals-cli.exe, oo2core_9_win64.dll) is missing; choose your Rivals Toolkit folder in Settings.' -ForegroundColor Yellow }
 
