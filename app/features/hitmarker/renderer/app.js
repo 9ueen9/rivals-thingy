@@ -398,7 +398,7 @@ async function refresh() {
 $('#btn-refresh').addEventListener('click', refresh);
 window.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r') { e.preventDefault(); refresh(); } });
 $('#btn-mods').addEventListener('click', () => { try { window.api.openMods(); } catch (e) { /* ignore */ } });
-$('#btn-copy').addEventListener('click', () => { try { navigator.clipboard.writeText($('#log').innerText); } catch (e) { /* ignore */ } });
+$('#btn-copy').addEventListener('click', () => { copyText($('#log').innerText, $('#btn-copy')); });
 try { window.api.onTask((e) => { if (!e) return; if (e.type === 'progress') setProgress({ done: e.done, total: e.total }); else if (e.type === 'log' && e.line) log(e.line, e.level === 'err' ? 'err' : e.level === 'dim' ? 'dim' : ''); }); } catch (e) { /* no event channel */ }
 try { window.api.getSettings().then((s) => { if (s) { document.documentElement.style.setProperty('--log-h', (s.logHeight || 188) + 'px'); applyAccent(s.accent); } }); } catch (e) { /* ignore */ }
 (function splitter() {

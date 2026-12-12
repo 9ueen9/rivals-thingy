@@ -318,7 +318,7 @@ document.addEventListener('click', async ev => {
     case 'btn-mods': return openMods();
     case 'btn-more': S.limit += PAGE; return renderList();
     case 'btn-review': await api.markReviewed(); { const r = await ok(api.rebuildCandidates(S.cfg.keywords, S.cfg.nonAbility)); S.cands = r.candidates; } S.status = 'all'; renderAll(); return toast('Marked as reviewed');
-    case 'btn-copy': navigator.clipboard.writeText(S.log.join('\n')).then(() => toast('Log copied')); return;
+    case 'btn-copy': copyText(S.log.join('\n'), $('#btn-copy')).then(ok => toast(ok ? 'Log copied' : 'Could not copy the log')); return;
   }
 });
 document.addEventListener('input', ev => {

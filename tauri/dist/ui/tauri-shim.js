@@ -29,7 +29,7 @@ const inv = (ch, ...a) => new Promise((res, rej) => { const id = ++seq; calls.se
 const common = {
   getSettings: () => inv('settings:get', F), setSettings: p => inv('settings:set', p), env: () => inv('env:get'), usmapUpdate: () => inv('usmap:update'),
   pickFolder: (t, d) => inv('dialog:folder', t, d), pickFile: (t, f) => inv('dialog:file', t, f),
-  openPath: p => inv('shell:open', p), onLayout: cb => on('layout', cb), layout: () => inv('layout:get'), viewBg: c => inv('view:bg', c), openMods: () => inv('mods:open'), exists: p => inv('fs:exists', p),
+  openPath: p => inv('shell:open', p), copyText: t => inv('clipboard:write', t), onLayout: cb => on('layout', cb), layout: () => inv('layout:get'), viewBg: c => inv('view:bg', c), openMods: () => inv('mods:open'), exists: p => inv('fs:exists', p),
   roles: () => inv('roles:get'), portraits: () => inv('portraits:get'), abilityIcons: () => inv('abicons:get'), skinArt: h => inv('skin:art', h),
   win: a => inv('win:do', a), onTask: cb => on('task:event', cb), onWinState: cb => on('win:state', cb),
   // Refresh button: stops this page's running scan (never a build). -> { state: 'idle' | 'stopped' | 'build' | 'other', by? }
@@ -65,7 +65,7 @@ const API = {
   hitmarker: {
     openFiles: () => inv('hm:open-files'), saveZip: (name, data) => inv('hm:save-zip', name, data), saveFolder: (name, files) => inv('hm:save-folder', name, files),
     scan: force => inv('hm:scan', { force: !!force }), clearCache: () => inv('hm:cache:clear'), install: (name, files) => inv('hm:install', name, files), cancel: () => inv('hm:cancel'),
-    env: () => inv('env:get'), openMods: () => inv('mods:open'), win: a => inv('win:do', a), getSettings: () => inv('settings:get', F), setSettings: p => inv('settings:set', p), onTask: cb => on('task:event', cb),
+    env: () => inv('env:get'), openMods: () => inv('mods:open'), copyText: t => inv('clipboard:write', t), win: a => inv('win:do', a), getSettings: () => inv('settings:get', F), setSettings: p => inv('settings:set', p), onTask: cb => on('task:event', cb),
     refresh: () => inv('scan:refresh', F), onSettings: cb => on('settings:changed', cb)
   },
   settings: {

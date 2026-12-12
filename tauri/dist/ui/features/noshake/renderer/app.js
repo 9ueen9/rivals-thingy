@@ -158,7 +158,7 @@ $('#btn-refresh').onclick = refresh; $('#btn-build').onclick = () => run();
 $('#btn-mods').onclick = () => api.openMods();
 $('#out-name').addEventListener('change', e => { const v = e.target.value.trim(); if (/_\d+_P$/.test(v)) save({ nsModName: v }); else { toast('The name must end with _9999999_P'); e.target.value = S.cfg.nsModName; } });
 $('#btn-uninstall').onclick = async () => { if (!await AppModal.confirm('Remove the No Shake mod?', 'It is removed from the game\'s ~mods folder. You can build it again any time.', 'Remove', true)) return; const r = await api.uninstall(); if (r && (r.error || r.ok === false)) pushLog('Remove failed: ' + (r.error || ''), 'err'); else { toast('Removed'); S.status = { kind: 'never', text: 'No mod built yet.' }; renderStatus(); } };
-$('#btn-copy').onclick = () => { navigator.clipboard.writeText(S.log.join('\n')).then(() => toast('Log copied')); };
+$('#btn-copy').onclick = () => { copyText(S.log.join('\n'), $('#btn-copy')).then(ok => toast(ok ? 'Log copied' : 'Could not copy the log')); };
 document.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey)) return; const k = e.key.toLowerCase(); if (k === 'b') { e.preventDefault(); if (!$('#btn-build').disabled) run(); } else if (k === 'r') { e.preventDefault(); refresh(); } });
 
 $('#heroes').addEventListener('click', e => {

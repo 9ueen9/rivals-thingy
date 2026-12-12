@@ -84,7 +84,7 @@ $('#btn-copy').onclick = () => {
   for (const c of r.real) { L.push(c.asset + (c.overridesGame ? '  (the game\'s own file)' : '')); c.mods.forEach((m, i) => L.push('    ' + baseOf(m) + (i === 0 ? '  loads' : ''))); }
   if (r.merged.length) { L.push('', `Merged (${r.merged.length}, Skin Swap + No Shake):`); for (const c of r.merged) L.push('  ' + c.asset + '  <-  ' + c.mods.map(baseOf).join(', ')); }
   L.push('', 'Load order: the highest _<number>_P loads first; with the same number the name that sorts first alphabetically.');
-  navigator.clipboard.writeText(L.join('\n')).then(() => toast('Report copied'));
+  copyText(L.join('\n'), $('#btn-copy')).then(ok => toast(ok ? 'Report copied' : 'Could not copy the report'));
 };
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.tab = b.dataset.tab; render(); } });
 $('#filter').addEventListener('input', e => { S.filter = e.target.value; S.shown = { real: PAGE, merged: PAGE, mods: 60 }; renderList(); });

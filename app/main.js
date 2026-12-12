@@ -5,7 +5,7 @@
  * Pages load the first time they are opened and are released again after a while when hidden and idle (hardware use).
  * They share settings, the game folder, rivals-cli, backups and one-task-at-a-time locking (core.js).
  */
-const { app, BrowserWindow, WebContentsView, ipcMain, dialog, shell, nativeTheme, Menu } = require('electron');
+const { app, BrowserWindow, WebContentsView, ipcMain, dialog, shell, nativeTheme, Menu, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -207,6 +207,8 @@ app.whenReady().then(() => {
   });
   h('shell:tab:get', () => current);
   h('shell:tab:set', id => showTab(id));
+  // Copy log buttons: the page's own navigator.clipboard is refused in these views, so the text goes through here
+  h('clipboard:write', t => { try { clipboard.writeText(String(t == null ? '' : t).slice(0, 5000000)); return true; } catch { return false; } });
   h('dialog:folder', (t, d) => C.dialogs.folder(t, d));
   h('dialog:file', (t, f) => C.dialogs.file(t, f));
   h('shell:open', async p => (p && fs.existsSync(p)) ? (await shell.openPath(p)) === '' : false);

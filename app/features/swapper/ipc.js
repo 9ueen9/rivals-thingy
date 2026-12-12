@@ -314,7 +314,8 @@ function register(h) {
       await prepareHero(a.char);
 
       work = path.join(U(), 'work', String(Date.now())); fs.mkdirSync(work, { recursive: true });
-      log(`Building in a temporary folder, then ${wantInstall ? 'installing with rivals-cli' : 'saving the loose folder'}...`, 'dim');
+      let appVer = ''; try { appVer = require('../../package.json').version; } catch { /* unknown */ }
+      log(`Building in a temporary folder, then ${wantInstall ? 'installing with rivals-cli' : 'saving the loose folder'}...${appVer ? ' (Rivals Mods Suite ' + appVer + ')' : ''}`, 'dim');
       if (a.parts && a.parts.test) log('TEST BUILD: Blueprints only - no sounds, skin-table changes, MVP, intro or portrait. Turn "Test build" off and build again for a normal swap.', 'warn');
       let ptHave = [];
       let mvpChain = null;                           // the MVP scene / Costumes background swap is written later, into the one shared table mod (syncMvpTable)
@@ -329,6 +330,7 @@ function register(h) {
       const r = await request('build', { ...engineArgs(a), outDir: work, name });
       const res = { ok: !!r.ok, name, engineOk: !!r.ok, installed: false, loose: '', modsDir: e.modsDir };
       if (!r.ok) log('The engine reported problems (see above) - nothing was installed.', 'err');
+      if (r.ok && !(loadSettings().source === 'game' && !(a.parts && (a.parts.child === false || a.parts.test)))) log('Weapon cues: not copied (' + (loadSettings().source !== 'game' ? 'the Blueprint source is a folder, not the game' : 'the Blueprints option is off or this is a test build') + ')', 'dim');
       if (r.ok && loadSettings().source === 'game' && !(a.parts && (a.parts.child === false || a.parts.test))) {   // the weapon in a match comes from per-skin cue Blueprints, which the engine does not touch
         try { require('../../lib/cuecopy').swapWeaponCues({ vanilla: vanillaDir(), out: r.out, char: String(a.char), S: String(a.newSkin), D: String(a.target || '001'), log }); }
         catch (e) { log('Weapon cues: skipped (' + (e && e.message || e) + ')', 'warn'); }

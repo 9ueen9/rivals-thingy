@@ -687,7 +687,7 @@ document.addEventListener('click', async ev => {
     case 'btn-clear': return clearLog();
     case 'btn-logsize': return toggleLogTall();
     case 'btn-out-browse': return pickOut();
-    case 'btn-copy': navigator.clipboard.writeText(S.log.join('\n')).then(() => toast('Log copied')); return;
+    case 'btn-copy': copyText(S.log.join('\n'), $('#btn-copy')).then(ok => toast(ok ? 'Log copied' : 'Could not copy the log')); return;
     case 'empty-rescan': return refresh();
     case 'empty-pick': { const p = await api.pickFolder('Folder with the vanilla Blueprint files (searched recursively)', S.cfg.vanilla); if (p) { await save({ vanilla: p, hero: '', skin: '' }); await rescan(false, false); } return; }
   }

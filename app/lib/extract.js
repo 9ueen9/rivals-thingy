@@ -218,15 +218,15 @@ async function ensureCommon(ctx, char) {
 /** Animations + Weapons of one hero's default skin (sound notifies). Idempotent. */
 async function ensureHero(ctx, char) {
   const r0 = await ensureHeroAnims(ctx, char); try { await ensureCommon(ctx, char); } catch (e) { if (/Cancelled/.test(e.message)) throw e; }
-  try { await ensureCues(ctx); } catch (e) { if (/Cancelled/.test(e.message)) throw e; }
+  try { await ensureCues(ctx); } catch (e) { if (/Cancelled/.test(e.message)) throw e; ctx.emit({ type: 'log', line: 'Weapon cues: could not be read from the game (' + (e && e.message || e) + ')', level: 'warn' }); }
   return r0;
 }
 /** the weapon cue Blueprints of every skin of every hero (a few hundred small files, read once): in a match they show the skin's weapon */
 async function ensureCues(ctx) {
   const { cli, gameRoot, cache, emit, cancelled } = ctx; const st = cache.readStamp(); if (!st || !st.base) return;
-  if (st.cues) return;
-  const containers = listContainers(gameRoot); if (signature(containers) !== st.sig) return;
   const log = (line, level = '') => emit({ type: 'log', line, level });
+  if (st.cues) return;
+  const containers = listContainers(gameRoot); if (signature(containers) !== st.sig) { log('Weapon cues: not read - the game files changed since the last scan (press Rescan in Skin Swap)', 'warn'); return; }
   const stage = path.join(path.dirname(cache.dir), 'stagew'); fs.rmSync(stage, { recursive: true, force: true });
   const r = await extractPass({ cli, containers, out: stage, filters: ['/Cues/WeaponCue/'], emit, cancelled, label: 'Weapon cues', jobs: ctx.jobs });
   if (r.cancelled) { fs.rmSync(stage, { recursive: true, force: true }); throw new Error('Cancelled.'); }
