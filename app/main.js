@@ -189,6 +189,22 @@ app.whenReady().then(() => {
   h('layout:get', () => ({ side: sideW }));
   // the colour a page view shows for a moment at its edges (a 1px line on scaled screens): the theme's own base colour
   ipcMain.handle('view:bg', (e, c) => { if (!/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(c || '')) return false; try { for (const v of Object.values(C.ctx.views)) if (v.webContents === e.sender) v.setBackgroundColor(c); if (win && !win.isDestroyed() && win.webContents === e.sender) win.setBackgroundColor(c); } catch {} return true; });
+  // Launch Game (left panel): straight into the game without its launcher window; greyed while the game runs
+  const L = require('./lib/launcher'); let gameRunning = false, launchingUntil = 0;
+  const gameState = () => { const e = C.env(); return { running: gameRunning || Date.now() < launchingUntil, ready: !!e.gameFound }; };
+  let lastSent = '';
+  const pollGame = async () => { gameRunning = await L.isRunning(); if (gameRunning) launchingUntil = 0; const s = JSON.stringify(gameState()); if (s !== lastSent && win && !win.isDestroyed()) { lastSent = s; win.webContents.send('shell:game', gameState()); } };
+  setInterval(pollGame, 3000); pollGame();
+  h('game:state', () => gameState());
+  h('game:launch', async () => {
+    const e = C.env(); if (!e.gameFound) return { ok: false, error: 'Set the game folder in Settings first.' };
+    if (await L.isRunning()) return { ok: false, error: 'Marvel Rivals is already running.' };
+    try {
+      L.skipLauncher(e.gameRoot);
+      const url = L.launchUrl(e.gameRoot); if (!url) return { ok: false, error: 'Could not tell if the game is from Steam, Epic or Loading Bay.' };
+      await shell.openExternal(url); launchingUntil = Date.now() + 90000; pollGame(); return { ok: true };
+    } catch (err) { return { ok: false, error: String(err && err.message || err) }; }
+  });
   h('shell:tab:get', () => current);
   h('shell:tab:set', id => showTab(id));
   h('dialog:folder', (t, d) => C.dialogs.folder(t, d));

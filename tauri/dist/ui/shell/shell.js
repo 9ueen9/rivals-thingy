@@ -30,8 +30,16 @@ async function init() {
   $('#nav-top').innerHTML = pages.filter(p => !p.bottom).map(btn).join('');
   $('#nav-bottom').innerHTML = pages.filter(p => p.bottom).map(btn).join('');
   $('#ver').textContent = 'v' + (s.version || '');
-  mark(await api.tab());
+  mark(await api.tab()); try { GAME = await api.gameState(); paintGame(); } catch {}
 }
+/* ---- Launch Game: straight into the game (no launcher window); greyed while it runs or the game folder is not set */
+let GAME = { running: false, ready: false }, flashT = 0;
+function paintGame() {
+  const b = $('#launch'); if (!b) return; b.disabled = !GAME.ready || GAME.running;
+  b.title = !GAME.ready ? 'Set the game folder in Settings first' : GAME.running ? 'Marvel Rivals is running' : 'Launch Marvel Rivals without its launcher window';
+}
+api.onGame(s => { GAME = s; paintGame(); });
+api.gameState().then(s => { GAME = s; paintGame(); }).catch(() => {});
 /* ---- arrange the tabs: drag them, Alt+Up / Alt+Down, or right-click (same order as Settings > Features) */
 let LAYOUT = { all: [], shown: [] };
 const refill = (all, shown, next) => { let k = 0; return all.map(id => shown.includes(id) ? next[k++] : id); };   // hidden tabs stay where they are
@@ -57,6 +65,13 @@ document.addEventListener('click', async e => {
     if (k === 'custom') return api.switchTab('settings'); return; }
   if (!ctx.hidden) closeCtx();
 
+  const lb = e.target.closest('#launch');
+  if (lb && !lb.disabled) {
+    lb.disabled = true; const r = await api.launchGame().catch(x => ({ ok: false, error: String(x && x.message || x) }));
+    if (r.ok) { GAME = { ...GAME, running: true }; return paintGame(); }
+    paintGame(); lb.classList.add('err'); lb.title = r.error || 'Could not launch'; lb.querySelector('span').textContent = 'Could not launch'; clearTimeout(flashT);
+    flashT = setTimeout(() => { lb.classList.remove('err'); lb.querySelector('span').textContent = 'Launch Game'; paintGame(); }, 4500); return;
+  }
   if (e.target.closest('#side-toggle')) { try { localStorage.setItem('sideOpen', slimOpen() ? '0' : '1'); } catch {} return syncSide(await api.getSettings()); }
   const b = e.target.closest('.nav'); if (b) return api.switchTab(b.dataset.tab);
   const w = e.target.closest('[data-win]'); if (w) api.win(w.dataset.win);

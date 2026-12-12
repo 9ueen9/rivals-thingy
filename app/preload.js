@@ -58,7 +58,7 @@ const API = {
     check: () => inv('cf:check'), last: () => inv('cf:last')
   },
   shell: {
-    setSettings: p => inv('settings:set', p), viewBg: c => inv('view:bg', c), setSide: w => inv('shell:side', w), getSettings: () => inv('settings:get', 'shell'), tab: () => inv('shell:tab:get'), switchTab: id => inv('shell:tab:set', id), win: a => inv('win:do', a),
+    setSettings: p => inv('settings:set', p), viewBg: c => inv('view:bg', c), setSide: w => inv('shell:side', w), getSettings: () => inv('settings:get', 'shell'), tab: () => inv('shell:tab:get'), gameState: () => inv('game:state'), launchGame: () => inv('game:launch'), onGame: cb => on('shell:game', cb), switchTab: id => inv('shell:tab:set', id), win: a => inv('win:do', a),
     onWinState: cb => on('win:state', cb), onTab: cb => on('shell:tab', cb), onBusy: cb => on('shell:busy', cb), onSettings: cb => on('settings:changed', cb)
   }
 };

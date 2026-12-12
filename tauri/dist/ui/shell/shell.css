@@ -20,6 +20,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .nav:hover { background: var(--raise); color: var(--txt); }
 .nav[aria-current="page"] { background: rgba(var(--accent-rgb), .12); color: var(--accent); }
 .nav[aria-current="page"]::before { content: ''; position: absolute; left: -10px; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
+.launch { display: flex; align-items: center; gap: 11px; height: 38px; margin-top: 8px; padding: 0 12px; border: 0; border-radius: 8px; background: rgba(var(--accent-rgb), .14); color: var(--accent); font-weight: 600; text-align: left; transition: background .15s; }
+.launch svg { width: 15px; height: 15px; flex: none; fill: currentColor; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; margin: 0 1px; }
+.launch:hover:not(:disabled) { background: rgba(var(--accent-rgb), .26); }
+.launch:disabled { background: none; color: var(--dim); cursor: not-allowed; opacity: .7; }
+.launch.err { color: var(--bad, #e5484d); }
+html.side-slim .launch { justify-content: center; padding: 0; gap: 0; }
+html.side-slim .launch span { display: none; }
 .ver { padding: 10px 12px 0; color: var(--dim); font-size: 11px; }
 
 /* themes with a collapsible sidebar: slim = only the icons (the names show as a tooltip on hover) */
