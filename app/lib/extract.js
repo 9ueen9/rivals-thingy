@@ -218,7 +218,27 @@ async function ensureCommon(ctx, char) {
 /** Animations + Weapons of one hero's default skin (sound notifies). Idempotent. */
 async function ensureHero(ctx, char) {
   const r0 = await ensureHeroAnims(ctx, char); try { await ensureCommon(ctx, char); } catch (e) { if (/Cancelled/.test(e.message)) throw e; }
+  try { await ensureCues(ctx); } catch (e) { if (/Cancelled/.test(e.message)) throw e; }
   return r0;
+}
+/** the weapon cue Blueprints of every skin of every hero (a few hundred small files, read once): in a match they show the skin's weapon */
+async function ensureCues(ctx) {
+  const { cli, gameRoot, cache, emit, cancelled } = ctx; const st = cache.readStamp(); if (!st || !st.base) return;
+  if (st.cues) return;
+  const containers = listContainers(gameRoot); if (signature(containers) !== st.sig) return;
+  const log = (line, level = '') => emit({ type: 'log', line, level });
+  const stage = path.join(path.dirname(cache.dir), 'stagew'); fs.rmSync(stage, { recursive: true, force: true });
+  const r = await extractPass({ cli, containers, out: stage, filters: ['/Cues/WeaponCue/'], emit, cancelled, label: 'Weapon cues', jobs: ctx.jobs });
+  if (r.cancelled) { fs.rmSync(stage, { recursive: true, force: true }); throw new Error('Cancelled.'); }
+  let n = 0;
+  for (const f of walkFiles(stage)) {
+    const rel = path.relative(stage, f).replace(/\\/g, '/');
+    if (!/^Marvel\/Content\/Marvel\/Characters\/\d{4}\/\d{7}\/Cues\/WeaponCue\/Cue_Weapon_Loop_[^/]+\.(uasset|uexp)$/i.test(rel)) continue;
+    const dest = path.join(cache.dir, rel); fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.renameSync(f, dest); n++;
+  }
+  fs.rmSync(stage, { recursive: true, force: true });
+  log(`Weapon cues read: ${n} file(s)`, 'dim');
+  const st2 = cache.readStamp() || st; st2.cues = 1; cache.writeStamp(st2);
 }
 async function ensureHeroAnims(ctx, char) {
   const { cli, gameRoot, cache, emit, cancelled } = ctx; const log = (line, level = '') => emit({ type: 'log', line, level });
@@ -252,4 +272,4 @@ function expectedSkins(listEntries) {
   return keys.size;
 }
 
-module.exports = { EXTRACT_VERSION, BASE_FILTERS, heroFilters, paksDir, naturalCompare, listContainers, signature, GameCache, extractPass, pool, ensureBase, ensureHero, expectedSkins, isFresh, keepOnlySoundAssets, pruneAnimationFolders };
+module.exports = { EXTRACT_VERSION, BASE_FILTERS, heroFilters, paksDir, naturalCompare, listContainers, signature, GameCache, extractPass, pool, ensureBase, ensureHero, ensureCues, expectedSkins, isFresh, keepOnlySoundAssets, pruneAnimationFolders };

@@ -329,6 +329,10 @@ function register(h) {
       const r = await request('build', { ...engineArgs(a), outDir: work, name });
       const res = { ok: !!r.ok, name, engineOk: !!r.ok, installed: false, loose: '', modsDir: e.modsDir };
       if (!r.ok) log('The engine reported problems (see above) - nothing was installed.', 'err');
+      if (r.ok && loadSettings().source === 'game' && !(a.parts && (a.parts.child === false || a.parts.test))) {   // the weapon in a match comes from per-skin cue Blueprints, which the engine does not touch
+        try { require('../../lib/cuecopy').swapWeaponCues({ vanilla: vanillaDir(), out: r.out, char: String(a.char), S: String(a.newSkin), D: String(a.target || '001'), log }); }
+        catch (e) { log('Weapon cues: skipped (' + (e && e.message || e) + ')', 'warn'); }
+      }
       if (r.ok) {                                  // No Shake has priority: drop any package it also changes from the swap
         const ov = pruneOverlap(r.out, readManifest(path.join(U(), 'noshake-manifest.json')));
         if (ov.removed.length) log(`No Shake takes priority: ${ov.removed.length} package(s) also used by the No Shake mod were left out of this swap (${ov.removed.slice(0, 3).map(k => k.split('/').pop()).join(', ')}${ov.removed.length > 3 ? '...' : ''})`, 'warn');
