@@ -141,10 +141,10 @@ pub fn build(c: &Ctx) -> Result<R, Fail> {
         let ck = cli.run(&["mods", "check", &stage], false);
         if ck.code != 0 {
             log(emit, &format!("check failed: {}", ck.error), "err");
-            let lines: Vec<&str> = ck.out.lines().filter(|l| !l.trim().is_empty()).collect(); for l in &lines[lines.len().saturating_sub(10)..] { log(emit, &format!("  {l}"), "err"); }
-            log(emit, &format!("The mod was NOT installed. It stays in ~mods as \"{stage}\" for inspection; the next build removes it."), "err"); return Ok(r);
-        }
-        log(emit, "check: every package reads back and every import resolves", "ok");
+            if !install::log_check_problems(emit, &ck.out) { let lines: Vec<&str> = ck.out.lines().filter(|l| !l.trim().is_empty()).collect(); for l in &lines[lines.len().saturating_sub(10)..] { log(emit, &format!("  {l}"), "err"); } }
+            if !mont.is_empty() && install::waivable(&ck.out) { log(emit, "Only checks about the package contents flag it. Going on: the layout check below must show every package as the game has it, with only the shake values and montage camera curves different.", "warn"); }
+            else { log(emit, &format!("The mod was NOT installed. It stays in ~mods as \"{stage}\" for inspection; the next build removes it."), "err"); return Ok(r); }
+        } else { log(emit, "check: every package reads back and every import resolves", "ok"); }
         log(emit, "Comparing with the game's current layout (mods overrides)...", "");
         let o = cli.run(&["mods", "overrides", &stage], false);
         if !o.error.is_empty() && o.out.is_empty() { log(emit, &format!("verify: {} - the mod was NOT installed.", o.error), "err"); return Ok(r); }

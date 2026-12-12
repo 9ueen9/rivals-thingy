@@ -154,7 +154,7 @@ fn install_files(app: &App, name: &str, files: &V) -> Result<V, String> {
         let cli = app.make_cli(F)?; let cancelled = || app.was_cancelled(F);
         let bd = sget(&s, "backupDir");
         let inst = install::install_mod(&install::Ctx { cli: &cli, src_dir: work.clone(), mod_name: fin.clone(), keep_backup: s.get("keepBackup").map_or(false, |x| x.truthy()), backup_dir: if bd.is_empty() { app.user_dir().join("backups").to_string_lossy().to_string() } else { bd },
-            verify: s.get("verify").map_or(false, |x| x.truthy()), usmap: String::new(), emit: &emit, cancelled: &cancelled })?;
+            verify: s.get("verify").map_or(false, |x| x.truthy()), usmap: String::new(), emit: &emit, cancelled: &cancelled, waive_check: false })?;
         Ok(V::obj_of(vec![("ok", V::Bool(inst.ok)), ("installed", V::Bool(inst.installed)), ("name", V::s(if inst.name.is_empty() { &fin } else { &inst.name })), ("modsDir", e.get("modsDir").cloned().unwrap_or(V::Null)), ("lines", V::Arr(lines.into_inner().unwrap()))]))
     })();
     app.release(F); if !work.as_os_str().is_empty() { let _ = fs::remove_dir_all(&work); }

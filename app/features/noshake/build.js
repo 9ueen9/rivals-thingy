@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const { keyOf, checkChange, checkValueLine, numericBools, KINDS } = require('./plan');
-const { SUFFIX, stagingName, parseOverrides, modExists } = require('../../lib/install');
+const { SUFFIX, stagingName, parseOverrides, modExists, waivable, logCheckProblems } = require('../../lib/install');
 
 const findReport = docs => docs.find(d => d && !Array.isArray(d) && typeof d.matched === 'number');
 const changeText = c => (typeof c === 'string' ? c : c && (c.text || c.change || c.description || [c.name || c.path, c.from !== undefined ? c.from : c.old, '->', c.to !== undefined ? c.to : c.new].join(' ')));
@@ -99,7 +99,12 @@ async function build(ctx) {
   if (ctx.verify) {
     log('Checking the new mod (mods check)...');
     const c = await cli.run(['mods', 'check', stage]);
-    if (c.code !== 0) { log('check failed: ' + c.error, 'err'); String(c.out || '').split(/\r?\n/).filter(Boolean).slice(-10).forEach(l => log('  ' + l, 'err')); log('The mod was NOT installed. It stays in ~mods as "' + stage + '" for inspection; the next build removes it.', 'err'); return R; }
+    if (c.code !== 0) {
+      log('check failed: ' + c.error, 'err');
+      const shown = logCheckProblems(log, c.out); if (!shown.length) String(c.out || '').split(/\r?\n/).filter(Boolean).slice(-10).forEach(l => log('  ' + l, 'err'));
+      if (mont.size && waivable(c.out).ok) log('Only checks about the package contents flag it. Going on: the layout check below must show every package as the game has it, with only the shake values and montage camera curves different.', 'warn');
+      else { log('The mod was NOT installed. It stays in ~mods as "' + stage + '" for inspection; the next build removes it.', 'err'); return R; }
+    } else
     log('check: every package reads back and every import resolves', 'ok');
     log("Comparing with the game's current layout (mods overrides)...");
     const o = await cli.run(['mods', 'overrides', stage]);

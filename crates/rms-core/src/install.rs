@@ -19,6 +19,31 @@ pub fn suffix_at(s: &str) -> Option<usize> {
 pub fn has_suffix(s: &str) -> bool { suffix_at(s).is_some() }
 /// Punisher_501_9999999_P -> Punisher_501Build_9999999_P
 pub fn staging_name(f: &str) -> String { match suffix_at(f) { Some(i) => format!("{}Build{}", &f[..i], &f[i..]), None => f.to_string() } }
+/// the steps of a `mods check` text with their detail lines: (status, name, lines)
+pub fn check_steps(out: &str) -> Vec<(String, String, Vec<String>)> {
+    let mut steps: Vec<(String, String, Vec<String>)> = vec![]; let mut open = false;
+    for raw in out.lines() {
+        let t = raw.trim(); let ind = raw.len() - raw.trim_start().len();
+        let mut w = t.splitn(2, char::is_whitespace); let first = w.next().unwrap_or("").to_lowercase(); let rest = w.next().unwrap_or("").trim();
+        if (2..=6).contains(&ind) && ["ok", "warn", "fail"].contains(&first.as_str()) && !rest.is_empty() { steps.push((first, rest.to_string(), vec![])); open = true; continue; }
+        if t.chars().next().map_or(false, |c| c.is_ascii_digit()) && t.split_whitespace().nth(1).map_or(false, |x| x.trim_end_matches(',') == "ok") { open = false; continue; }
+        if open && !t.is_empty() { if let Some(s) = steps.last_mut() { s.2.push(t.to_string()); } }
+    }
+    steps
+}
+/// checks about HOW a mod is packed are never waived; the others read the package contents
+pub fn waivable(out: &str) -> bool {
+    let bad: Vec<_> = check_steps(out).into_iter().filter(|s| s.0 == "fail").collect();
+    !bad.is_empty() && bad.iter().all(|s| { let n = s.1.to_lowercase(); !["pak", "load order", "combined", "translation", "obfusc", "container", "signature"].iter().any(|k| n.contains(k)) })
+}
+/// logs the checks that did not pass, by name, with what they say; false when there were none to show
+pub fn log_check_problems(emit: Emit, out: &str) -> bool {
+    let steps: Vec<_> = check_steps(out).into_iter().filter(|s| s.0 != "ok").collect();
+    for (st, name, lines) in &steps { log(emit, &format!("  {st}  {name}"), if st == "fail" { "err" } else { "warn" });
+        for l in lines.iter().take(6) { let l: String = if l.chars().count() > 300 { l.chars().take(300).collect::<String>() + "..." } else { l.clone() }; log(emit, &format!("      {l}"), "dim"); }
+        if lines.len() > 6 { log(emit, &format!("      ... {} more line(s)", lines.len() - 6), "dim"); } }
+    !steps.is_empty()
+}
 fn last_lines(t: &str, n: usize) -> Vec<String> { let v: Vec<String> = t.lines().map(|l| l.trim_end().to_string()).filter(|l| !l.is_empty()).collect(); let s = v.len().saturating_sub(n); v[s..].to_vec() }
 fn log(emit: Emit, line: &str, level: &str) { emit(Event::Log { line: line.to_string(), level: level.to_string() }); }
 fn crashed(e: &str) -> bool { let l = e.to_lowercase(); l.contains("panicked") || l.contains("out of bounds") }
@@ -42,7 +67,7 @@ pub fn sound_pairs(dir: &Path) -> Vec<PathBuf> {
     all.into_iter().filter(|f| ext_is(f, "uasset") && in_default_skin_folder(&f.to_string_lossy())).map(|f| strip_ext(&f)).collect()
 }
 
-pub struct Ctx<'a> { pub cli: &'a Cli, pub src_dir: PathBuf, pub mod_name: String, pub keep_backup: bool, pub backup_dir: String, pub verify: bool, pub usmap: String, pub emit: Emit<'a>, pub cancelled: Cancelled<'a> }
+pub struct Ctx<'a> { pub cli: &'a Cli, pub src_dir: PathBuf, pub mod_name: String, pub keep_backup: bool, pub backup_dir: String, pub verify: bool, pub usmap: String, pub emit: Emit<'a>, pub cancelled: Cancelled<'a>, pub waive_check: bool }
 
 fn trim_slash(p: &Path) -> String { p.to_string_lossy().trim_end_matches(|c| c == '/' || c == '\\').to_string() }
 /// packs every file of the mod alone and reports the ones the packer crashes on (a diagnostic: it changes nothing in the mod)
@@ -184,16 +209,20 @@ pub fn install_mod(ctx: &Ctx) -> Result<Installed, String> {
     if ctx.verify {
         log(emit, "Checking the new mod (mods check)...", "");
         let c = cli.run(&["mods", "check", &stage], false);
+        let mut waived = false;
         if c.code != 0 {
-            log(emit, &format!("check failed: {}", c.error), "err"); for l in last_lines(&c.out, 12) { log(emit, &format!("  {l}"), "err"); }
-            log(emit, &format!("The finished mod was NOT installed. It stays in ~mods as \"{stage}\" for inspection; the next build removes it."), "err"); return Ok(result);
-        }
-        log(emit, "check: every package reads back and every import resolves", "ok");
+            log(emit, &format!("check failed: {}", c.error), "err");
+            if !log_check_problems(emit, &c.out) { for l in last_lines(&c.out, 12) { log(emit, &format!("  {l}"), "err"); } }
+            if ctx.waive_check && waivable(&c.out) { waived = true; log(emit, "Only checks about the package contents flag it. Going on: the layout check below must show every package as the game has it, with only the zeroed values different.", "warn"); }
+            else { log(emit, &format!("The finished mod was NOT installed. It stays in ~mods as \"{stage}\" for inspection; the next build removes it."), "err"); return Ok(result); }
+        } else { log(emit, "check: every package reads back and every import resolves", "ok"); }
         log(emit, "Comparing with the game's current layout (mods overrides)...", "");
         let o = cli.run(&["mods", "overrides", &stage], false);
+        if !o.error.is_empty() && o.out.is_empty() && waived { log(emit, &format!("verify: {} - the mod was NOT installed.", o.error), "err"); return Ok(result); }
         if !o.error.is_empty() && o.out.is_empty() { log(emit, &format!("verify: {}", o.error), "warn"); }
         else {
             let v = parse_overrides(&o.out);
+            if waived && !v.other.is_empty() { log(emit, &format!("verify: {} package(s) do not match the game's layout - the mod was NOT installed:", v.other.len()), "err"); for (p, vd) in v.other.iter().take(10) { log(emit, &format!("  {p}: {vd}"), "err"); } return Ok(result); }
             if !v.other.is_empty() {
                 // A swap replaces a skin's Blueprints with ANOTHER skin's, so a different layout from the game's copy is expected. Reported, but it does not stop the install:
                 // `mods check` above is what proves the mod reads back and every import resolves.
@@ -227,4 +256,14 @@ pub fn uninstall_mod(cli: &Cli, name: &str) -> V {
     if !mod_exists(cli, name) { return V::obj_of(vec![("ok", V::Bool(false)), ("error", V::s(&format!("No mod named {name} in ~mods")))]); }
     let d = cli.run(&["mods", "delete", name], false);
     if d.error.is_empty() { V::obj_of(vec![("ok", V::Bool(true))]) } else { V::obj_of(vec![("ok", V::Bool(false)), ("error", V::s(&d.error))]) }
+}
+
+#[cfg(test)]
+mod check_tests {
+    use super::*;
+    const OUT: &str = "error: 1 of 11 checks failed\n    fail  imports\n          a imports b, which neither has\n          second line\n    ok    unused members\n          no Blueprint holds a member\n    warn  static mesh collision\n          none\n  9 ok, 1 warn, 1 fail\n";
+    #[test] fn parses_steps_and_waives_content_checks() {
+        let s = check_steps(OUT); assert_eq!(s.len(), 3); assert_eq!(s[0].0, "fail"); assert_eq!(s[0].1, "imports"); assert_eq!(s[0].2.len(), 2); assert_eq!(s[1].0, "ok"); assert_eq!(s[2].1, "static mesh collision");
+        assert!(waivable(OUT)); assert!(!waivable(&OUT.replace("fail  imports", "fail  load order"))); assert!(!waivable("error: boom"));
+    }
 }

@@ -112,7 +112,7 @@ pub fn prepare(o: &Opts) -> Result<Prep, String> {
 
 /// fallback only: the montages as a mod of their own (used when the single-mod build fails)
 pub fn install_separate(cli: &Cli, prep: &Prep, mod_name: &str, keep_backup: bool, backup_dir: &str, verify: bool, usmap: &str, emit: Emit, cancelled: Cancelled) -> Result<install::Installed, String> {
-    install::install_mod(&install::Ctx { cli, src_dir: prep.src.clone(), mod_name: mod_name.to_string(), keep_backup, backup_dir: backup_dir.to_string(), verify, usmap: usmap.to_string(), emit, cancelled })
+    install::install_mod(&install::Ctx { cli, src_dir: prep.src.clone(), mod_name: mod_name.to_string(), keep_backup, backup_dir: backup_dir.to_string(), verify, usmap: usmap.to_string(), emit, cancelled, waive_check: true })
 }
 
 /// Edit page: what camera curves does this game file hold? (one package, read from the game, nothing written to a mod)

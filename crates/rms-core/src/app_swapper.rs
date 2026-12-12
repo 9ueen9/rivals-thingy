@@ -219,7 +219,7 @@ fn sync_mvp_table(app: &App, cli: &Cli, cancelled: &(dyn Fn() -> bool + Sync), f
             log(app, &format!("MVP: could not update the mod in place ({}) - rebuilding it", pk.error), "warn");
         }
         let emit = emit_ev(app); let usmap = cli.usmap.lock().unwrap().clone();      // (a guard inside the struct literal would stay locked while the install runs the CLI)
-        let inst = install::install_mod(&install::Ctx { cli, src_dir: out.clone(), mod_name: mvp_mod.clone(), keep_backup: false, backup_dir: backup_dir(app, &s), verify: flag(&s, "verify"), usmap, emit: &emit, cancelled })?;
+        let inst = install::install_mod(&install::Ctx { cli, src_dir: out.clone(), mod_name: mvp_mod.clone(), keep_backup: false, backup_dir: backup_dir(app, &s), verify: flag(&s, "verify"), usmap, emit: &emit, cancelled, waive_check: false })?;
         info.ok = inst.installed;
         if inst.installed { mvp_set(app, vec![("mod", V::s(&mvp_mod)), ("tables", V::s(&tab_key))]); }
         if inst.installed { log(app, &format!("MVP scene mod {mvp_mod} installed ({edits} hero(es), {:.1}s)", t0.elapsed().as_secs_f64()), "ok"); } else { log(app, "MVP: the MVP table mod could not be installed", "warn"); }
@@ -359,7 +359,7 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
     let cli = if want_install { Some(app.make_cli(F)?) } else { None };
     if r_ok && want_install {
         let cli = cli.as_ref().unwrap(); let emit = emit_ev(app); let usmap = cli.usmap.lock().unwrap().clone();
-        let inst = install::install_mod(&install::Ctx { cli, src_dir: PathBuf::from(&r_out), mod_name: name.clone(), keep_backup: flag(&s, "keepBackup"), backup_dir: backup_dir(app, &s), verify: flag(&s, "verify"), usmap, emit: &emit, cancelled: &cancelled })?;
+        let inst = install::install_mod(&install::Ctx { cli, src_dir: PathBuf::from(&r_out), mod_name: name.clone(), keep_backup: flag(&s, "keepBackup"), backup_dir: backup_dir(app, &s), verify: flag(&s, "verify"), usmap, emit: &emit, cancelled: &cancelled, waive_check: false })?;
         installed = inst.installed; res_name = inst.name.clone(); res_ok = inst.ok; verified = inst.to_v().get("verified").cloned().unwrap_or(V::Null); was_cancelled = inst.cancelled;
         if inst.installed && inst.ok { remember_mod(app, &inst.name, true); }
     }

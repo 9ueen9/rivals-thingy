@@ -13,6 +13,26 @@ const path = require('path');
 
 const SUFFIX = /_\d+_P$/;
 const stagingName = final => final.replace(SUFFIX, m => 'Build' + m);   // Punisher_501_9999999_P -> Punisher_501Build_9999999_P
+/** `mods check` text -> the steps with their detail lines: [{status:'ok'|'warn'|'fail', name, lines:[...]}] */
+function checkSteps(out) {
+  const steps = []; let cur = null;
+  for (const raw of String(out || '').split(/\r?\n/)) {
+    const m = /^\s{2,6}(ok|warn|fail)\s+(.+?)\s*$/i.exec(raw);
+    if (m) { cur = { status: m[1].toLowerCase(), name: m[2], lines: [] }; steps.push(cur); continue; }
+    if (/^\s*\d+ ok\b/i.test(raw)) { cur = null; continue; }
+    if (cur && raw.trim()) cur.lines.push(raw.trim());
+  }
+  return steps;
+}
+/** checks about HOW a mod is packed - never waived. The others read the content of the packages: when every package has the game's own layout and only the zeroed values differ, a flag there is in the game's files, not in what we changed. */
+const PACKING_CHECK = /pak|load order|combined|translation|obfusc|container|signature/i;
+function waivable(out) { const bad = checkSteps(out).filter(x => x.status === 'fail'); return { bad, ok: bad.length > 0 && bad.every(x => !PACKING_CHECK.test(x.name)) }; }
+/** the checks that did not pass, by name, with what they say (the plain output only keeps its last lines) */
+function logCheckProblems(log, out) {
+  const steps = checkSteps(out).filter(x => x.status !== 'ok');
+  for (const x of steps) { log(`  ${x.status}  ${x.name}`, x.status === 'fail' ? 'err' : 'warn'); x.lines.slice(0, 6).forEach(l => log('      ' + (l.length > 300 ? l.slice(0, 300) + '...' : l), 'dim')); if (x.lines.length > 6) log(`      ... ${x.lines.length - 6} more line(s)`, 'dim'); }
+  return steps;
+}
 const lastLines = (text, n) => String(text || '').split(/\r?\n/).map(l => l.trimEnd()).filter(Boolean).slice(-n);
 
 
@@ -126,16 +146,21 @@ async function installMod(ctx) {
   if (ctx.verify) {
     log('Checking the new mod (mods check)...');
     const c = await cli.run(['mods', 'check', stage]);
+    let waived = false;
     if (c.code !== 0) {
-      log('check failed: ' + c.error, 'err'); lastLines(c.out, 12).forEach(l => log('  ' + l, 'err'));
-      log('The finished mod was NOT installed. It stays in ~mods as "' + stage + '" for inspection; the next build removes it.', 'err'); return result;
-    }
+      log('check failed: ' + c.error, 'err');
+      const shown = logCheckProblems(log, c.out); if (!shown.length) lastLines(c.out, 12).forEach(l => log('  ' + l, 'err'));
+      if (ctx.waiveCheck && waivable(c.out).ok) { waived = true; log('Only checks about the package contents flag it. Going on: the layout check below must show every package as the game has it, with only the zeroed values different.', 'warn'); }
+      else { log('The finished mod was NOT installed. It stays in ~mods as "' + stage + '" for inspection; the next build removes it.', 'err'); return result; }
+    } else
     log('check: every package reads back and every import resolves', 'ok');
     log('Comparing with the game\'s current layout (mods overrides)...');
     const o = await cli.run(['mods', 'overrides', stage]);
+    if (o.error && !o.out && waived) { log('verify: ' + o.error + ' - the mod was NOT installed.', 'err'); return result; }
     if (o.error && !o.out) log('verify: ' + o.error, 'warn');
     else {
       const v = parseOverrides(o.out); result.verified = v;
+      if (waived && v.other.length) { log(`verify: ${v.other.length} package(s) do not match the game's layout - the mod was NOT installed:`, 'err'); v.other.slice(0, 10).forEach(x => log(`  ${x.pkg}: ${x.verdict}`, 'err')); return result; }
       if (v.other.length) {
         // A swap replaces a skin's Blueprints with ANOTHER skin's, so a different layout from the game's copy is expected
         // (imports / properties differ between skins). This is reported, but it does not stop the install: `mods check` above
@@ -172,4 +197,4 @@ async function uninstallMod(cli, name) {
   return d.error ? { ok: false, error: d.error } : { ok: true };
 }
 
-module.exports = { _recover: recoverPack, _crashers: findCrashers, SUFFIX, stagingName, parseOverrides, modExists, installMod, uninstallMod };
+module.exports = { checkSteps, waivable, logCheckProblems, _recover: recoverPack, _crashers: findCrashers, SUFFIX, stagingName, parseOverrides, modExists, installMod, uninstallMod };

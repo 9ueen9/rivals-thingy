@@ -15,7 +15,7 @@ fn env(tag: &str) -> Env {
 fn touch(p: &Path, t: &str) { fs::create_dir_all(p.parent().unwrap()).unwrap(); fs::write(p, t).unwrap(); }
 fn run(e: &Env, src: &Path, name: &str, backup: bool, verify: bool) -> Result<Installed, String> {
     let emit = |ev: Event| if let Event::Log { line, level } = ev { e.log.lock().unwrap().push((line, level)); };
-    install_mod(&Ctx { cli: &e.cli, src_dir: src.to_path_buf(), mod_name: name.into(), keep_backup: backup, backup_dir: e.base.join("backups").to_string_lossy().to_string(), verify, usmap: String::new(), emit: &emit, cancelled: &|| false })
+    install_mod(&Ctx { cli: &e.cli, src_dir: src.to_path_buf(), mod_name: name.into(), keep_backup: backup, backup_dir: e.base.join("backups").to_string_lossy().to_string(), verify, usmap: String::new(), emit: &emit, cancelled: &|| false, waive_check: false })
 }
 fn has(e: &Env, s: &str) -> bool { e.log.lock().unwrap().iter().any(|l| l.0.contains(s)) }
 fn level(e: &Env, s: &str) -> String { e.log.lock().unwrap().iter().find(|l| l.0.contains(s)).map(|l| l.1.clone()).unwrap_or_default() }

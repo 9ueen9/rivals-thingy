@@ -155,7 +155,7 @@ async function prepareMontages(ctx) {
 
 /** fallback only: the montages as a mod of their own (used when the single-mod build fails) */
 async function installSeparate(ctx, prep) {
-  const r = await installMod({ cli: ctx.cli, srcDir: prep.src, modName: ctx.modName, keepBackup: ctx.keepBackup, backupDir: ctx.backupDir, verify: ctx.verify, emit: ctx.emit, cancelled: ctx.cancelled });
+  const r = await installMod({ cli: ctx.cli, srcDir: prep.src, modName: ctx.modName, keepBackup: ctx.keepBackup, backupDir: ctx.backupDir, verify: ctx.verify, emit: ctx.emit, cancelled: ctx.cancelled, waiveCheck: true });
   return r;
 }
 
