@@ -37,8 +37,10 @@ const calls = () => JSON.parse(fs.readFileSync(state, 'utf8')).calls;
   const bk = path.join(tmp, 'bk'); const base = { cli: mkCli(), srcDir: outDir, modName: 'Test_304_9999999_P', keepBackup: true, backupDir: bk, verify: true, emit, cancelled: () => false };
   let res = await I.installMod({ ...base, obfuscate: true }); assert.ok(calls().some(c => c.startsWith('mods pack') && c.includes('--obfuscate'))); assert.ok(res.ok && res.installed); let mods = JSON.parse(fs.readFileSync(state, 'utf8')).mods; assert.deepStrictEqual(Object.keys(mods), ['Test_304_9999999_P']);
   res = await I.installMod(base); assert.ok(res.ok); assert.ok(fs.readdirSync(bk).length === 1, 'old mod backed up');
+  res = await I.installMod(base); assert.ok(res.ok && res.installed, 'a backup of the same mod from earlier does not stop the install'); assert.ok(fs.readdirSync(bk).length === 1);
+  { const m0 = JSON.parse(fs.readFileSync(state, 'utf8')).mods; assert.ok(!m0['Test_304Build_9999999_P'], 'no leftover build after a good install'); }
   process.env.FAKE_CHECK_FAIL = '1'; res = await I.installMod({ ...base, modName: 'Other_1_9999999_P' }); assert.ok(!res.ok && !res.installed); delete process.env.FAKE_CHECK_FAIL;
-  mods = JSON.parse(fs.readFileSync(state, 'utf8')).mods; assert.ok(!mods['Other_1_9999999_P'], 'failed check never installs'); assert.ok(mods['Other_1Build_9999999_P'] , 'stage left for inspection');
+  mods = JSON.parse(fs.readFileSync(state, 'utf8')).mods; assert.ok(!mods['Other_1_9999999_P'], 'failed check never installs'); assert.ok(!mods['Other_1Build_9999999_P'], 'the unfinished build is removed again');
   process.env.FAKE_PACK_FAIL = '1'; res = await I.installMod({ ...base, modName: 'P_1_9999999_P' }); assert.ok(!res.ok); delete process.env.FAKE_PACK_FAIL;
   await assert.rejects(I.installMod({ ...base, modName: 'bad name' }), /must end with/);
   assert.strictEqual(I.parseOverrides("x\n  a.uasset  (Blueprint)\n    matches the game's current layout\n  b.uasset  (Blueprint)\n    layout differs\n").other.length, 1);

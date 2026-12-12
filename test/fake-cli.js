@@ -40,7 +40,9 @@ if (a === 'asset' && b === 'list') {
   const n = args[2], dry = args.includes('--dry-run'), ok = !!st.mods[n]; if (ok && !dry) delete st.mods[n];
   out({ results: [ok ? { mod: n, ok: true } : { mod: n, ok: false, error: 'no mod' }] }); if (!ok) fail('not deleted');
 } else if (a === 'mods' && b === 'copy') {
-  const n = args[2], to = opt('--to'); if (!st.mods[n]) fail('no mod'); fs.mkdirSync(to, { recursive: true }); fs.writeFileSync(path.join(to, n + '.json'), JSON.stringify(st.mods[n]));
+  const n = args[2], to = opt('--to'); if (!st.mods[n]) fail('no mod'); fs.mkdirSync(to, { recursive: true });
+  const dst = path.join(to, n + '.json'); if (fs.existsSync(dst) && !args.includes('--overwrite')) fail(dst + ' is already there: pass --overwrite to write over it');   // like the real rivals-cli
+  fs.writeFileSync(dst, JSON.stringify(st.mods[n]));
 } else if (a === 'mods' && b === 'rename') {
   const n = args[2], to = opt('--to'); if (!st.mods[n]) fail('no mod'); st.mods[to] = st.mods[n]; delete st.mods[n];
 } else fail('unknown fake command ' + args.join(' '));

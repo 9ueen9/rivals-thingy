@@ -101,63 +101,86 @@ function put(out, char, skin, stem, uasset, uexpSrc) {
 
 /**
  * vanilla: extraction folder holding the skins' Cues/WeaponCue files; out: the mod folder being built.
- * Skin S's weapon cues replace those of skin D (the skin being replaced; '001' = the default). Returns { n, notes }.
+ * Skin S's weapon cues replace those of skin D (the skin being replaced; '001' = the default). Returns { n }.
+ *
+ * A skin's cue usually BUILDS ON the cue it replaces (its parent class is the default skin's cue), directly or through another skin's cue. When the default's cue
+ * becomes the new skin's cue that parent must not be the cue itself (a class that is its own ancestor crashes the game), so the original default cue is kept:
+ *   - under a BQ name, when every cue that builds on it has a different short name (the same trick as the Blueprints' BQ copies);
+ *   - under the same short name in a sibling folder (Cues/WeaponCve), when one of them has the SAME short name as the cue it builds on - the package
+ *     file stores one name for both, so only the package path can tell them apart. The path keeps its length, so the header does not change size.
+ * Every other cue that builds on the default's is pointed at the kept original, so no other skin's weapon changes.
  */
+const MOVED = 'WeaponCve';                                                      // same length as WeaponCue, sorts after it
+const movedPkg = p => p.replace('/Cues/WeaponCue/', '/Cues/' + MOVED + '/');
+/** the package path (or an object path below it) with `from` replaced by `to` */
+const swapPath = (n, from, to) => n === from ? to : n.startsWith(from + '.') ? to + n.slice(from.length) : n;
+function putAt(out, char, skin, dirName, stem, uasset, uexpSrc) {
+  const d = path.join(out, 'Marvel', 'Content', 'Marvel', 'Characters', char, char + skin, 'Cues', dirName); fs.mkdirSync(d, { recursive: true });
+  fs.writeFileSync(path.join(d, stem + '.uasset'), uasset); fs.copyFileSync(uexpSrc, path.join(d, stem + '.uexp'));
+}
+
 function swapWeaponCues({ vanilla, out, char, S, D, log = () => { } }) {
   const sc = listCues(vanilla, char, S), dc = listCues(vanilla, char, D);
   if (!dc.length) { log(`Weapon cues: skin ${D} has none of its own - nothing to change`, 'dim'); return { n: 0 }; }
   if (!sc.length) { log(`Weapon cues: skin ${S} has no weapon cue of its own - the weapon of skin ${D} stays as the game has it`, 'dim'); return { n: 0 }; }
   const pairs = [];
   for (const s of sc) { const d = dc.find(x => x.key === s.key) || (sc.length === 1 && dc.length === 1 ? dc[0] : null); if (d) pairs.push([s, d]); else log(`Weapon cues: ${s.stem} has no counterpart in skin ${D} - left out`, 'warn'); }
-  const isDefault = D === '001', done = [];
   const pkgOf = (skin, stem) => `${GAME}${char}/${char}${skin}/Cues/WeaponCue/${stem}`;
-  let n = 0;
+
+  // every cue of the other skins that builds directly on one of the replaced skin's cues
+  const dPkgs = new Map(dc.map(d => [pkgOf(D, d.stem), d]));
+  const refs = [];
+  let skins = []; try { skins = fs.readdirSync(path.join(vanilla, 'Marvel', 'Content', 'Marvel', 'Characters', char)).filter(x => /^\d{7}$/.test(x)).map(x => x.slice(4)); } catch { }
+  for (const t of skins) {
+    if (t === D || t === S) continue;
+    for (const c of listCues(vanilla, char, t)) {
+      try { const nm = parse(rd(c.file)).names; for (const [pk, d] of dPkgs) if (nm.includes(pk)) { refs.push({ skin: t, cue: c, d }); break; } }
+      catch (e) { log(`Weapon cues: skin ${t} ${c.stem} could not be read (${e.message})`, 'warn'); }
+    }
+  }
+
+  let n = 0, kept = 0;
   for (const [s, d] of pairs) {
     try {
-      const sb = rd(s.file), sp = parse(sb), sPkg = pkgOf(S, s.stem), dPkg = pkgOf(D, d.stem);
-      const inherits = isDefault && sp.names.includes(dPkg);               // the new skin's cue builds on the cue that is being replaced
+      const sb = rd(s.file), sp = parse(sb), sPkg = pkgOf(S, s.stem), dPkg = pkgOf(D, d.stem), mvPkg = movedPkg(dPkg);
+      const inherits = sp.names.includes(dPkg);                              // the new skin's cue builds on the cue that is being replaced
+      const kids = refs.filter(r => r.d === d);                              // other skins' cues that build on it
+      const same = (inherits && s.stem === d.stem) || kids.some(r => r.cue.stem === d.stem);
+      const keep = inherits || kids.length > 0;
       const dBq = toBq(d.stem);
-      if (inherits && s.stem === d.stem) { log(`Weapon cues: ${s.stem} builds on the default skin's cue of the same name - not supported yet, left out`, 'warn'); continue; }
       // the tag the game fires: the new skin's cue may carry another one than the replaced skin's cue answers to
       const dp = parse(rd(d.file)), tagsD = dp.names.filter(x => /^GameplayCue\./.test(x)), tagsS = sp.names.filter(x => /^GameplayCue\./.test(x));
       const tagMap = new Map(); const freeS = tagsS.filter(x => !tagsD.includes(x)), freeD = tagsD.filter(x => !tagsS.includes(x));
       if (freeS.length === 1 && freeD.length === 1) tagMap.set(freeS[0], freeD[0]);
       else if (freeS.length || freeD.length) log(`Weapon cues: ${s.stem}: tag names differ (${freeS.join(', ') || '-'} / ${freeD.join(', ') || '-'}) - kept as the new skin has them`, 'warn');
+      // where the original replaced cue lives on, as the package path / short name the cues that build on it must use
+      const origPkg = same ? mvPkg : pkgOf(D, dBq), origTok = same ? d.stem : dBq;
       const f = nm => {
-        if (nm === sPkg) return dPkg;
-        if (inherits && nm === dPkg) return pkgOf(D, dBq);
+        const sw = swapPath(nm, sPkg, dPkg); if (sw !== nm) return sw;
+        if (keep && swapPath(nm, dPkg, origPkg) !== nm) return swapPath(nm, dPkg, origPkg);
         if (tagMap.has(nm)) return tagMap.get(nm);
-        if (inherits && nm.includes(d.stem)) return swapTok(nm, d.stem, dBq);
+        if (keep && !same && nm.includes(d.stem)) return swapTok(nm, d.stem, origTok);
         return nm.includes(s.stem) ? swapTok(nm, s.stem, d.stem) : nm;
       };
       const nb = rewriteAsset(sb, f, f); if (!nb) continue;
-      if (inherits) {                                                         // the original default cue stays, under its BQ name, for the cues that build on it
-        const dbq = rewriteAsset(rd(d.file), nm => nm === dPkg ? pkgOf(D, dBq) : swapTok(nm, d.stem, dBq), nm => nm === dPkg ? pkgOf(D, dBq) : nm);
-        if (dbq) put(out, char, D, dBq, dbq, d.file.slice(0, -7) + '.uexp');
-        done.push([s, d, dBq]);
+      if (keep) {                                                             // the original replaced cue stays, so what builds on it keeps its weapon
+        const db = rd(d.file);
+        const g = nm => swapPath(nm, dPkg, origPkg) !== nm ? swapPath(nm, dPkg, origPkg) : (same ? nm : swapTok(nm, d.stem, dBq));
+        const dbq = rewriteAsset(db, g, g);
+        if (dbq) { if (same) putAt(out, char, D, MOVED, d.stem, dbq, d.file.slice(0, -7) + '.uexp'); else put(out, char, D, dBq, dbq, d.file.slice(0, -7) + '.uexp'); }
+        for (const r of kids) {                                               // every other skin's cue that builds on it follows the original
+          try {
+            const cb = rd(r.cue.file);
+            const h = nm => swapPath(nm, dPkg, origPkg) !== nm ? swapPath(nm, dPkg, origPkg) : (same ? nm : swapTok(nm, d.stem, dBq));
+            const rb = rewriteAsset(cb, h, h); if (rb) { put(out, char, r.skin, r.cue.stem, rb, r.cue.file.slice(0, -7) + '.uexp'); kept++; }
+          } catch (e) { log(`Weapon cues: skin ${r.skin} ${r.cue.stem} could not be re-pointed (${e.message})`, 'warn'); }
+        }
       }
       put(out, char, D, d.stem, nb, s.file.slice(0, -7) + '.uexp'); n++;
-      log(`Weapon cues: ${d.stem} <- skin ${S} (${s.stem})${inherits ? ', original kept as ' + dBq : ''}${tagMap.size ? ', tag ' + [...tagMap][0].join(' -> ') : ''}`, 'ok');
+      log(`Weapon cues: ${d.stem} <- skin ${S} (${s.stem})${keep ? ', original kept as ' + (same ? MOVED + '/' + d.stem : dBq) : ''}${tagMap.size ? ', tag ' + [...tagMap][0].join(' -> ') : ''}`, 'ok');
     } catch (e) { log(`Weapon cues: ${s.stem} could not be copied (${e.message}) - the weapon of skin ${D} stays as the game has it`, 'warn'); }
   }
-  // every other skin whose cue builds on the default's: point it at the original (BQ) so it does not pick up the swapped weapon
-  if (isDefault && done.length) {
-    let fixed = 0;
-    let skins = []; try { skins = fs.readdirSync(path.join(vanilla, 'Marvel', 'Content', 'Marvel', 'Characters', char)).filter(x => /^\d{7}$/.test(x)).map(x => x.slice(4)); } catch { }
-    for (const t of skins) {
-      if (t === '001' || t === S) continue;
-      for (const c of listCues(vanilla, char, t)) {
-        const hit = done.find(([, d]) => d.key === c.key); if (!hit) continue; const d = hit[1], bq = hit[2];
-        try {
-          if (c.stem === d.stem) continue;                                  // same short name as the cue it builds on: cannot be told apart by name
-          const cb = rd(c.file), dPkg = pkgOf('001', d.stem); if (!parse(cb).names.includes(dPkg)) continue;
-          const f = nm => nm === dPkg ? pkgOf('001', bq) : swapTok(nm, d.stem, bq);
-          const nb = rewriteAsset(cb, f, nm => nm); if (nb) { put(out, char, t, c.stem, nb, c.file.slice(0, -7) + '.uexp'); fixed++; }
-        } catch (e) { log(`Weapon cues: skin ${t} ${c.stem} could not be re-pointed (${e.message})`, 'warn'); }
-      }
-    }
-    if (fixed) log(`Weapon cues: ${fixed} cue(s) of other skins now build on the original default cue`, 'dim');
-  }
+  if (kept) log(`Weapon cues: ${kept} cue(s) of other skins now build on the original ${D === '001' ? 'default ' : ''}cue`, 'dim');
   return { n };
 }
 

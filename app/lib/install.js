@@ -119,6 +119,8 @@ async function installMod(ctx) {
   const { cli, emit, cancelled } = ctx; const log = (line, level = '') => emit({ type: 'log', line, level });
   const final = ctx.modName, stage = stagingName(final);
   const result = { ok: false, installed: false, name: final, stage, verified: null };
+  // an unfinished build must never stay in ~mods (the game would load it next to the old mod): every way out that does not install it removes it
+  const dropStage = async () => { try { if (await modExists(cli, stage)) { const d = await cli.run(['mods', 'delete', stage]); log(d.error ? `could not remove the unfinished build ${stage}: ${d.error}` : `The unfinished build ${stage} was removed from ~mods.`, d.error ? 'warn' : 'dim'); } } catch (_) { /* nothing more to do */ } };
   if (!SUFFIX.test(final)) throw new Error('The mod name must end with _9999999_P (or another _<number>_P) so the game loads it.');
   if (!fs.existsSync(ctx.srcDir)) throw new Error('The built mod folder is missing: ' + ctx.srcDir);
 
@@ -138,10 +140,10 @@ async function installMod(ctx) {
   if (pk.error) {
     log('mods pack failed: ' + pk.error, 'err');
     if (/panicked|out of bounds/i.test(String(pk.error)) && (ctx.usmap || cli.usmap)) log(`The packer reads the game with the mappings file ${path.basename(ctx.usmap || cli.usmap)}. After a game update an older one makes it crash like this: Settings > .usmap mappings > "Update now" fetches the newest, then build again.`, 'warn');
-    return result;
+    await dropStage(); return result;
   }
   lastLines(pk.out, 3).forEach(l => log(l, 'dim'));
-  if (cancelled()) { log('Cancelled. The partly built mod "' + stage + '" is left in ~mods; the next build removes it.', 'warn'); result.cancelled = true; return result; }
+  if (cancelled()) { log('Cancelled.', 'warn'); await dropStage(); result.cancelled = true; return result; }
 
   if (ctx.verify) {
     log('Checking the new mod (mods check)...');
@@ -151,16 +153,16 @@ async function installMod(ctx) {
       log('check failed: ' + c.error, 'err');
       const shown = logCheckProblems(log, c.out); if (!shown.length) lastLines(c.out, 12).forEach(l => log('  ' + l, 'err'));
       if (ctx.waiveCheck && waivable(c.out).ok) { waived = true; log('Only checks about the package contents flag it. Going on: the layout check below must show every package as the game has it, with only the zeroed values different.', 'warn'); }
-      else { log('The finished mod was NOT installed. It stays in ~mods as "' + stage + '" for inspection; the next build removes it.', 'err'); return result; }
+      else { log('The finished mod was NOT installed.', 'err'); await dropStage(); return result; }
     } else
     log('check: every package reads back and every import resolves', 'ok');
     log('Comparing with the game\'s current layout (mods overrides)...');
     const o = await cli.run(['mods', 'overrides', stage]);
-    if (o.error && !o.out && waived) { log('verify: ' + o.error + ' - the mod was NOT installed.', 'err'); return result; }
+    if (o.error && !o.out && waived) { log('verify: ' + o.error + ' - the mod was NOT installed.', 'err'); await dropStage(); return result; }
     if (o.error && !o.out) log('verify: ' + o.error, 'warn');
     else {
       const v = parseOverrides(o.out); result.verified = v;
-      if (waived && v.other.length) { log(`verify: ${v.other.length} package(s) do not match the game's layout - the mod was NOT installed:`, 'err'); v.other.slice(0, 10).forEach(x => log(`  ${x.pkg}: ${x.verdict}`, 'err')); return result; }
+      if (waived && v.other.length) { log(`verify: ${v.other.length} package(s) do not match the game's layout - the mod was NOT installed:`, 'err'); v.other.slice(0, 10).forEach(x => log(`  ${x.pkg}: ${x.verdict}`, 'err')); await dropStage(); return result; }
       if (v.other.length) {
         // A swap replaces a skin's Blueprints with ANOTHER skin's, so a different layout from the game's copy is expected
         // (imports / properties differ between skins). This is reported, but it does not stop the install: `mods check` above
@@ -176,12 +178,12 @@ async function installMod(ctx) {
   if (await modExists(cli, final)) {
     if (ctx.keepBackup && ctx.backupDir) {
       fs.mkdirSync(ctx.backupDir, { recursive: true });
-      const b = await cli.run(['mods', 'copy', final, '--to', ctx.backupDir + path.sep]);
-      if (b.error) { log('backup failed: ' + b.error + ' - the old mod was left in place', 'err'); return result; }
+      const b = await cli.run(['mods', 'copy', final, '--to', ctx.backupDir + path.sep, '--overwrite']);   // an older backup of the same mod is replaced by this newer one
+      if (b.error) { log('backup failed: ' + b.error + ' - the old mod was left in place', 'err'); await dropStage(); return result; }
       log('old mod backed up to ' + ctx.backupDir, 'dim');
     }
     const d = await cli.run(['mods', 'delete', final]);
-    if (d.error) { log('could not remove the old mod: ' + d.error, 'err'); return result; }
+    if (d.error) { log('could not remove the old mod: ' + d.error, 'err'); await dropStage(); return result; }
   }
   const rn = await cli.run(['mods', 'rename', stage, '--to', final]);
   if (rn.error) { log(`rename failed: ${rn.error}. The new mod is installed as "${stage}".`, 'warn'); result.name = stage; result.ok = true; result.installed = true; return result; }

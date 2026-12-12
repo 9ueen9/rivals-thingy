@@ -17,6 +17,7 @@ async function build(ctx) {
   const { cli, emit, cancelled } = ctx;
   const log = (line, level = '') => emit({ type: 'log', line, level });
   const final = ctx.modName, stage = stagingName(final);
+  const dropStage = async () => { try { if (await modExists(cli, stage)) { const d = await cli.run(['mods', 'delete', stage]); log(d.error ? `could not remove the unfinished build ${stage}: ${d.error}` : `The unfinished build ${stage} was removed from ~mods.`, d.error ? 'warn' : 'dim'); } } catch (_) { /* nothing more to do */ } };
   const result = { ok: false, swept: 0, edits: 0, failed: [], untouched: 0, stage, final, verified: null, steps: 0 };
   if (!SUFFIX.test(final)) throw new Error('The mod name must end with _9999999_P (or another _<number>_P) so the game loads it.');
   if (!ctx.selectedPaths.length) throw new Error('Nothing is selected.');
@@ -115,12 +116,12 @@ async function build(ctx) {
   if (await modExists(cli, final)) {
     if (ctx.keepBackup && ctx.backupDir) {
       fs.mkdirSync(ctx.backupDir, { recursive: true });
-      const b = await cli.run(['mods', 'copy', final, '--to', ctx.backupDir + path.sep]);
-      if (b.error) { log('backup failed: ' + b.error + ' - the old mod was left in place', 'err'); return result; }
+      const b = await cli.run(['mods', 'copy', final, '--to', ctx.backupDir + path.sep, '--overwrite']);   // an older backup of the same mod is replaced by this newer one
+      if (b.error) { log('backup failed: ' + b.error + ' - the old mod was left in place', 'err'); await dropStage(); return result; }
       log('old mod backed up to ' + ctx.backupDir, 'dim');
     }
     const d = await cli.run(['mods', 'delete', final]);
-    if (d.error) { log('could not remove the old mod: ' + d.error, 'err'); return result; }
+    if (d.error) { log('could not remove the old mod: ' + d.error, 'err'); await dropStage(); return result; }
   }
   const rn = await cli.run(['mods', 'rename', stage, '--to', final]);
   if (rn.error) { log(`rename failed: ${rn.error}. The new mod is installed as "${stage}".`, 'err'); result.final = stage; result.ok = true; return result; }

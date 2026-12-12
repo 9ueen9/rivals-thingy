@@ -58,7 +58,7 @@ const API = {
   noshake: {
     ...common,
     state: () => inv('ns:state'), scan: () => inv('ns:scan'), toggle: p => inv('ns:toggle', p),
-    build: () => inv('ns:build:start'), preview: () => inv('ns:preview:start'), cancel: () => inv('ns:build:cancel'), uninstall: () => inv('ns:uninstall'), auto: () => inv('ns:auto'),
+    build: () => inv('ns:build:start'), cancel: () => inv('ns:build:cancel'), uninstall: () => inv('ns:uninstall'), auto: () => inv('ns:auto'),
     editMods: () => inv('ns:edit:mods'), modsEnable: a => inv('swap:mods:enable', a), editLoad: p => inv('ns:edit:load', p), editApply: p => inv('ns:edit:apply', p), editCurves: p => inv('ns:edit:curves', p),
     sfxState: p => inv('ns:sfx:state', p), sfxFix: p => inv('ns:sfx:fix', p)
   },

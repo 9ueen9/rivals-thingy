@@ -17,6 +17,7 @@ async function build(ctx) {
   const { cli, emit, cancelled } = ctx;
   const log = (line, level = '') => emit({ type: 'log', line, level });
   const final = ctx.modName, stage = stagingName(final);
+  const dropStage = async () => { try { if (await modExists(cli, stage)) { const d = await cli.run(['mods', 'delete', stage]); log(d.error ? `could not remove the unfinished build ${stage}: ${d.error}` : `The unfinished build ${stage} was removed from ~mods.`, d.error ? 'warn' : 'dim'); } } catch (_) { /* nothing more to do */ } };
   const R = { ok: false, installed: false, dryRun: !!ctx.dryRun, swept: 0, perAbility: {}, failed: [], unparsed: 0, violations: [], extra: [], emptyAbilities: [], keys: [], stage, final, verified: null };
   if (!SUFFIX.test(final)) throw new Error('The mod name must end with _9999999_P (or another _<number>_P) so the game loads it.');
   if (!ctx.sweeps.length) throw new Error('Nothing is switched on.');
@@ -103,7 +104,7 @@ async function build(ctx) {
       log('check failed: ' + c.error, 'err');
       const shown = logCheckProblems(log, c.out); if (!shown.length) String(c.out || '').split(/\r?\n/).filter(Boolean).slice(-10).forEach(l => log('  ' + l, 'err'));
       if (mont.size && waivable(c.out).ok) log('Only checks about the package contents flag it. Going on: the layout check below must show every package as the game has it, with only the shake values and montage camera curves different.', 'warn');
-      else { log('The mod was NOT installed. It stays in ~mods as "' + stage + '" for inspection; the next build removes it.', 'err'); return R; }
+      else { log('The mod was NOT installed.', 'err'); await dropStage(); return R; }
     } else
     log('check: every package reads back and every import resolves', 'ok');
     log("Comparing with the game's current layout (mods overrides)...");
@@ -124,12 +125,12 @@ async function build(ctx) {
   if (await modExists(cli, final)) {                        // keep the old mod until the new one is complete, then swap
     if (ctx.keepBackup && ctx.backupDir) {
       fs.mkdirSync(ctx.backupDir, { recursive: true });
-      const b = await cli.run(['mods', 'copy', final, '--to', ctx.backupDir + path.sep]);
-      if (b.error) { log('backup failed: ' + b.error + ' - the old mod was left in place', 'err'); return R; }
+      const b = await cli.run(['mods', 'copy', final, '--to', ctx.backupDir + path.sep, '--overwrite']);   // an older backup of the same mod is replaced by this newer one
+      if (b.error) { log('backup failed: ' + b.error + ' - the old mod was left in place', 'err'); await dropStage(); return R; }
       log('old mod backed up to ' + ctx.backupDir, 'dim');
     }
     const d = await cli.run(['mods', 'delete', final]);
-    if (d.error) { log('could not remove the old mod: ' + d.error, 'err'); return R; }
+    if (d.error) { log('could not remove the old mod: ' + d.error, 'err'); await dropStage(); return R; }
   }
   const rn = await cli.run(['mods', 'rename', stage, '--to', final]);
   if (rn.error) { log(`rename failed: ${rn.error}. The new mod is installed as "${stage}".`, 'err'); R.final = stage; R.ok = true; R.installed = true; return R; }
