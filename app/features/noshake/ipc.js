@@ -257,6 +257,10 @@ function register(h0) {
     const ko = new Set(s.nsInterpZero || []), kh = new Set(s.nsInterpHeroZero || []);            // CameraInterp exclusion list (abilities / heroes zeroed while the global switch keeps the default): { interpAbility:key | interpHero:id, keep:boolean = on the list }
     if (p.interpAbility) { p.keep ? ko.add(p.interpAbility) : ko.delete(p.interpAbility); }
     if (p.interpHero) { p.keep ? kh.add(p.interpHero) : kh.delete(p.interpHero); if (!p.keep && S.plan) for (const hh of S.plan.heroes) if (hh.hero === p.interpHero) for (const a of hh.abilities) ko.delete(a.key); }
+    if (p.interpHeroExcept) {                           // the hero was on the list as a whole: expand it into its own abilities, minus this one
+      const { hero, except } = p.interpHeroExcept; kh.delete(hero);
+      if (S.plan) for (const hh of S.plan.heroes) if (hh.hero === hero) for (const a of hh.abilities) if (a.counts && a.counts.interp) a.key === except ? ko.delete(a.key) : ko.add(a.key);
+    }
     saveSettings({ nsOff: [...off], nsHeroOff: [...hoff], nsInterpZero: [...ko], nsInterpHeroZero: [...kh] }); return true;
   });
   h('ns:build:start', () => runBuild({}));

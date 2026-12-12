@@ -101,12 +101,16 @@ function saveOrder(ids, focusId) {   // draws the new order at once, saves it in
 Sortable.attach(document.getElementById('cards'), { item: '.frow', handle: '.grip', onMove: (from, to, byKey) => {
   const ids = (S.cfg.allPages || []).map(p => p.id), id = ids[from]; ids.splice(from, 1); ids.splice(to, 0, id); saveOrder(ids, byKey ? id : null);
 } });
+function cardPreset() {
+  return card('Preset', 'No Shake abilities and No Impact selection',
+    `<div class="urow"><div><div class="t">Save or bring back your choices</div><div class="d">One file with which abilities are on or off in No Shake (including CameraInterp) and your No Impact selection. Import it before a new build.</div></div><div class="pf"><button class="btn" id="preset-export">Export preset</button><button class="btn" id="preset-import">Import preset</button></div></div>`);
+}
 function cardAbout() {
   return card('About', '', `<div class="urow"><div><div class="t">Rivals Mods Suite ${esc(S.cfg.version || '')}</div><div class="d">Data folder: <span class="mono">${esc(S.dataDir || '')}</span></div></div><div class="ctl"><button class="btn" id="open-data">Open folder</button></div></div>`);
 }
 function render() {
   const keep = document.activeElement && document.activeElement.id, top = $('#page').scrollTop, ts = (document.getElementById('thsc') || {}).scrollTop || 0;
-  $('#cards').innerHTML = cardGeneral() + cardFeatures() + cardSpeed() + cardSwap() + cardImpact() + cardShake() + cardHitmarker() + cardConflicts() + cardAbout();
+  $('#cards').innerHTML = cardGeneral() + cardFeatures() + cardSpeed() + cardSwap() + cardImpact() + cardShake() + cardHitmarker() + cardConflicts() + cardPreset() + cardAbout();
   $('#page').scrollTop = top; fitThemes(ts); if (keep) { const el = document.getElementById(keep); if (el && el.focus) el.focus(); }
 }
 function fitThemes(ts) {
@@ -146,6 +150,12 @@ document.addEventListener('click', async ev => {
     case 'set-out-b': return pickDir('outDir', 'Folder for loose mods');
     case 'set-vanilla-b': { const p = await api.pickFolder('Folder with the vanilla Blueprint files (searched recursively)', S.cfg.vanilla); if (p) { await save({ vanilla: p, hero: '', skin: '' }); render(); } return; }
     case 'acc-reset': applyAccent('#ffffff'); await save({ accent: '#ffffff' }); return render();
+    case 'preset-export': { const f = await api.presetExport(); if (f) toast('Preset saved', 3000); return; }
+    case 'preset-import': {
+      let r; try { r = await api.presetImport(); } catch (e) { return toast(String(e && e.message || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''), 4200); }
+      if (!r) return;
+      await save({ ...r.noshake, niPresetAt: Date.now() }); toast('Preset imported - the next build uses it', 3600); return;
+    }
     case 'set-reextract': await api.clearSwapCache(); return toast('Cache cleared - press Scan in Skin Swap to read the game again', 4200);
     case 'set-opencache': return (await api.openPath(S.cfg.cacheDir)) || toast('Nothing extracted yet');
     case 'set-hmcache': await api.clearHitmarkerCache(); return toast('Scan cache cleared - press Scan in Hitmarker', 4200);

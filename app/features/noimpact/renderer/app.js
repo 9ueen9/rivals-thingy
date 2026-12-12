@@ -293,6 +293,7 @@ $('#out-name').addEventListener('change', async e => { const v = e.target.value.
 async function onSettingsChanged(p) {
   const keys = Array.isArray(p) ? p : Object.keys(p || {});
   S.cfg = await api.getSettings(); applyAccent(S.cfg.accent, false); S.env = await api.env();
+  if (keys.includes('niPresetAt')) { const pr = await api.getProfile(); S.selected = new Set(pr.selected || []); }
   if (S.scanned && (!keys.length || keys.includes('keywords') || keys.includes('nonAbility') || keys.includes('niOther'))) { try { await rebuildCands(); return; } catch {} }
   if (!keys.length || ['gameRoot', 'cliDir', 'usmap'].some(k => keys.includes(k))) { if (!S.scanning && !S.busy) { S.scanned = false; S.cands = []; } }
   renderAll(); syncName();

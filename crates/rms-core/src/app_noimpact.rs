@@ -145,9 +145,26 @@ pub fn route(app: &App, ch: &str, a: &[V]) -> Option<Result<V, String>> {
             let r = app.dialog("save", &V::obj_of(vec![("title", V::s("Export selection")), ("defaultPath", V::s("no-impact-selection.json")), ("filters", V::Arr(vec![V::obj_of(vec![("name", V::s("Selection")), ("extensions", V::strs(&["json"]))])]))]));
             match first_path(&r) { None => Ok(V::Null), Some(p) => { app.write_json(Path::new(&p), &V::obj_of(vec![("app", V::s("Rivals Mods Suite (No Impact)")), ("selected", a0.clone())])); Ok(V::s(&p)) } }
         }
+        "preset:export" => {
+            let r = app.dialog("save", &V::obj_of(vec![("title", V::s("Export preset")), ("defaultPath", V::s("rivals-mods-preset.json")), ("filters", V::Arr(vec![V::obj_of(vec![("name", V::s("Preset")), ("extensions", V::strs(&["json"]))])]))]));
+            match first_path(&r) { None => Ok(V::Null), Some(p) => { let s = app.load_settings();
+                let ns = V::obj_of(PRESET_NS.iter().map(|k| (*k, s.get(k).cloned().unwrap_or(V::Null))).collect());
+                app.write_json(Path::new(&p), &V::obj_of(vec![("app", V::s("Rivals Mods Suite preset")), ("version", V::Int(1)), ("noshake", ns), ("noimpact", V::obj_of(vec![("selected", V::strs(&profile(app).selected))]))])); Ok(V::s(&p)) } }
+        }
+        "preset:import" => {
+            let r = app.dialog("open", &V::obj_of(vec![("title", V::s("Import preset")), ("filters", V::Arr(vec![V::obj_of(vec![("name", V::s("Preset")), ("extensions", V::strs(&["json"]))])]))]));
+            match first_path(&r) { None => Ok(V::Null), Some(p) => { let j = app.read_json(Path::new(&p));
+                if j.get("app").and_then(|x| x.str()) != Some("Rivals Mods Suite preset") { return Some(Err("Not a preset file.".into())); }
+                let src = j.get("noshake").cloned().unwrap_or(V::Null);
+                let ns = V::obj_of(PRESET_NS.iter().filter_map(|k| src.get(k).map(|v| (*k, v.clone()))).collect());
+                let mut impact = 0i64;
+                if let Some(V::Arr(sel)) = j.get("noimpact").and_then(|n| n.get("selected")) { let keys = uniq(sel.iter().filter_map(|x| x.str().map(String::from)).collect()); impact = keys.len() as i64; let mut pr = profile(app); pr.selected = keys; save_profile(app, &pr); }
+                ok_obj(vec![("noshake", ns), ("impact", V::Int(impact))]) } }
+        }
         _ => return None,
     })
 }
+const PRESET_NS: [&str; 5] = ["nsOff", "nsHeroOff", "nsInterp", "nsInterpHeroZero", "nsInterpZero"];
 fn first_path(r: &V) -> Option<String> { if flag(r, "canceled") { return None; } r.get("paths").and_then(|p| p.arr().first()).and_then(|x| x.str()).map(String::from) }
 pub fn on_start(_app: &Arc<App>) {}
 pub fn extras(app: &App) -> Vec<(&'static str, V)> { vec![("presetName", V::s(&preset().name)), ("presetCount", preset().count.clone()), ("userData", V::s(&app.user_dir().to_string_lossy()))] }
