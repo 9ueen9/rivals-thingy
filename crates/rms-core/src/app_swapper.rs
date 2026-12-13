@@ -49,7 +49,7 @@ fn with_engine<T>(app: &App, f: impl FnOnce(&mut Bridge) -> Result<T, String>) -
     f(g.as_mut().unwrap())
 }
 fn request(app: &App, cmd: &str, args: &V) -> Result<V, String> {
-    with_engine(app, |b| { let mut emit = |l: &str| log(app, l, ""); b.handle(cmd, args, &mut emit) })
+    with_engine(app, |b| { let mut emit = |l: &str| { if !crate::buildlog::quiet_line(l) { log(app, l, ""); } }; b.handle(cmd, args, &mut emit) })
 }
 fn cache(app: &App) -> GameCache { GameCache::new(&data_dir(app).join("game-extract").to_string_lossy()) }
 /// NOT "cache": Chromium owns userData/Cache and Windows paths are case-insensitive (kept for the same folder as the Electron app)
@@ -185,7 +185,8 @@ fn uasset_names(dir: &Path) -> Vec<String> {
 #[derive(Default)]
 struct SyncInfo { ok: bool, edits: i64, warns: Vec<String> }
 /// `fresh`: read the game's tables again instead of using the saved copy
-fn sync_mvp_table(app: &App, cli: &Cli, cancelled: &(dyn Fn() -> bool + Sync), fresh: bool) -> Result<SyncInfo, String> {
+/// hero: the build log shows only this hero's table lines (the table mod holds every swapped hero)
+fn sync_mvp_table(app: &App, cli: &Cli, cancelled: &(dyn Fn() -> bool + Sync), fresh: bool, hero: Option<&str>) -> Result<SyncInfo, String> {
     let mut info = SyncInfo::default();
     let have = mod_files(app); let s = app.load_settings(); let mvp_mod = mvp_mod_name(app); let old = sget(&mvp_json(app), "mod");
     let has = |n: &str| have.contains_key(&n.to_ascii_lowercase());
@@ -208,7 +209,13 @@ fn sync_mvp_table(app: &App, cli: &Cli, cancelled: &(dyn Fn() -> bool + Sync), f
         let recs: Vec<V> = keep.iter().map(|r| V::obj_of(vec![("char", V::s(&sget(r, "char"))), ("skin", V::s(&sget(r, "skin"))), ("target", V::s(&sget(r, "target"))), ("sources", r.get("chain").cloned().unwrap_or(V::Null)),
             ("mvp", V::Bool(!matches!(r.get("mvp"), Some(V::Bool(false))))), ("bg", V::Bool(flag(r, "bg"))), ("portrait", V::Bool(flag(r, "pt"))), ("voice", V::s(&sget(r, "voice"))), ("look", V::Bool(flag(r, "look"))), ("have", r.get("have").cloned().unwrap_or(V::Arr(vec![])))])).collect();
         let res = request(app, "mvptable", &V::obj_of(vec![("out", V::s(&out.to_string_lossy())), ("mvpDir", V::s(&tdir.to_string_lossy())), ("records", V::Arr(recs))]))?;
-        for l in res.get("log").map(|l| l.arr().to_vec()).unwrap_or_default() { let l = l.str().unwrap_or("").to_string(); let lv = if l.contains("left unchanged") { "warn" } else { "dim" }; log(app, &l, lv); if lv == "warn" { info.warns.push(l); } }
+        let mut others: std::collections::BTreeSet<String> = Default::default();
+        for l in res.get("log").map(|l| l.arr().to_vec()).unwrap_or_default() {
+            let l = l.str().unwrap_or("").to_string(); let lv = if l.contains("left unchanged") { "warn" } else { "dim" };
+            match hero.and_then(|_| crate::buildlog::table_line_hero(&l)) { Some(h) if Some(h.as_str()) != hero => { others.insert(h); } _ => log(app, &l, lv) }
+            if lv == "warn" { info.warns.push(l); }
+        }
+        if !others.is_empty() { log(app, &format!("MVP scene / Costumes background / voice / portrait of the {} other hero(es) in the table mod: kept as they were", others.len()), "dim"); }
         info.edits = res.get("edits").and_then(|x| x.int()).unwrap_or(0);
         if !flag(&res, "ok") { if has(&mvp_mod) { let _ = install::uninstall_mod(cli, &mvp_mod); } return Ok(()); }
         let names = uasset_names(&out); log(app, &format!("Tables in the mod: {}", names.join(", ")), "dim");
@@ -379,7 +386,7 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
                 ("voice", V::s(if d3(&want_voice) && want_voice != target { &want_voice } else { "" })), ("have", V::Arr(vec![]))])),
             None => MvpRec::Clear { ch: ch.clone(), target: target.clone(), name: res_name.clone() },
         });
-        if mvp_chain.is_some() || had { if let Err(e) = sync_mvp_table(app, cli.as_ref().unwrap(), &cancelled, false) { log(app, &format!("MVP: could not update the MVP table mod ({e})"), "warn"); } }
+        if mvp_chain.is_some() || had { if let Err(e) = sync_mvp_table(app, cli.as_ref().unwrap(), &cancelled, false, Some(&ch)) { log(app, &format!("MVP: could not update the MVP table mod ({e})"), "warn"); } }
     }
     if r_ok && (installed || !want_install) {   // remember the sound choice: No Shake's montages must carry it too
         let eff = if sfx == "same" { new_skin.clone() } else { sfx.clone() };
@@ -491,7 +498,7 @@ fn forget_mod(app: &App, name: &str) { u::record_swap_sfx(&app.user_dir().join("
 /// after mods were removed: the MVP table mod follows the records that are left
 fn after_removal(app: &App, cli: &Cli, n_rec: usize, what: &str) {
     let cancelled = || false;
-    if mvp_records(app).len() != n_rec { if let Err(e) = sync_mvp_table(app, cli, &cancelled, false) { log(app, &format!("MVP: could not update the MVP table mod ({e})"), "warn"); } }
+    if mvp_records(app).len() != n_rec { if let Err(e) = sync_mvp_table(app, cli, &cancelled, false, None) { log(app, &format!("MVP: could not update the MVP table mod ({e})"), "warn"); } }
     else { log(app, &format!("No MVP scene, background or portrait in {what} - the MVP table was left alone"), "dim"); }
 }
 fn mods_delete(app: &App, list: &[String]) -> Result<V, String> {
@@ -517,7 +524,7 @@ fn mvp_sync(app: &App) -> Result<V, String> {
         if rn.error.is_empty() { mvp_set(app, vec![("mod", V::s(&nw))]); remember_mod(app, &old, false); remember_mod(app, &nw, true); log(app, &format!("MVP scene mod renamed {old} -> {nw}"), "ok"); return Ok(V::obj_of(vec![("ok", V::Bool(true))])); }
         log(app, &format!("MVP: could not rename {old} ({}) - rebuilding it under the new name", rn.error), "warn");
     }
-    sync_mvp_table(app, &cli, &|| false, false)?; Ok(V::obj_of(vec![("ok", V::Bool(true))]))
+    sync_mvp_table(app, &cli, &|| false, false, None)?; Ok(V::obj_of(vec![("ok", V::Bool(true))]))
 }
 
 /// the refresh icon on the MVP mod card: every installed swap is looked at again; the ones with no MVP scene recorded get one, the game's tables are read again and the shared mod is rebuilt
@@ -548,7 +555,7 @@ fn mvp_recheck_inner(app: &App) -> Result<V, String> {
         log(app, &format!("MVP: {hn} skin {skin} ({name}) had no MVP scene recorded - added"), "dim"); added.push(name);
     }
     if !clash.is_empty() { log(app, &format!("MVP: {} swap(s) share a base skin with another swap and were left out ({}{})", clash.len(), clash.iter().take(3).cloned().collect::<Vec<_>>().join(", "), if clash.len() > 3 { "..." } else { "" }), "dim"); }
-    let info = sync_mvp_table(app, &cli, &|| false, true)?; let total = mvp_records(app).len();
+    let info = sync_mvp_table(app, &cli, &|| false, true, None)?; let total = mvp_records(app).len();
     if info.ok { log(app, &format!("MVP recheck done: {}{total} swap(s) in the MVP mod{}", if added.is_empty() { "nothing was missing, ".to_string() } else { format!("{} scene(s) added, ", added.len()) }, if info.warns.is_empty() { String::new() } else { format!(", {} without a scene in the game", info.warns.len()) }), "ok"); }
     else { log(app, "MVP recheck: the MVP scene mod was not changed (see above)", "warn"); }
     Ok(V::obj_of(vec![("ok", V::Bool(info.ok || total == 0)), ("checked", V::Int(swaps.len() as i64)), ("added", V::strs(&added)), ("clash", V::strs(&clash)), ("failed", V::strs(&failed)), ("total", V::Int(total as i64)), ("noScene", V::Int(info.warns.len() as i64))]))

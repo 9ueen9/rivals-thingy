@@ -6,5 +6,7 @@ F	Marvel/Content/Marvel/Characters/1014/1014001/Cues/WeaponCue/Cue_Weapon_Loop_1
 F	Marvel/Content/Marvel/Characters/1014/1014001/Cues/WeaponCue/Cue_Weapon_Loop_101401_BP.uexp	4278	c3c2940efc29b67f
 F	Marvel/Content/Marvel/Characters/1014/1014001/Cues/WeaponCve/Cue_Weapon_Loop_101401_BP.uasset	6011	144e6bc926aa9911
 F	Marvel/Content/Marvel/Characters/1014/1014001/Cues/WeaponCve/Cue_Weapon_Loop_101401_BP.uexp	4278	c3c2940efc29b67f
+F	Marvel/Content/Marvel/Characters/1014/1014300/Cues/WeaponCue/Cue_Weapon_Loop_101401_BP.uasset	6011	a30dfaac0caf1cc8
+F	Marvel/Content/Marvel/Characters/1014/1014300/Cues/WeaponCue/Cue_Weapon_Loop_101401_BP.uexp	4278	c3c2940efc29b67f
 F	Marvel/Content/Marvel/Characters/1014/1014301/Cues/WeaponCue/Cue_Weapon_Loop_101401_BP.uasset	6011	149d9b16e999aa6c
 F	Marvel/Content/Marvel/Characters/1014/1014301/Cues/WeaponCue/Cue_Weapon_Loop_101401_BP.uexp	4278	c3c2940efc29b67f

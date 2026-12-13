@@ -171,6 +171,10 @@ function swapWeaponCues({ vanilla, out, char, S, D, log = () => { } }) {
         const g = nm => swapPath(nm, dPkg, origPkg) !== nm ? swapPath(nm, dPkg, origPkg) : (same ? nm : swapTok(nm, d.stem, dBq));
         const dbq = rewriteAsset(db, g, g);
         if (dbq) { if (same) putAt(out, char, D, MOVED, d.stem, dbq, d.file.slice(0, -7) + '.uexp'); else put(out, char, D, dBq, dbq, d.file.slice(0, -7) + '.uexp'); }
+        if (inherits) {                                                       // the new skin's own package builds on it too: it follows the original as well. Left alone it would build on the copy of itself that now sits in the replaced slot, and the game reads its properties wrongly (crash: Bad export index)
+          try { const h = nm => swapPath(nm, dPkg, origPkg) !== nm ? swapPath(nm, dPkg, origPkg) : (same ? nm : swapTok(nm, d.stem, dBq)); const rb = rewriteAsset(sb, h, h); if (rb) put(out, char, S, s.stem, rb, s.file.slice(0, -7) + '.uexp'); }
+          catch (e) { log(`Weapon cues: skin ${S} ${s.stem} could not be re-pointed (${e.message})`, 'warn'); }
+        }
         for (const r of kids) {                                               // every other skin's cue that builds on it follows the original
           try {
             const cb = rd(r.cue.file);

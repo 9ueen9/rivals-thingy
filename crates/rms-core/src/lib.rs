@@ -8,6 +8,7 @@ pub mod ni;
 pub mod rx;
 pub mod pkg;
 pub mod swap;
+pub mod buildlog;
 pub mod cuecopy;
 pub mod weaponsweep;
 pub mod json;

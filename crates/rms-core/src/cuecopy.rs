@@ -123,6 +123,9 @@ pub fn swap_weapon_cues(vanilla: &Path, out: &Path, ch: &str, s_skin: &str, d_sk
                 if let Some(dbq) = rewrite_bytes(&rd(&d.file)?, &g, Some(&g))? {
                     if same { put_at(out, ch, d_skin, MOVED, &d.stem, &dbq, &uexp_of(&d.file))?; } else { put_at(out, ch, d_skin, "WeaponCue", &d_bq, &dbq, &uexp_of(&d.file))?; }
                 }
+                if inherits {                                                       // the new skin's own package builds on it too: it follows the original as well (left alone it would build on the copy of itself in the replaced slot and the game reads its properties wrongly)
+                    match rewrite_bytes(&sb, &g, Some(&g)) { Ok(Some(rb)) => { if let Err(e) = put_at(out, ch, s_skin, "WeaponCue", &s.stem, &rb, &uexp_of(&s.file)) { log(&format!("Weapon cues: skin {s_skin} {} could not be re-pointed ({e})", s.stem), "warn"); } } Ok(None) => {}, Err(e) => log(&format!("Weapon cues: skin {s_skin} {} could not be re-pointed ({e})", s.stem), "warn") }
+                }
                 for r in &kids {                                                    // every other skin's cue that builds on it follows the original
                     let one: Res<bool> = (|| { let cb = rd(&r.cue.file)?; match rewrite_bytes(&cb, &g, Some(&g))? { Some(rb) => { put_at(out, ch, &r.skin, "WeaponCue", &r.cue.stem, &rb, &uexp_of(&r.cue.file))?; Ok(true) } None => Ok(false) } })();
                     match one { Ok(true) => kept += 1, Ok(false) => {}, Err(e) => log(&format!("Weapon cues: skin {} {} could not be re-pointed ({e})", r.skin, r.cue.stem), "warn") }
