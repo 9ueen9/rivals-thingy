@@ -332,7 +332,7 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
     prepare_hero(app, &ch, &cancelled)?;
 
     *work = app.user_dir().join("work").join(now_ms().to_string()); fs::create_dir_all(&*work).map_err(|e| e.to_string())?;
-    log(app, &format!("Building in a temporary folder, then {}...", if want_install { "installing with rivals-cli" } else { "saving the loose folder" }), "dim");
+    log(app, &format!("Building in a temporary folder, then {}... (Rivals Mods Suite {})", if want_install { "installing with rivals-cli" } else { "saving the loose folder" }, app.paths.version), "dim");
     let parts = a.get("parts").cloned().unwrap_or(V::Null); let off = |k: &str| matches!(parts.get(k), Some(V::Bool(false)));
     if flag(&parts, "test") { log(app, "TEST BUILD: Blueprints only - no sounds, skin-table changes, MVP, intro or portrait. Turn \"Test build\" off and build again for a normal swap.", "warn"); }
     let game = sget(&s, "source") == "game"; let sfx = or_def(sget(a, "sfx"), "same");
@@ -351,6 +351,11 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
     let r_ok = flag(&r, "ok"); let r_out = sget(&r, "out");
     let mut res_ok = r_ok; let mut res_name = name.clone(); let mut installed = false; let mut verified = V::Null; let mut was_cancelled = false;
     if !r_ok { log(app, "The engine reported problems (see above) - nothing was installed.", "err"); }
+    if r_ok {                                  // the weapon in a match comes from per-skin cue Blueprints, which the engine does not touch
+        let blueprints = game && !off("child") && !flag(&parts, "test");
+        if !blueprints { log(app, &format!("Weapon cues: not copied ({})", if !game { "the Blueprint source is a folder, not the game" } else { "the Blueprints option is off or this is a test build" }), "dim"); }
+        else { let mut lg = |l: &str, lv: &str| log(app, l, lv); crate::cuecopy::swap_weapon_cues(Path::new(&vanilla_dir(app)), Path::new(&r_out), &ch, &new_skin, &target, &mut lg); }
+    }
     if r_ok {                                  // No Shake has priority: drop any package it also changes from the swap
         let keys: HashSet<String> = u::read_manifest(&app.user_dir().join("noshake-manifest.json")).into_iter().collect();
         let (removed, _) = u::prune_overlap(Path::new(&r_out), &keys);

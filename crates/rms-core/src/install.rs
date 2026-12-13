@@ -178,6 +178,8 @@ impl Installed {
 pub fn install_mod(ctx: &Ctx) -> Result<Installed, String> {
     let (cli, emit) = (ctx.cli, ctx.emit); let fin = ctx.mod_name.clone(); let stage = staging_name(&fin);
     let mut result = Installed { name: fin.clone(), stage: stage.clone(), ..Default::default() };
+    // an unfinished build must never stay in ~mods (the game would load it next to the old mod): every way out that does not install it removes it
+    let drop_stage = || { if mod_exists(cli, &stage) { let d = cli.run(&["mods", "delete", &stage], false); if d.error.is_empty() { log(emit, &format!("The unfinished build {stage} was removed from ~mods."), "dim"); } else { log(emit, &format!("could not remove the unfinished build {stage}: {}", d.error), "warn"); } } };
     if !has_suffix(&fin) { return Err("The mod name must end with _9999999_P (or another _<number>_P) so the game loads it.".into()); }
     if !ctx.src_dir.exists() { return Err(format!("The built mod folder is missing: {}", ctx.src_dir.display())); }
 
@@ -201,10 +203,10 @@ pub fn install_mod(ctx: &Ctx) -> Result<Installed, String> {
             let base = Path::new(&um).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or(um.clone());
             log(emit, &format!("The packer reads the game with the mappings file {base}. After a game update an older one makes it crash like this: Settings > .usmap mappings > \"Update now\" fetches the newest, then build again."), "warn");
         }
-        return Ok(result);
+        drop_stage(); return Ok(result);
     }
     for l in last_lines(&pk.out, 3) { log(emit, &l, "dim"); }
-    if (ctx.cancelled)() { log(emit, &format!("Cancelled. The partly built mod \"{stage}\" is left in ~mods; the next build removes it."), "warn"); result.cancelled = true; return Ok(result); }
+    if (ctx.cancelled)() { log(emit, "Cancelled.", "warn"); drop_stage(); result.cancelled = true; return Ok(result); }
 
     if ctx.verify {
         log(emit, "Checking the new mod (mods check)...", "");
@@ -214,15 +216,15 @@ pub fn install_mod(ctx: &Ctx) -> Result<Installed, String> {
             log(emit, &format!("check failed: {}", c.error), "err");
             if !log_check_problems(emit, &c.out) { for l in last_lines(&c.out, 12) { log(emit, &format!("  {l}"), "err"); } }
             if ctx.waive_check && waivable(&c.out) { waived = true; log(emit, "Only checks about the package contents flag it. Going on: the layout check below must show every package as the game has it, with only the zeroed values different.", "warn"); }
-            else { log(emit, &format!("The finished mod was NOT installed. It stays in ~mods as \"{stage}\" for inspection; the next build removes it."), "err"); return Ok(result); }
+            else { log(emit, "The finished mod was NOT installed.", "err"); drop_stage(); return Ok(result); }
         } else { log(emit, "check: every package reads back and every import resolves", "ok"); }
         log(emit, "Comparing with the game's current layout (mods overrides)...", "");
         let o = cli.run(&["mods", "overrides", &stage], false);
-        if !o.error.is_empty() && o.out.is_empty() && waived { log(emit, &format!("verify: {} - the mod was NOT installed.", o.error), "err"); return Ok(result); }
+        if !o.error.is_empty() && o.out.is_empty() && waived { log(emit, &format!("verify: {} - the mod was NOT installed.", o.error), "err"); drop_stage(); return Ok(result); }
         if !o.error.is_empty() && o.out.is_empty() { log(emit, &format!("verify: {}", o.error), "warn"); }
         else {
             let v = parse_overrides(&o.out);
-            if waived && !v.other.is_empty() { log(emit, &format!("verify: {} package(s) do not match the game's layout - the mod was NOT installed:", v.other.len()), "err"); for (p, vd) in v.other.iter().take(10) { log(emit, &format!("  {p}: {vd}"), "err"); } return Ok(result); }
+            if waived && !v.other.is_empty() { log(emit, &format!("verify: {} package(s) do not match the game's layout - the mod was NOT installed:", v.other.len()), "err"); for (p, vd) in v.other.iter().take(10) { log(emit, &format!("  {p}: {vd}"), "err"); } drop_stage(); return Ok(result); }
             if !v.other.is_empty() {
                 // A swap replaces a skin's Blueprints with ANOTHER skin's, so a different layout from the game's copy is expected. Reported, but it does not stop the install:
                 // `mods check` above is what proves the mod reads back and every import resolves.
@@ -238,12 +240,12 @@ pub fn install_mod(ctx: &Ctx) -> Result<Installed, String> {
         if ctx.keep_backup && !ctx.backup_dir.is_empty() {
             let _ = fs::create_dir_all(&ctx.backup_dir);
             let to = format!("{}{}", ctx.backup_dir, std::path::MAIN_SEPARATOR);
-            let b = cli.run(&["mods", "copy", &fin, "--to", &to], false);
-            if !b.error.is_empty() { log(emit, &format!("backup failed: {} - the old mod was left in place", b.error), "err"); return Ok(result); }
+            let b = cli.run(&["mods", "copy", &fin, "--to", &to, "--overwrite"], false);   // an older backup of the same mod is replaced by this newer one
+            if !b.error.is_empty() { log(emit, &format!("backup failed: {} - the old mod was left in place", b.error), "err"); drop_stage(); return Ok(result); }
             log(emit, &format!("old mod backed up to {}", ctx.backup_dir), "dim");
         }
         let d = cli.run(&["mods", "delete", &fin], false);
-        if !d.error.is_empty() { log(emit, &format!("could not remove the old mod: {}", d.error), "err"); return Ok(result); }
+        if !d.error.is_empty() { log(emit, &format!("could not remove the old mod: {}", d.error), "err"); drop_stage(); return Ok(result); }
     }
     let rn = cli.run(&["mods", "rename", &stage, "--to", &fin], false);
     if !rn.error.is_empty() { log(emit, &format!("rename failed: {}. The new mod is installed as \"{stage}\".", rn.error), "warn"); result.name = stage; result.ok = true; result.installed = true; return Ok(result); }

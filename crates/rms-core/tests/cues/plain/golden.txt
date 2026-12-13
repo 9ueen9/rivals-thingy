@@ -1,0 +1,8 @@
+C	1043	800	001	2
+L	ok	Weapon cues: Cue_Weapon_Fire_104302_BP <- skin 800 (Cue_Weapon_Fire_104302_800_BP)
+L	warn	Weapon cues: Cue_Weapon_Loop_104301_800_BP: tag names differ (- / GameplayCue.Weapon.Loop.104301) - kept as the new skin has them
+L	ok	Weapon cues: Cue_Weapon_Loop_104301_BP <- skin 800 (Cue_Weapon_Loop_104301_800_BP)
+F	Marvel/Content/Marvel/Characters/1043/1043001/Cues/WeaponCue/Cue_Weapon_Fire_104302_BP.uasset	6011	2a186b7a08b4035f
+F	Marvel/Content/Marvel/Characters/1043/1043001/Cues/WeaponCue/Cue_Weapon_Fire_104302_BP.uexp	4278	c3c2940efc29b67f
+F	Marvel/Content/Marvel/Characters/1043/1043001/Cues/WeaponCue/Cue_Weapon_Loop_104301_BP.uasset	6011	f21b35b13a27728e
+F	Marvel/Content/Marvel/Characters/1043/1043001/Cues/WeaponCue/Cue_Weapon_Loop_104301_BP.uexp	4278	c3c2940efc29b67f

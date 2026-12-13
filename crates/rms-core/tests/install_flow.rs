@@ -44,13 +44,19 @@ fn install_flow() {
     let r = run(&e, &src, "Hero_9999999_P", true, true).unwrap(); assert!(r.installed);
     assert!(has(&e, "removing leftover build HeroBuild_9999999_P") && has(&e, "old mod backed up to"));
     assert!(e.base.join("backups/Hero_9999999_P/old.txt").exists(), "the old mod is in the backup folder"); assert!(!e.store.join("Hero_9999999_P/old.txt").exists() && e.store.join("Hero_9999999_P/a.uasset").exists());
+    // 2b. a second install over a mod whose backup folder already exists still works (the backup is overwritten)
+    let e = env("replace2"); std::env::set_var("FAKE_MODS", &e.store);
+    touch(&e.store.join("Hero_9999999_P/old.txt"), "old"); touch(&e.base.join("backups/Hero_9999999_P/older.txt"), "older");
+    let src = e.base.join("src"); touch(&src.join("a.uasset"), "A");
+    let r = run(&e, &src, "Hero_9999999_P", true, true).unwrap(); assert!(r.installed, "{r:?}\n{:?}", e.log.lock().unwrap());
+    assert!(!has(&e, "backup failed") && e.base.join("backups/Hero_9999999_P/old.txt").exists() && e.store.join("Hero_9999999_P/a.uasset").exists() && !e.store.join("HeroBuild_9999999_P").exists());
     let e = env("nobackup"); std::env::set_var("FAKE_MODS", &e.store); touch(&e.store.join("Hero_9999999_P/old.txt"), "old"); let src = e.base.join("src"); touch(&src.join("a.uasset"), "A");
     run(&e, &src, "Hero_9999999_P", false, false).unwrap(); assert!(!e.base.join("backups").exists()); assert!(has(&e, "Verification is switched off in Settings")); assert!(!calls(&e).iter().any(|l| l.starts_with("check") || l.starts_with("overrides")));
 
-    // 3. check fails: nothing is replaced, the build stays for inspection
+    // 3. check fails: nothing is replaced, the unfinished build is removed
     let e = env("check"); std::env::set_var("FAKE_MODS", &e.store); touch(&e.store.join("Hero_9999999_P/old.txt"), "old"); let src = e.base.join("src"); touch(&src.join("a.uasset"), "A");
     std::env::set_var("FAKE_CHECK_FAIL", "import missing"); let r = run(&e, &src, "Hero_9999999_P", true, true).unwrap(); std::env::remove_var("FAKE_CHECK_FAIL");
-    assert!(!r.ok && !r.installed); assert!(has(&e, "check failed: import missing") && has(&e, "The finished mod was NOT installed.")); assert!(e.store.join("Hero_9999999_P/old.txt").exists() && e.store.join("HeroBuild_9999999_P").exists());
+    assert!(!r.ok && !r.installed); assert!(has(&e, "check failed: import missing") && has(&e, "The finished mod was NOT installed.")); assert!(e.store.join("Hero_9999999_P/old.txt").exists() && !e.store.join("HeroBuild_9999999_P").exists(), "the unfinished build is removed"); assert!(has(&e, "The unfinished build HeroBuild_9999999_P was removed from ~mods."));
 
     // 4. a layout that differs from the game's copy is only a note
     let e = env("ovr"); std::env::set_var("FAKE_MODS", &e.store); let src = e.base.join("src"); touch(&src.join("a.uasset"), "A");
@@ -72,7 +78,7 @@ fn install_flow() {
     for f in ["Marvel/Characters/1011/1011001/Animations/Snd.uasset", "Marvel/Other/Bad.uasset", "Marvel/Other/Fine.uasset"] { touch(&src.join(f), "x"); }
     std::env::set_var("FAKE_PACK_PANIC", "Other/Bad"); let r = run(&e, &src, "Hero_9999999_P", false, false).unwrap(); std::env::remove_var("FAKE_PACK_PANIC");
     assert!(!r.ok && !r.installed); assert!(has(&e, "Still failing without the sound edits, so they are not the cause.") && has(&e, "The packer crashes on these 1 file(s) when packed alone:") && has(&e, "  Marvel/Other/Bad"));
-    assert!(has(&e, "mods pack failed:") && !e.store.join("Hero_9999999_P").exists() && !e.store.join("HeroBuild_9999999_PDiag").exists(), "{:?}", e.log.lock().unwrap());
+    assert!(has(&e, "mods pack failed:") && !e.store.join("Hero_9999999_P").exists() && !e.store.join("HeroBuild_9999999_P").exists() && !e.store.join("HeroBuild_9999999_PDiag").exists(), "{:?}", e.log.lock().unwrap());
     assert!(src.join("Marvel/Characters/1011/1011001/Animations/Snd.uasset").exists(), "the folder is put back as it was");
 
     // 7. refused input, and a rename that fails

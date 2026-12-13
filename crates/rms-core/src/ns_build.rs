@@ -87,6 +87,8 @@ fn sweep_one(c: &Ctx, s: &Sweep) -> Part {
 /// Builds the No Shake mod from the game's CURRENT files and installs it only when every check passes. ok=false: nothing was installed and the previous mod is untouched.
 pub fn build(c: &Ctx) -> Result<R, Fail> {
     let (cli, emit) = (c.cli, c.emit); let fin = c.mod_name.clone(); let stage = install::staging_name(&fin);
+    // an unfinished build must never stay in ~mods: every way out that does not install it removes it
+    let drop_stage = || { if install::mod_exists(cli, &stage) { let d = cli.run(&["mods", "delete", &stage], false); if d.error.is_empty() { log(emit, &format!("The unfinished build {stage} was removed from ~mods."), "dim"); } else { log(emit, &format!("could not remove the unfinished build {stage}: {}", d.error), "warn"); } } };
     let mut r = R { dry_run: c.dry_run, stage: stage.clone(), fin: fin.clone(), ..Default::default() };
     if !install::has_suffix(&fin) { return Err(Fail::Other("The mod name must end with _9999999_P (or another _<number>_P) so the game loads it.".into())); }
     if c.sweeps.is_empty() { return Err(Fail::Other("Nothing is switched on.".into())); }
@@ -143,7 +145,7 @@ pub fn build(c: &Ctx) -> Result<R, Fail> {
             log(emit, &format!("check failed: {}", ck.error), "err");
             if !install::log_check_problems(emit, &ck.out) { let lines: Vec<&str> = ck.out.lines().filter(|l| !l.trim().is_empty()).collect(); for l in &lines[lines.len().saturating_sub(10)..] { log(emit, &format!("  {l}"), "err"); } }
             if !mont.is_empty() && install::waivable(&ck.out) { log(emit, "Only checks about the package contents flag it. Going on: the layout check below must show every package as the game has it, with only the shake values and montage camera curves different.", "warn"); }
-            else { log(emit, &format!("The mod was NOT installed. It stays in ~mods as \"{stage}\" for inspection; the next build removes it."), "err"); return Ok(r); }
+            else { log(emit, "The mod was NOT installed.", "err"); drop_stage(); return Ok(r); }
         } else { log(emit, "check: every package reads back and every import resolves", "ok"); }
         log(emit, "Comparing with the game's current layout (mods overrides)...", "");
         let o = cli.run(&["mods", "overrides", &stage], false);
@@ -168,11 +170,11 @@ pub fn build(c: &Ctx) -> Result<R, Fail> {
     if install::mod_exists(cli, &fin) {                                                    // keep the old mod until the new one is complete, then swap
         if c.keep_backup && !c.backup_dir.is_empty() {
             let _ = fs::create_dir_all(&c.backup_dir);
-            let b = cli.run(&["mods", "copy", &fin, "--to", &format!("{}{}", c.backup_dir, std::path::MAIN_SEPARATOR)], false);
-            if !b.error.is_empty() { log(emit, &format!("backup failed: {} - the old mod was left in place", b.error), "err"); return Ok(r); }
+            let b = cli.run(&["mods", "copy", &fin, "--to", &format!("{}{}", c.backup_dir, std::path::MAIN_SEPARATOR), "--overwrite"], false);   // an older backup of the same mod is replaced by this newer one
+            if !b.error.is_empty() { log(emit, &format!("backup failed: {} - the old mod was left in place", b.error), "err"); drop_stage(); return Ok(r); }
             log(emit, &format!("old mod backed up to {}", c.backup_dir), "dim");
         }
-        let d = cli.run(&["mods", "delete", &fin], false); if !d.error.is_empty() { log(emit, &format!("could not remove the old mod: {}", d.error), "err"); return Ok(r); }
+        let d = cli.run(&["mods", "delete", &fin], false); if !d.error.is_empty() { log(emit, &format!("could not remove the old mod: {}", d.error), "err"); drop_stage(); return Ok(r); }
     }
     let rn = cli.run(&["mods", "rename", &stage, "--to", &fin], false);
     if !rn.error.is_empty() { log(emit, &format!("rename failed: {}. The new mod is installed as \"{stage}\".", rn.error), "err"); r.fin = stage; r.ok = true; r.installed = true; return Ok(r); }

@@ -76,18 +76,21 @@ function rewriteAsset(b, nameFn, pkgFn) {
 }
 
 // ------------------------------------------------------------------ the cue files
-const CUE_RX = /^Cue_Weapon_Loop_(\d+)(?:_(\d{3}))?_BP$/;
 const GAME = '/Game/Marvel/Characters/';
-const toBq = n => n.replace(/BP$/, 'BQ');
-/** the cue's key within its hero: the 6-digit ability ID (101401); cues named after hero+skin (1045101) have no ability ID of their own */
-const keyOfCue = stem => { const m = CUE_RX.exec(stem); return m ? (m[1].length === 6 ? m[1] : 'hero') : null; };
+/** the name of the kept copy of the original cue: ..._BP -> ..._BQ (same length, so the header never grows) */
+const toBq = n => /BP$/.test(n) ? n.replace(/BP$/, 'BQ') : n.slice(0, -1) + String.fromCharCode(n.charCodeAt(n.length - 1) + 1);
+/**
+ * the cue's key within its hero = its name without what differs from skin to skin: a 3-digit skin token (Cue_Weapon_Loop_101402_501_BP -> ..._101402_BP) and a hero+skin ID
+ * (Cue_Weapon_Loop_1045101_BP and ..._1045800_BP are the same cue). Any file in Cues/WeaponCue counts, whatever the hero's cues are called.
+ */
+const keyOfCue = (stem, char) => stem.split('_').filter(t => !/^\d{3}$/.test(t)).map(t => /^\d{7}$/.test(t) && t.startsWith(char) ? 'HS' : t).join('_');
 const cueDir = (root, char, skin) => path.join(root, 'Marvel', 'Content', 'Marvel', 'Characters', char, char + skin, 'Cues', 'WeaponCue');
 function listCues(root, char, skin) {
   const d = cueDir(root, char, skin), out = [];
   let es = []; try { es = fs.readdirSync(d); } catch { return out; }
   for (const f of es.sort()) {
     if (!/\.uasset$/i.test(f)) continue; const stem = f.slice(0, -7);
-    if (CUE_RX.test(stem) && fs.existsSync(path.join(d, stem + '.uexp'))) out.push({ stem, key: keyOfCue(stem), file: path.join(d, f) });
+    if (fs.existsSync(path.join(d, stem + '.uexp'))) out.push({ stem, key: keyOfCue(stem, char), file: path.join(d, f) });
   }
   return out;
 }
@@ -124,7 +127,7 @@ function swapWeaponCues({ vanilla, out, char, S, D, log = () => { } }) {
   if (!dc.length) { log(`Weapon cues: skin ${D} has none of its own - nothing to change`, 'dim'); return { n: 0 }; }
   if (!sc.length) { log(`Weapon cues: skin ${S} has no weapon cue of its own - the weapon of skin ${D} stays as the game has it`, 'dim'); return { n: 0 }; }
   const pairs = [];
-  for (const s of sc) { const d = dc.find(x => x.key === s.key) || (sc.length === 1 && dc.length === 1 ? dc[0] : null); if (d) pairs.push([s, d]); else log(`Weapon cues: ${s.stem} has no counterpart in skin ${D} - left out`, 'warn'); }
+  for (const s of sc) { const d = dc.find(x => x.key === s.key) || (sc.length === 1 && dc.length === 1 ? dc[0] : null); if (d) pairs.push([s, d]); else log(`Weapon cues: ${s.stem} has no counterpart in skin ${D} - left out`, 'dim'); }
   const pkgOf = (skin, stem) => `${GAME}${char}/${char}${skin}/Cues/WeaponCue/${stem}`;
 
   // every cue of the other skins that builds directly on one of the replaced skin's cues
@@ -184,4 +187,4 @@ function swapWeaponCues({ vanilla, out, char, S, D, log = () => { } }) {
   return { n };
 }
 
-module.exports = { parse, rewriteAsset, swapWeaponCues, listCues, keyOfCue, CUE_RX };
+module.exports = { parse, rewriteAsset, swapWeaponCues, listCues, keyOfCue };

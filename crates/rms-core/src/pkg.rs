@@ -153,3 +153,38 @@ pub fn rewrite_asset(src: &str, name_fn: &dyn Fn(&str) -> String, pkg_fn: Option
     if out.len() != old_hdr { return Err("AssertionError".into()); }
     Ok(Some(out))
 }
+
+/// Like `rewrite_asset`, for a package held in memory, and the package name may get SHORTER (the header keeps its size, zero padded; the offsets after the
+/// package name move). Used by the weapon-cue copy, which writes a cue under another skin's folder. Errors when the new header would not fit.
+pub fn rewrite_bytes(b: &[u8], name_fn: &dyn Fn(&str) -> String, pkg_fn: Option<&dyn Fn(&str) -> String>) -> Res<Option<Vec<u8>>> {
+    let h = Pkg::parse_bytes(b.to_vec())?;
+    let old = h.names.clone(); let new: Vec<String> = old.iter().map(|n| name_fn(n)).collect();
+    let pkg = match pkg_fn { Some(f) => f(&h.pkgname), None => name_fn(&h.pkgname) };
+    if new == old && pkg == h.pkgname { return Ok(None); }
+    let (old_cnt, old_end, old_hdr) = (h.namecnt, h.name_end, h.hdrsize as usize);
+    let newset: HashSet<&String> = new.iter().collect(); let mut pos: HashMap<String, usize> = HashMap::new(); let mut fin: Vec<(String, [u8; 4])> = vec![]; let mut remap: Vec<usize> = vec![]; let mut tombs: Vec<usize> = vec![];
+    for (i, n) in new.iter().enumerate() {
+        if !pos.contains_key(n) { pos.insert(n.clone(), fin.len()); fin.push((n.clone(), h.hashes[i])); remap.push(pos[n]); }
+        else if (i as i64) >= h.namesref as i64 { remap.push(pos[n]); }
+        else { let mut t = old[i].clone(); while newset.contains(&t) || pos.contains_key(&t) { t.push('_'); } fin.push((t, h.hashes[i])); remap.push(pos[n]); tombs.push(i); }
+    }
+    for i in 0..(h.namesref.max(0) as usize).min(remap.len()) { if !tombs.contains(&i) && remap[i] != i { return Err("export-data names moved".into()); } }
+    let mut nb = vec![]; for (t, hs) in &fin { nb.extend(fstr_bytes(t)); nb.extend(hs); }
+    let (a, c) = (fstr_bytes(&h.pkgname), fstr_bytes(&pkg)); let shift = c.len() as i64 - a.len() as i64;
+    let name_off_new = h.nameoff as i64 + shift; let delta_names = (old_end - h.nameoff) as i64 - nb.len() as i64;
+    let mut hdr = h.b[..h.pkgname_pos].to_vec(); hdr.extend(&c); hdr.extend(&h.b[h.pkgname_pos + a.len()..h.nameoff]);
+    let sh = |p: usize| (p as i64 + shift) as usize;
+    put_i32(&mut hdr, sh(h.name_pos), fin.len() as i32); put_i32(&mut hdr, sh(h.name_pos) + 4, name_off_new as i32);
+    let npos = sh(h.tail + 100); let mut p = sh(h.soft_pos);
+    while p + 4 <= name_off_new as usize {
+        let v = i32_at(&hdr, p)?;
+        if p == npos && v == old_cnt { put_i32(&mut hdr, p, fin.len() as i32); }
+        else if p != npos && (old_end as i64) <= v as i64 && (v as i64) < old_hdr as i64 { put_i32(&mut hdr, p, (v as i64 + shift - delta_names) as i32); }
+        p += 4;
+    }
+    let mut body = h.b[old_end..old_hdr].to_vec(); remap_body(&h, &mut body, &remap)?;
+    let used = hdr.len() + nb.len() + body.len();
+    if used > old_hdr { return Err("the new header does not fit".into()); }
+    let mut out = hdr; out.extend(nb); out.extend(body); out.extend(vec![0u8; old_hdr - used]);
+    Ok(Some(out))
+}

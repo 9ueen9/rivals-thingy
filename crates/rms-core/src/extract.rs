@@ -242,7 +242,32 @@ pub fn ensure_common(ctx: &Ctx, ch: &str) -> R<()> {
 pub fn ensure_hero(ctx: &Ctx, ch: &str) -> R<bool> {
     let fresh = ensure_hero_anims(ctx, ch)?;
     if let Err(e) = ensure_common(ctx, ch) { if e.contains("Cancelled") { return Err(e); } }
+    if let Err(e) = ensure_cues(ctx) { if e.contains("Cancelled") { return Err(e); } log(ctx.emit, &format!("Weapon cues: could not be read from the game ({e})"), "warn"); }
     Ok(fresh)
+}
+/// 2 = every file of Cues/WeaponCue, not only Cue_Weapon_Loop_*
+const CUES_VERSION: i64 = 2;
+fn cue_wanted(rel: &str) -> bool {
+    let segs: Vec<&str> = rel.split('/').collect();
+    segs.len() == 9 && segs[0] == "Marvel" && segs[1] == "Content" && segs[2] == "Marvel" && segs[3] == "Characters" && segs[4].len() == 4 && segs[4].bytes().all(|c| c.is_ascii_digit())
+        && segs[5].len() == 7 && segs[5].bytes().all(|c| c.is_ascii_digit()) && segs[6].eq_ignore_ascii_case("Cues") && segs[7].eq_ignore_ascii_case("WeaponCue") && is_ext(rel, &["uasset", "uexp"])
+}
+/// The weapon cue Blueprints of every skin of every hero (a few hundred small files, read once): in a match they show the skin's weapon.
+pub fn ensure_cues(ctx: &Ctx) -> R<()> {
+    let (cache, emit) = (ctx.cache, ctx.emit);
+    let st = match cache.read_stamp() { Some(s) if s.get("base").map_or(false, |b| b.truthy()) => s, _ => return Ok(()) };
+    if matches!(st.get("cues"), Some(V::Int(i)) if *i == CUES_VERSION) { return Ok(()); }
+    let containers = list_containers(&ctx.game_root, false);
+    if Some(signature(&containers).as_str()) != st.get("sig").and_then(|x| x.str()) { log(emit, "Weapon cues: not read - the game files changed since the last scan (press Rescan in Skin Swap)", "warn"); return Ok(()); }
+    let stage = cache.dir.parent().unwrap_or(Path::new(".")).join("stagew"); let _ = fs::remove_dir_all(&stage);
+    let r = extract_pass(ctx.cli, &containers, &stage, &["/Cues/WeaponCue/"], emit, ctx.cancelled, "Weapon cues", ctx.jobs);
+    if r.cancelled { let _ = fs::remove_dir_all(&stage); return Err("Cancelled.".into()); }
+    let mut fl = vec![]; walk_files(&stage, &mut fl); let mut n = 0;
+    for f in fl { let rel = norm(&f.strip_prefix(&stage).unwrap().to_string_lossy()); if !cue_wanted(&rel) { continue; } let dest = cache.dir.join(&rel); if let Some(d) = dest.parent() { let _ = fs::create_dir_all(d); } if fs::rename(&f, &dest).is_ok() { n += 1; } }
+    let _ = fs::remove_dir_all(&stage);
+    log(emit, &format!("Weapon cues read: {n} file(s)"), "dim");
+    let mut st2 = cache.read_stamp().unwrap_or(st); set(&mut st2, "cues", V::Int(CUES_VERSION)); cache.write_stamp(&st2);
+    Ok(())
 }
 pub fn ensure_hero_anims(ctx: &Ctx, ch: &str) -> R<bool> {
     let (cache, emit) = (ctx.cache, ctx.emit);

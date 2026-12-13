@@ -62,6 +62,15 @@ fn channels_answer_like_the_electron_handlers() {
     assert_eq!(app.handle("shell:side", "[10]"), "null"); assert_eq!(app.handle("layout:get", "[]"), "{\"side\":56}");
     assert_eq!(app.handle("shell:side", "[999]"), "null"); assert_eq!(app.handle("layout:get", "[]"), "{\"side\":208}");
     assert!(app.handle("settings:get", "{bad").contains("bad arguments"));
+    // Launch Game / Copy log channels
+    assert_eq!(app.handle("game:state", "[]"), "{\"running\":false,\"ready\":false}");
+    assert_eq!(app.handle("game:launch", "[]"), "{\"ok\":false,\"error\":\"Set the game folder in Settings first.\"}");
+    let g = base.join("game"); fs::create_dir_all(g.join("MarvelGame/Marvel/Content/Paks")).unwrap();
+    app.handle("settings:set", &V::Arr(vec![V::obj_of(vec![("gameRoot", V::s(&s(&g)))])]).dump());
+    assert_eq!(app.handle("game:state", "[]"), "{\"running\":false,\"ready\":true}");
+    assert_eq!(app.handle("game:launch", "[]"), "{\"ok\":false,\"error\":\"Could not tell if the game is from Steam, Epic or Loading Bay.\"}");
+    assert_eq!(fs::read_to_string(g.join("launch_record")).unwrap(), "0", "the launcher is skipped before the store is asked");
+    #[cfg(not(windows))] assert_eq!(app.handle("clipboard:write", "[\"text\"]"), "false");
     let _ = fs::remove_dir_all(&base);
 }
 

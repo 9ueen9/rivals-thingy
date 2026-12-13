@@ -81,7 +81,7 @@ fn mods_store(a: &[String], json: bool) {
         }
         "check" => { fail("FAKE_CHECK_FAIL"); println!("checked {name}: 1 package(s) read back"); }
         "overrides" => { match std::env::var("FAKE_OVERRIDES_FILE").ok().and_then(|f| fs::read_to_string(f).ok()) { Some(t) => print!("{t}"), None => println!("Overrides in {name}:\n  Game/Content/a.uasset  (Blueprint)\n    matches the game's current layout\n") } }
-        "copy" => { fail("FAKE_COPY_FAIL"); let to = flag("--to").unwrap_or_default(); let dst = Path::new(&to).join(&name); copy_tree(&store.join(&name), &dst); println!("copied {name}"); }
+        "copy" => { fail("FAKE_COPY_FAIL"); let to = flag("--to").unwrap_or_default(); let dst = Path::new(&to).join(&name); if dst.exists() && !a.iter().any(|x| x == "--overwrite") { eprintln!("error: {} is already there: pass --overwrite to write over it", dst.display()); std::process::exit(1); } let _ = fs::remove_dir_all(&dst); copy_tree(&store.join(&name), &dst); println!("copied {name}"); }   // like the real rivals-cli
         "rename" => { fail("FAKE_RENAME_FAIL"); let to = flag("--to").unwrap_or_default(); fs::rename(store.join(&name), store.join(&to)).unwrap(); println!("renamed {name} to {to}"); }
         "list" => {
             let mut names: Vec<String> = fs::read_dir(&store).map(|rd| rd.flatten().filter(|e| e.path().is_dir()).map(|e| e.file_name().to_string_lossy().to_string()).collect()).unwrap_or_default(); names.sort();

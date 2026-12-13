@@ -85,7 +85,7 @@ pub fn job_limit(speed: &str) -> usize {
 }
 #[cfg(not(windows))] fn total_ram() -> Option<u64> { let t = fs::read_to_string("/proc/meminfo").ok()?; let l = t.lines().find(|l| l.starts_with("MemTotal:"))?; Some(l.split_whitespace().nth(1)?.parse::<u64>().ok()? * 1024) }
 
-pub struct App { pub paths: Paths, tools_dir_: PathBuf, engine_dir_: PathBuf, pub emit: Arc<dyn Fn(&str, &str) + Send + Sync>, tab: Mutex<String>, side: Mutex<i64>, cli_ver: Mutex<std::collections::HashMap<String, String>>, lock: Mutex<Lock>, clis: Mutex<HashMap<String, Arc<Cli>>>, cancelled: Mutex<HashSet<String>>, pub me: Mutex<Weak<App>>, serial_gate: Mutex<()>, dialogs: Mutex<Option<DialogFn>> }
+pub struct App { pub paths: Paths, tools_dir_: PathBuf, engine_dir_: PathBuf, pub emit: Arc<dyn Fn(&str, &str) + Send + Sync>, tab: Mutex<String>, side: Mutex<i64>, cli_ver: Mutex<std::collections::HashMap<String, String>>, lock: Mutex<Lock>, clis: Mutex<HashMap<String, Arc<Cli>>>, cancelled: Mutex<HashSet<String>>, pub me: Mutex<Weak<App>>, serial_gate: Mutex<()>, dialogs: Mutex<Option<DialogFn>>, pub game: Mutex<crate::launcher::GameState> }
 
 /// what the shell gives the core to ask the person for a file or folder: (kind: "open" | "folder" | "save", options) -> { canceled, paths }
 pub type DialogFn = Arc<dyn Fn(&str, &V) -> V + Send + Sync>;
@@ -98,7 +98,7 @@ fn label(f: &str) -> &str { match f { "swapper" => "Skin Swap", "noimpact" => "N
 pub fn fmt_dur(ms: u128) -> String { let t = (ms as f64 / 1000.0).round() as u64; let (h, m, s) = (t / 3600, t % 3600 / 60, t % 60); if h > 0 { format!("{h}h {m}m {s}s") } else if m > 0 { format!("{m}m {s}s") } else { format!("{s}s") } }
 
 impl App {
-    pub fn new(paths: Paths, emit: Arc<dyn Fn(&str, &str) + Send + Sync>) -> App { let mut a = App { tools_dir_: PathBuf::new(), engine_dir_: PathBuf::new(), paths, emit, tab: Mutex::new(String::new()), side: Mutex::new(208), cli_ver: Mutex::new(Default::default()), lock: Mutex::new(Lock::default()), clis: Mutex::new(HashMap::new()), cancelled: Mutex::new(HashSet::new()), me: Mutex::new(Weak::new()), serial_gate: Mutex::new(()), dialogs: Mutex::new(None) }; a.tools_dir_ = a.find_tools_dir(); a.engine_dir_ = a.find_engine_dir(); a.apply_speed(); a }
+    pub fn new(paths: Paths, emit: Arc<dyn Fn(&str, &str) + Send + Sync>) -> App { let mut a = App { tools_dir_: PathBuf::new(), engine_dir_: PathBuf::new(), paths, emit, tab: Mutex::new(String::new()), side: Mutex::new(208), cli_ver: Mutex::new(Default::default()), lock: Mutex::new(Lock::default()), clis: Mutex::new(HashMap::new()), cancelled: Mutex::new(HashSet::new()), me: Mutex::new(Weak::new()), serial_gate: Mutex::new(()), dialogs: Mutex::new(None), game: Mutex::new(Default::default()) }; a.tools_dir_ = a.find_tools_dir(); a.engine_dir_ = a.find_engine_dir(); a.apply_speed(); a }
     /// the app as a shared handle (what the Tauri shell holds): lets a finished build start the follow-up check by itself
     pub fn new_arc(paths: Paths, emit: Arc<dyn Fn(&str, &str) + Send + Sync>) -> Arc<App> { let a = Arc::new(App::new(paths, emit)); *a.me.lock().unwrap() = Arc::downgrade(&a); a }
     pub fn user_dir(&self) -> &Path { &self.paths.data_dir }
@@ -295,7 +295,7 @@ impl App {
     /// the window closes: every running task is stopped
     pub fn stop_all(&self) { let names: Vec<String> = self.clis.lock().unwrap().keys().cloned().collect(); for n in names { self.request_cancel(&n); } }
     /// a few seconds after the window opened (main.js did-finish-load + 4s): the pages that check for a game update by themselves
-    pub fn start(self: &Arc<App>) { let um = self.clone(); std::thread::spawn(move || { std::thread::sleep(Duration::from_millis(3000)); let _ = crate::app_usmap::update(&um, false); }); let me = self.clone(); std::thread::spawn(move || { std::thread::sleep(Duration::from_millis(4000)); crate::app_noshake::on_start(&me); }); }
+    pub fn start(self: &Arc<App>) { crate::launcher::start_poll(self); let um = self.clone(); std::thread::spawn(move || { std::thread::sleep(Duration::from_millis(3000)); let _ = crate::app_usmap::update(&um, false); }); let me = self.clone(); std::thread::spawn(move || { std::thread::sleep(Duration::from_millis(4000)); crate::app_noshake::on_start(&me); }); }
     /// Refresh on a page: stops its running scan (never a build). -> { state: idle | stopped | build | other, by? }
     pub fn refresh_scan(&self, feature: &str) -> V {
         let (by, kind) = { let l = self.lock.lock().unwrap(); (l.by.clone(), l.kind.clone()) };
@@ -359,6 +359,9 @@ impl App {
             "env:get" => self.env(),
             "usmap:update" => crate::app_usmap::update(self, true)?,
             "view:bg" => V::Bool(true),
+            "game:state" => crate::launcher::state(self),
+            "game:launch" => crate::launcher::launch(self),
+            "clipboard:write" => V::Bool(crate::clipboard::write_text(a0.str().unwrap_or(""))),
             "scan:refresh" => self.refresh_scan(a0.str().unwrap_or("")),
             "cf:check" => self.cf_check(),
             "cf:last" => self.cf_last(),

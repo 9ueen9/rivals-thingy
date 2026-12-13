@@ -221,11 +221,12 @@ async function ensureHero(ctx, char) {
   try { await ensureCues(ctx); } catch (e) { if (/Cancelled/.test(e.message)) throw e; ctx.emit({ type: 'log', line: 'Weapon cues: could not be read from the game (' + (e && e.message || e) + ')', level: 'warn' }); }
   return r0;
 }
-/** the weapon cue Blueprints of every skin of every hero (a few hundred small files, read once): in a match they show the skin's weapon */
+/** the weapon cue Blueprints of every skin of every hero (a few hundred small files, read once): in a match they show the skin's weapon. 2 = every file of Cues/WeaponCue, not only Cue_Weapon_Loop_* */
+const CUES_VERSION = 2;
 async function ensureCues(ctx) {
   const { cli, gameRoot, cache, emit, cancelled } = ctx; const st = cache.readStamp(); if (!st || !st.base) return;
   const log = (line, level = '') => emit({ type: 'log', line, level });
-  if (st.cues) return;
+  if (st.cues === CUES_VERSION) return;
   const containers = listContainers(gameRoot); if (signature(containers) !== st.sig) { log('Weapon cues: not read - the game files changed since the last scan (press Rescan in Skin Swap)', 'warn'); return; }
   const stage = path.join(path.dirname(cache.dir), 'stagew'); fs.rmSync(stage, { recursive: true, force: true });
   const r = await extractPass({ cli, containers, out: stage, filters: ['/Cues/WeaponCue/'], emit, cancelled, label: 'Weapon cues', jobs: ctx.jobs });
@@ -233,12 +234,12 @@ async function ensureCues(ctx) {
   let n = 0;
   for (const f of walkFiles(stage)) {
     const rel = path.relative(stage, f).replace(/\\/g, '/');
-    if (!/^Marvel\/Content\/Marvel\/Characters\/\d{4}\/\d{7}\/Cues\/WeaponCue\/Cue_Weapon_Loop_[^/]+\.(uasset|uexp)$/i.test(rel)) continue;
+    if (!/^Marvel\/Content\/Marvel\/Characters\/\d{4}\/\d{7}\/Cues\/WeaponCue\/[^/]+\.(uasset|uexp)$/i.test(rel)) continue;
     const dest = path.join(cache.dir, rel); fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.renameSync(f, dest); n++;
   }
   fs.rmSync(stage, { recursive: true, force: true });
   log(`Weapon cues read: ${n} file(s)`, 'dim');
-  const st2 = cache.readStamp() || st; st2.cues = 1; cache.writeStamp(st2);
+  const st2 = cache.readStamp() || st; st2.cues = CUES_VERSION; cache.writeStamp(st2);
 }
 async function ensureHeroAnims(ctx, char) {
   const { cli, gameRoot, cache, emit, cancelled } = ctx; const log = (line, level = '') => emit({ type: 'log', line, level });

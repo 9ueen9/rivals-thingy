@@ -18,7 +18,9 @@ for (const f of fs.readdirSync(dir).filter(x => /\.uasset$/.test(x))) {
   assert.throws(() => C.rewriteAsset(b, x => x.split(stem).join(stem + '_much_longer_than_the_room_there_is'), x => x), /does not fit|moved/);
   n++;
 }
-assert.strictEqual(C.keyOfCue('Cue_Weapon_Loop_101401_102_BP'), '101401'); assert.strictEqual(C.keyOfCue('Cue_Weapon_Loop_1045101_BP'), 'hero'); assert.strictEqual(C.keyOfCue('Cue_Other'), null);
+assert.strictEqual(C.keyOfCue('Cue_Weapon_Loop_101401_102_BP', '1014'), 'Cue_Weapon_Loop_101401_BP'); assert.strictEqual(C.keyOfCue('Cue_Weapon_Loop_101401_BP', '1014'), 'Cue_Weapon_Loop_101401_BP');
+assert.strictEqual(C.keyOfCue('Cue_Weapon_Loop_1045101_BP', '1045'), C.keyOfCue('Cue_Weapon_Loop_1045800_BP', '1045')); assert.strictEqual(C.keyOfCue('Cue_Weapon_Loop_1045101_800_BP', '1045'), 'Cue_Weapon_Loop_HS_BP');
+assert.strictEqual(C.keyOfCue('Cue_Weapon_Fire_103301_300_BP', '1033'), 'Cue_Weapon_Fire_103301_BP'); assert.notStrictEqual(C.keyOfCue('Cue_Weapon_Fire_103301_BP', '1033'), C.keyOfCue('Cue_Weapon_Loop_103301_BP', '1033'));
 // pairing + no crash when the files cannot be rewritten
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cue-')), mk = (skin, stem) => { const d = path.join(tmp, 'Marvel/Content/Marvel/Characters/1045', '1045' + skin, 'Cues/WeaponCue'); fs.mkdirSync(d, { recursive: true }); fs.copyFileSync(path.join(dir, '104321_Ejection_Fwd_MT.uasset'), path.join(d, stem + '.uasset')); fs.writeFileSync(path.join(d, stem + '.uexp'), 'x'); };
 mk('001', 'Cue_Weapon_Loop_104501_BP'); mk('300', 'Cue_Weapon_Loop_104501_300_BP');

@@ -1,0 +1,18 @@
+C	1033	004	001	2
+L	warn	Weapon cues: Cue_Weapon_Loop_103311_004_BP: tag names differ (- / GameplayCue.Weapon.Loop.103311) - kept as the new skin has them
+L	ok	Weapon cues: Cue_Weapon_Loop_103311_BP <- skin 004 (Cue_Weapon_Loop_103311_004_BP), original kept as Cue_Weapon_Loop_103311_BQ
+L	warn	Weapon cues: Cue_Weapon_Loop_103312_004_BP: tag names differ (- / GameplayCue.Weapon.Loop.103312) - kept as the new skin has them
+L	ok	Weapon cues: Cue_Weapon_Loop_103312_BP <- skin 004 (Cue_Weapon_Loop_103312_004_BP), original kept as Cue_Weapon_Loop_103312_BQ
+L	dim	Weapon cues: 2 cue(s) of other skins now build on the original default cue
+F	Marvel/Content/Marvel/Characters/1033/1033001/Cues/WeaponCue/Cue_Weapon_Loop_103311_BP.uasset	6011	bef5aee0ffc5df6c
+F	Marvel/Content/Marvel/Characters/1033/1033001/Cues/WeaponCue/Cue_Weapon_Loop_103311_BP.uexp	4278	c3c2940efc29b67f
+F	Marvel/Content/Marvel/Characters/1033/1033001/Cues/WeaponCue/Cue_Weapon_Loop_103311_BQ.uasset	6011	8a1fd06d7110cc24
+F	Marvel/Content/Marvel/Characters/1033/1033001/Cues/WeaponCue/Cue_Weapon_Loop_103311_BQ.uexp	4278	c3c2940efc29b67f
+F	Marvel/Content/Marvel/Characters/1033/1033001/Cues/WeaponCue/Cue_Weapon_Loop_103312_BP.uasset	6011	1e63d81869dcd299
+F	Marvel/Content/Marvel/Characters/1033/1033001/Cues/WeaponCue/Cue_Weapon_Loop_103312_BP.uexp	4278	c3c2940efc29b67f
+F	Marvel/Content/Marvel/Characters/1033/1033001/Cues/WeaponCue/Cue_Weapon_Loop_103312_BQ.uasset	6011	aba29f2c90d95820
+F	Marvel/Content/Marvel/Characters/1033/1033001/Cues/WeaponCue/Cue_Weapon_Loop_103312_BQ.uexp	4278	c3c2940efc29b67f
+F	Marvel/Content/Marvel/Characters/1033/1033003/Cues/WeaponCue/Cue_Weapon_Loop_103311_003_BP.uasset	6011	b0b335b83a2aed62
+F	Marvel/Content/Marvel/Characters/1033/1033003/Cues/WeaponCue/Cue_Weapon_Loop_103311_003_BP.uexp	4278	c3c2940efc29b67f
+F	Marvel/Content/Marvel/Characters/1033/1033003/Cues/WeaponCue/Cue_Weapon_Loop_103312_003_BP.uasset	6011	bc110a53bc48c12f
+F	Marvel/Content/Marvel/Characters/1033/1033003/Cues/WeaponCue/Cue_Weapon_Loop_103312_003_BP.uexp	4278	c3c2940efc29b67f

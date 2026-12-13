@@ -136,8 +136,9 @@ L dim|pakchunk10-Windows: 1 package(s)
 L warn|1 animation package(s) failed to convert, for example: pakchunk0-Windows: Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Bad.uasset: could not convert
 L ok|Hero 1011: 12 animation/weapon file(s) read in Xs - kept the 3 with sounds (0 MB not stored)
 L dim|pakchunk0-Windows_1_P: 6 package(s)
+L dim|Weapon cues read: 0 file(s)
 D game-extract
-F game-extract/.mrswapper-stamp.json 151 efd2e8e07222cc56 {"sig":"d5c03aa4b346b36bc5ed1872bb203acfaea5ea72","base":true,"heroes":{"1011":true},"at":"X","pruned":1,"common":{"1011":true}}
+F game-extract/.mrswapper-stamp.json 160 8c22a22894e20540 {"sig":"d5c03aa4b346b36bc5ed1872bb203acfaea5ea72","base":true,"heroes":{"1011":true},"at":"X","pruned":1,"common":{"1011":true},"cues":2}
 D game-extract/Marvel
 D game-extract/Marvel/Content
 D game-extract/Marvel/Content/Marvel
@@ -198,7 +199,7 @@ F game-extract/Marvel/Content/Marvel/Characters/Common/Fx/1011/Skins/Odd.uexp 83
 ## hero 1011 1
 = {"fresh":false}
 D game-extract
-F game-extract/.mrswapper-stamp.json 151 efd2e8e07222cc56 {"sig":"d5c03aa4b346b36bc5ed1872bb203acfaea5ea72","base":true,"heroes":{"1011":true},"at":"X","pruned":1,"common":{"1011":true}}
+F game-extract/.mrswapper-stamp.json 160 8c22a22894e20540 {"sig":"d5c03aa4b346b36bc5ed1872bb203acfaea5ea72","base":true,"heroes":{"1011":true},"at":"X","pruned":1,"common":{"1011":true},"cues":2}
 D game-extract/Marvel
 D game-extract/Marvel/Content
 D game-extract/Marvel/Content/Marvel
@@ -265,7 +266,7 @@ L warn|1 animation package(s) failed to convert, for example: pakchunk2-Windows:
 L ok|Hero 1012: 12 animation/weapon file(s) read in Xs - kept the 3 with sounds (0 MB not stored)
 L dim|pakchunk2-Windows: 6 package(s)
 D game-extract
-F game-extract/.mrswapper-stamp.json 175 2e9185c8155e30f6 {"sig":"d5c03aa4b346b36bc5ed1872bb203acfaea5ea72","base":true,"heroes":{"1011":true,"1012":true},"at":"X","pruned":1,"common":{"1011":true,"1012":true}}
+F game-extract/.mrswapper-stamp.json 184 7be7c051fac55ae0 {"sig":"d5c03aa4b346b36bc5ed1872bb203acfaea5ea72","base":true,"heroes":{"1011":true,"1012":true},"at":"X","pruned":1,"common":{"1011":true,"1012":true},"cues":2}
 D game-extract/Marvel
 D game-extract/Marvel/Content
 D game-extract/Marvel/Content/Marvel
@@ -398,8 +399,9 @@ L dim|pakchunk10-Windows: 1 package(s)
 L warn|1 animation package(s) failed to convert, for example: pakchunk0-Windows: Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Bad.uasset: could not convert
 L ok|Hero 1011: 12 animation/weapon file(s) read in Xs - kept the 3 with sounds (0 MB not stored)
 L dim|pakchunk0-Windows_1_P: 6 package(s)
+L dim|Weapon cues read: 0 file(s)
 D game-extract
-F game-extract/.mrswapper-stamp.json 151 7e56ea2ad98106ce {"sig":"d5c03aa4b346b36bc5ed1872bb203acfaea5ea72","base":true,"pruned":1,"heroes":{"1011":true},"at":"X","common":{"1011":true}}
+F game-extract/.mrswapper-stamp.json 160 754db589c6d14468 {"sig":"d5c03aa4b346b36bc5ed1872bb203acfaea5ea72","base":true,"pruned":1,"heroes":{"1011":true},"at":"X","common":{"1011":true},"cues":2}
 D game-extract/Marvel
 D game-extract/Marvel/Content
 D game-extract/Marvel/Content/Marvel
@@ -560,8 +562,9 @@ L dim|pakchunk10-Windows: 1 package(s)
 L warn|1 animation package(s) failed to convert, for example: pakchunk0-Windows: Marvel/Content/Marvel/Characters/1011/1011001/Animations/10111_Bad.uasset: could not convert
 L ok|Hero 1011: 12 animation/weapon file(s) read in Xs - kept the 3 with sounds (0 MB not stored)
 L dim|pakchunk0-Windows_1_P: 6 package(s)
+L dim|Weapon cues read: 0 file(s)
 D game-extract
-F game-extract/.mrswapper-stamp.json 151 9d5bed56f250c254 {"sig":"91f7dc85507e409609edf96fe44909eecd9b5c9d","base":true,"pruned":1,"heroes":{"1011":true},"at":"X","common":{"1011":true}}
+F game-extract/.mrswapper-stamp.json 160 fda5f359ed80eca2 {"sig":"91f7dc85507e409609edf96fe44909eecd9b5c9d","base":true,"pruned":1,"heroes":{"1011":true},"at":"X","common":{"1011":true},"cues":2}
 D game-extract/Marvel
 D game-extract/Marvel/Content
 D game-extract/Marvel/Content/Marvel

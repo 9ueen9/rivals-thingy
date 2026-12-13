@@ -260,6 +260,8 @@ fn run_sweep(app: &App, cli: &Cli, g: &ni::Group, p: &mut Part, expected_all: &H
 #[allow(clippy::too_many_arguments)]
 pub fn build(app: &App, cli: &Cli, selected: &[String], all: &[String], final_name: &str, keep_backup: bool, bdir: &str, verify: bool, obfuscate: bool, path_of: &dyn Fn(&str) -> String) -> Result<V, String> {
     let stage = install::staging_name(final_name);
+    // an unfinished build must never stay in ~mods: a failed install removes it
+    let drop_stage = |app: &App, cli: &Cli| { if install::mod_exists(cli, &stage) { let d = run(cli, &["mods", "delete", &stage], false); if d.error.is_empty() { log(app, &format!("The unfinished build {stage} was removed from ~mods."), "dim"); } else { log(app, &format!("could not remove the unfinished build {stage}: {}", d.error), "warn"); } } };
     let (mut swept, mut edits, mut untouched) = (0i64, 0i64, 0i64); let mut failed: Vec<(String, String)> = vec![]; let mut nochange: Vec<String> = vec![];
     let mut verified: V = V::Null; let mut extra: Vec<(&str, V)> = vec![]; let mut ok = false; let mut fin = final_name.to_string();
     let result = |ok: bool, swept: i64, edits: i64, failed: &Vec<(String, String)>, untouched: i64, fin: &str, verified: &V, nochange: &Vec<String>, extra: &Vec<(&str, V)>| {
@@ -326,12 +328,12 @@ pub fn build(app: &App, cli: &Cli, selected: &[String], all: &[String], final_na
     if install::mod_exists(cli, final_name) {
         if keep_backup && !bdir.is_empty() {
             let _ = fs::create_dir_all(bdir);
-            let b = run(cli, &["mods", "copy", final_name, "--to", &sep_dir(bdir)], false);
-            if !b.error.is_empty() { log(app, &format!("backup failed: {} - the old mod was left in place", b.error), "err"); return Ok(result(ok, swept, edits, &failed, untouched, &fin, &verified, &nochange, &extra)); }
+            let b = run(cli, &["mods", "copy", final_name, "--to", &sep_dir(bdir), "--overwrite"], false);   // an older backup of the same mod is replaced by this newer one
+            if !b.error.is_empty() { log(app, &format!("backup failed: {} - the old mod was left in place", b.error), "err"); drop_stage(app, cli); return Ok(result(ok, swept, edits, &failed, untouched, &fin, &verified, &nochange, &extra)); }
             log(app, &format!("old mod backed up to {bdir}"), "dim");
         }
         let d = run(cli, &["mods", "delete", final_name], false);
-        if !d.error.is_empty() { log(app, &format!("could not remove the old mod: {}", d.error), "err"); return Ok(result(ok, swept, edits, &failed, untouched, &fin, &verified, &nochange, &extra)); }
+        if !d.error.is_empty() { log(app, &format!("could not remove the old mod: {}", d.error), "err"); drop_stage(app, cli); return Ok(result(ok, swept, edits, &failed, untouched, &fin, &verified, &nochange, &extra)); }
     }
     let rn = run(cli, &["mods", "rename", &stage, "--to", final_name], false);
     if !rn.error.is_empty() { log(app, &format!("rename failed: {}. The new mod is installed as \"{stage}\".", rn.error), "err"); fin = stage.clone(); ok = true; return Ok(result(ok, swept, edits, &failed, untouched, &fin, &verified, &nochange, &extra)); }
