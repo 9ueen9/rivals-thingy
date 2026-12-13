@@ -1,6 +1,6 @@
 Rivals Mods Suite weapon sweep (T.1)
-Heroes with cue packages in the game: 3; with Cues/WeaponCue: 2
-Heroes without Cues/WeaponCue (the weapon cue step has nothing to copy for them): 1099 (SkillCue 4)
+Heroes with cue packages in the game: 5; with Cues/WeaponCue: 2
+Heroes without Cues/WeaponCue (the weapon cue step has nothing to copy for them): 1096 (1096/WeaponCue 1), 1097 (Weapon 3), 1099 (SkillCue 4)
 
 == Hero 1033 ==
 Cue folders: SkillCue 1, WeaponCue 6
@@ -16,6 +16,17 @@ Builds on (read from the game files):
   003 Cue_Weapon_Loop_103312_003_BP -> 001 Cue_Weapon_Loop_103312_BP
   004 Cue_Weapon_Loop_103311_004_BP -> 001 Cue_Weapon_Loop_103311_BP
   004 Cue_Weapon_Loop_103312_004_BP -> 003 Cue_Weapon_Loop_103312_003_BP
+
+== Hero 1096 ==
+Cue folders: 1096/WeaponCue 1
+Other cue folders with "weapon" in the name (not copied by the weapon cue step):
+  1096/WeaponCue (skin 001): Cue_Hand_BP
+
+== Hero 1097 ==
+Cue folders: Weapon 3
+Other cue folders with "weapon" in the name (not copied by the weapon cue step):
+  Weapon (skin 001): Cue_Gun_Loop_BP
+  Weapon (skin 301): Cue_Gun_Fire_301_BP, Cue_Gun_Loop_301_BP
 
 == Hero 1098 ==
 Cue folders: WeaponCue 1

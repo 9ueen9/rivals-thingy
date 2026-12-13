@@ -9,7 +9,7 @@ use crate::pkg::Pkg;
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 
-pub const SWEEP_VERSION: i64 = 1;
+pub const SWEEP_VERSION: i64 = 2;
 const GAME: &str = "/Game/Marvel/Characters/";
 
 /// a package of a hero's skin folder: (hero, skin, what follows the skin folder, without the extension)
@@ -104,6 +104,9 @@ pub fn build(cues: &[String], weapons: &[String], vanilla: Option<&Path>, versio
                 } else { l2.push("Builds on: weapon cue files not read yet".to_string()); }
             }
         }
+        let mut other: Vec<String> = vec![];                                    // cue folders named like a weapon that the weapon cue step does not touch
+        for (s, fs) in &d.skins { for (f, stems) in fs { if f != "WeaponCue" && f.to_lowercase().contains("weapon") { let mut v = stems.clone(); v.sort(); other.push(format!("  {f} (skin {s}): {}", v.join(", "))); } } }
+        if !other.is_empty() { l2.push("Other cue folders with \"weapon\" in the name (not copied by the weapon cue step):".to_string()); l2.extend(other); }
         if l2.iter().any(|x| x.contains('!')) { flagged += 1; }
         l.push(String::new()); l.push(format!("== Hero {h} ==")); l.extend(l2);
     }

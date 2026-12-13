@@ -7,6 +7,10 @@
 /Game/Marvel/Characters/1045/1045001/Cues/SkillCue/Cue_Skill_X_BP
 /Game/Marvel/Characters/1098/1098301/Cues/WeaponCue/Cue_Weapon_Loop_109801_301_BP
 /Game/Marvel/Characters/1098/1098301/Cues/WeaponCue/Cue_Weapon_Loop_109801_301_BP.uasset
+/Game/Marvel/Characters/1097/1097001/Cues/Weapon/Cue_Gun_Loop_BP
+/Game/Marvel/Characters/1097/1097301/Cues/Weapon/Cue_Gun_Loop_301_BP
+/Game/Marvel/Characters/1097/1097301/Cues/Weapon/Cue_Gun_Fire_301_BP
+/Game/Marvel/Characters/1096/1096001/Cues/1096/WeaponCue/Cue_Hand_BP
 /Game/Marvel/Characters/Common/Cues/Misc_BP
 /Game/Marvel/Characters/1043/1044001/Cues/Bad
 Marvel/Content/Marvel/Characters/1099/1099002/Cues/SkillCue/Cue_Skill_R_BP

@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path');
 const { parse, keyOfCue, listCues } = require('./cuecopy');
 
-const SWEEP_VERSION = 1;
+const SWEEP_VERSION = 2;
 const RX = /\/Characters\/(\d{4})\/(\d{4})(\d{3})\/(.+)$/;
 const GAME = '/Game/Marvel/Characters/';
 
@@ -77,6 +77,9 @@ function build({ cues, weapons, vanilla, version }) {
         } else L2.push('Builds on: weapon cue files not read yet');
       }
     }
+    const other = [];                                                      // cue folders named like a weapon that the weapon cue step does not touch (e.g. Weapon, Weapons, 1011/WeaponCue)
+    for (const s of skins) for (const [f, stems] of [...d.skins.get(s)].sort((a, b) => num(a[0], b[0]))) if (f !== 'WeaponCue' && /weapon/i.test(f)) other.push(`  ${f} (skin ${s}): ${stems.slice().sort(num).join(', ')}`);
+    if (other.length) { L2.push('Other cue folders with "weapon" in the name (not copied by the weapon cue step):'); L2.push(...other); }
     if (L2.some(x => x.includes('!'))) flagged++;
     L.push(''); L.push(`== Hero ${h} ==`); L.push(...L2);
   }
