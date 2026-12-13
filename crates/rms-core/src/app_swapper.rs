@@ -354,7 +354,11 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
     if r_ok {                                  // the weapon in a match comes from per-skin cue Blueprints, which the engine does not touch
         let blueprints = game && !off("child") && !flag(&parts, "test");
         if !blueprints { log(app, &format!("Weapon cues: not copied ({})", if !game { "the Blueprint source is a folder, not the game" } else { "the Blueprints option is off or this is a test build" }), "dim"); }
-        else { let mut lg = |l: &str, lv: &str| log(app, l, lv); crate::cuecopy::swap_weapon_cues(Path::new(&vanilla_dir(app)), Path::new(&r_out), &ch, &new_skin, &target, &mut lg); }
+        else {
+            let mut lg = |l: &str, lv: &str| log(app, l, lv); crate::cuecopy::swap_weapon_cues(Path::new(&vanilla_dir(app)), Path::new(&r_out), &ch, &new_skin, &target, &mut lg);
+            // once per game version: a per-hero list of the weapon files (MRSwapperData/weapon-sweep.txt), for checking
+            match app.make_cli(F) { Ok(c) => { if let Err(e) = crate::weaponsweep::ensure(&c, &cache(app), &app.paths.version, &mut lg) { log(app, &format!("Weapon sweep: not written ({e})"), "dim"); } } Err(e) => log(app, &format!("Weapon sweep: not written ({e})"), "dim") }
+        }
     }
     if r_ok {                                  // No Shake has priority: drop any package it also changes from the swap
         let keys: HashSet<String> = u::read_manifest(&app.user_dir().join("noshake-manifest.json")).into_iter().collect();

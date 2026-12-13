@@ -334,6 +334,8 @@ function register(h) {
       if (r.ok && loadSettings().source === 'game' && !(a.parts && (a.parts.child === false || a.parts.test))) {   // the weapon in a match comes from per-skin cue Blueprints, which the engine does not touch
         try { require('../../lib/cuecopy').swapWeaponCues({ vanilla: vanillaDir(), out: r.out, char: String(a.char), S: String(a.newSkin), D: String(a.target || '001'), log }); }
         catch (e) { log('Weapon cues: skipped (' + (e && e.message || e) + ')', 'warn'); }
+        try { await require('../../lib/weaponsweep').ensure({ cli: C.makeCli(F), cache: cache(), version: appVer, log }); }       // once per game version: a per-hero list of the weapon files, for checking
+        catch (e) { log('Weapon sweep: not written (' + (e && e.message || e) + ')', 'dim'); }
       }
       if (r.ok) {                                  // No Shake has priority: drop any package it also changes from the swap
         const ov = pruneOverlap(r.out, readManifest(path.join(U(), 'noshake-manifest.json')));

@@ -9,6 +9,7 @@ pub mod rx;
 pub mod pkg;
 pub mod swap;
 pub mod cuecopy;
+pub mod weaponsweep;
 pub mod json;
 pub mod tables;
 pub mod bridge;

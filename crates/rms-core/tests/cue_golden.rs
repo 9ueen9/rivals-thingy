@@ -1,6 +1,7 @@
 //! The weapon-cue copy (cuecopy.rs) must equal the JS version (app/lib/cuecopy.js): same files, same bytes, same log lines.
 //! tests/cues/<scenario>/golden.txt is written by `node test/gen-cue-golden.js` from the synthetic packages in tests/cues/<scenario>/vanilla.
 use rms_core::cuecopy::swap_weapon_cues;
+use rms_core::weaponsweep;
 use std::fs;
 use std::path::Path;
 
@@ -28,6 +29,10 @@ fn matches_the_js_version() {
         let want: Vec<String> = golden.lines().map(String::from).collect();
         assert_eq!(got, want, "scenario {name}");
         let _ = fs::remove_dir_all(&out); scenarios += 1; let _ = &mut lines;
+        // the sweep report (lib/weaponsweep.js) over the same files
+        let list = |f: &str| -> Vec<String> { fs::read_to_string(sc.join(f)).unwrap().lines().filter(|l| !l.is_empty()).map(String::from).collect() };
+        let report = weaponsweep::build(&list("cues.txt"), &list("weapons.txt"), Some(&sc.join("vanilla")), "T.1");
+        assert_eq!(report, fs::read_to_string(sc.join("sweep.txt")).unwrap(), "sweep report of scenario {name}");
     }
     assert!(scenarios >= 4);
 }

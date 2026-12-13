@@ -1,0 +1,27 @@
+Rivals Mods Suite weapon sweep (T.1)
+Heroes with cue packages in the game: 3; with Cues/WeaponCue: 2
+Heroes without Cues/WeaponCue (the weapon cue step has nothing to copy for them): 1099 (SkillCue 4)
+
+== Hero 1014 ==
+Cue folders: SkillCue 1, WeaponCue 3
+Weapons folder: 2 package(s) in skin(s) 001, 301
+WeaponCue per skin:
+  001: Cue_Weapon_Loop_101401_BP
+  300: Cue_Weapon_Loop_101401_BP
+  301: Cue_Weapon_Loop_101401_BP
+Builds on (read from the game files):
+  001 Cue_Weapon_Loop_101401_BP (no parent cue)
+  300 Cue_Weapon_Loop_101401_BP -> 001 Cue_Weapon_Loop_101401_BP  ! same short name as the cue it builds on
+  301 Cue_Weapon_Loop_101401_BP -> 001 Cue_Weapon_Loop_101401_BP  ! same short name as the cue it builds on
+
+== Hero 1098 ==
+Cue folders: WeaponCue 1
+WeaponCue per skin:
+  301: Cue_Weapon_Loop_109801_301_BP
+  ! skin 001 has no weapon cue of its own: a swap onto the default skin changes nothing here
+Builds on: weapon cue files not read yet
+
+== Hero 1099 ==
+Cue folders: SkillCue 4
+
+Flagged heroes (a line with "!"): 2

@@ -1,0 +1,4 @@
+/Game/Marvel/Characters/1033/1033001/Weapons/W_Gun_BP
+/Game/Marvel/Characters/1033/1033301/Weapons/W_Gun_301_BP
+/Game/Marvel/Characters/1033/1033301/Weapons/W_Gun_301_BP.uexp
+/Game/Marvel/Characters/1033/1033001/Animations/NotAWeapon

@@ -1,0 +1,12 @@
+/Game/Marvel/Characters/1014/1014001/Cues/WeaponCue/Cue_Weapon_Loop_101401_BP
+/Game/Marvel/Characters/1014/1014300/Cues/WeaponCue/Cue_Weapon_Loop_101401_BP
+/Game/Marvel/Characters/1014/1014301/Cues/WeaponCue/Cue_Weapon_Loop_101401_BP
+/Game/Marvel/Characters/1099/1099001/Cues/SkillCue/Cue_Skill_Q_BP
+/Game/Marvel/Characters/1099/1099001/Cues/SkillCue/Cue_Skill_E_BP.uasset
+/Game/Marvel/Characters/1099/1099301/Cues/SkillCue/Cue_Skill_Q_301_BP
+/Game/Marvel/Characters/1014/1014001/Cues/SkillCue/Cue_Skill_X_BP
+/Game/Marvel/Characters/1098/1098301/Cues/WeaponCue/Cue_Weapon_Loop_109801_301_BP
+/Game/Marvel/Characters/1098/1098301/Cues/WeaponCue/Cue_Weapon_Loop_109801_301_BP.uasset
+/Game/Marvel/Characters/Common/Cues/Misc_BP
+/Game/Marvel/Characters/1043/1044001/Cues/Bad
+Marvel/Content/Marvel/Characters/1099/1099002/Cues/SkillCue/Cue_Skill_R_BP

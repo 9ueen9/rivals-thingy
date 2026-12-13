@@ -57,6 +57,14 @@ if (require.main === module) {
     const out = fs.mkdtempSync(path.join(require('os').tmpdir(), 'cueg-')), logs = [];
     const r = C.swapWeaponCues({ vanilla: root, out, char: sc.char, S: sc.S, D: sc.D, log: (l, lv) => logs.push(`L\t${lv || ''}\t${l}`) });
     fs.writeFileSync(path.join(dest, name, 'golden.txt'), [`C\t${sc.char}\t${sc.S}\t${sc.D}\t${r.n}`, ...logs, ...tree(out)].join('\n') + '\n');
+    // the sweep report (weaponsweep.js): the package lists rivals-cli would give (every cue file of the scenario + other cue folders, another hero, noise) and what the report says
+    const WS = require('../app/lib/weaponsweep.js'), cues = [], c = sc.char;
+    for (const f of tree(root).filter(l => /^F\t.*\.uasset\t/.test(l)).map(l => l.split('\t')[1])) { const m = /Characters\/(\d{4})\/\d{4}(\d{3})\/Cues\/WeaponCue\/([^/]+)\.uasset$/.exec(f); if (m) cues.push(pk(m[1], m[2], m[3])); }
+    cues.push(`${G}1099/1099001/Cues/SkillCue/Cue_Skill_Q_BP`, `${G}1099/1099001/Cues/SkillCue/Cue_Skill_E_BP.uasset`, `${G}1099/1099301/Cues/SkillCue/Cue_Skill_Q_301_BP`, `${G}${c}/${c}001/Cues/SkillCue/Cue_Skill_X_BP`,
+      `${G}1098/1098301/Cues/WeaponCue/Cue_Weapon_Loop_109801_301_BP`, `${G}1098/1098301/Cues/WeaponCue/Cue_Weapon_Loop_109801_301_BP.uasset`, `${G}Common/Cues/Misc_BP`, `${G}1043/1044001/Cues/Bad`, 'Marvel/Content/Marvel/Characters/1099/1099002/Cues/SkillCue/Cue_Skill_R_BP');
+    const weapons = [`${G}${c}/${c}001/Weapons/W_Gun_BP`, `${G}${c}/${c}301/Weapons/W_Gun_301_BP`, `${G}${c}/${c}301/Weapons/W_Gun_301_BP.uexp`, `${G}${c}/${c}001/Animations/NotAWeapon`];
+    fs.writeFileSync(path.join(dest, name, 'cues.txt'), cues.join('\n') + '\n'); fs.writeFileSync(path.join(dest, name, 'weapons.txt'), weapons.join('\n') + '\n');
+    fs.writeFileSync(path.join(dest, name, 'sweep.txt'), WS.build({ cues, weapons, vanilla: root, version: 'T.1' }));
     console.log(name, r.n, 'cues,', tree(out).length, 'files');
   }
 }

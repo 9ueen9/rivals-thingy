@@ -38,6 +38,8 @@ jobs:
       - run: node test/run-tests.js
       - run: node test/noshake/edit-tests.js
       - run: node test/ni-edit-test.js
+      - run: node test/cuecopy-test.js
+      - run: node test/weaponsweep-test.js
   tauri-app:
     name: Tauri app (Windows)
     runs-on: windows-latest
