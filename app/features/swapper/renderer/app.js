@@ -105,11 +105,17 @@ const PREV_KEY = 'swPrevLogs';
 S.prev = (() => { try { return JSON.parse(sessionStorage.getItem(PREV_KEY)) || []; } catch { return []; } })(); S.view = -1;
 const savePrev = () => { try { sessionStorage.setItem(PREV_KEY, JSON.stringify(S.prev)); } catch { } };
 function paintPrev() {
-  const sel = $('#prev-logs'); sel.hidden = !S.prev.length;
+  const sel = $('#prev-logs'); sel.hidden = !S.prev.length; $('#btn-copyall').hidden = !S.prev.length;
   sel.innerHTML = '<option value="-1">This build</option>' + S.prev.map((p, i) => `<option value="${i}">${esc(p.title)}</option>`).join(''); sel.value = String(S.view);
 }
 function showLog(lines) { const box = $('#log'); box.innerHTML = lines.map((l, i) => `<div class="ll ${classify(l)}"><span class="n">${i + 1}</span><span>${esc(l)}</span></div>`).join(''); box.scrollTop = 0; }
 function viewLog(i) { S.view = i; if (i < 0) { showLog(S.log); $('#log').scrollTop = $('#log').scrollHeight; } else showLog(S.prev[i].lines); paintPrev(); }
+// every build of this session in one text, oldest first, each under its own heading
+function allLogsText() {
+  const parts = S.prev.slice().reverse().map(p => `===== ${p.title} =====\n${p.lines.join('\n')}`);
+  if (S.log.length) parts.push(`===== This build =====\n${S.log.join('\n')}`);
+  return parts.join('\n\n');
+}
 const viewedLines = () => S.view >= 0 && S.prev[S.view] ? S.prev[S.view].lines : S.log;
 function archiveLog() {
   if (!S.log.length) return; const t = new Date(), hh = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
@@ -703,6 +709,7 @@ document.addEventListener('click', async ev => {
     case 'btn-logsize': return toggleLogTall();
     case 'btn-out-browse': return pickOut();
     case 'btn-copy': copyText(viewedLines().join('\n'), $('#btn-copy')).then(ok => toast(ok ? 'Log copied' : 'Could not copy the log')); return;
+    case 'btn-copyall': copyText(allLogsText(), $('#btn-copyall')).then(ok => toast(ok ? `Copied the logs of ${S.prev.length + (S.log.length ? 1 : 0)} builds` : 'Could not copy the logs')); return;
     case 'empty-rescan': return refresh();
     case 'empty-pick': { const p = await api.pickFolder('Folder with the vanilla Blueprint files (searched recursively)', S.cfg.vanilla); if (p) { await save({ vanilla: p, hero: '', skin: '' }); await rescan(false, false); } return; }
   }
