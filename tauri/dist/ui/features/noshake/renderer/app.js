@@ -166,11 +166,14 @@ $('#heroes').addEventListener('click', e => {
   const r = e.target.closest('.hero'); if (r) { S.hero = r.dataset.hero; renderHeroes(); renderPlan(); seeHero(S.hero); setTimeout(renderHeroes, 0); }
 });
 const setKeep = (p) => { api.toggle(p); };
+// every ability that has a CameraInterp is on by itself: that is the whole hero, so the list says "All abilities" (the abilities the game adds later follow, as with the hero switch)
+const allOwn = h => { const l = h.abilities.filter(a => a.counts && a.counts.interp); return l.length > 0 && l.every(a => a.zeroOwn); };
+function promoteHero(h) { if (h.zeroInterp || !allOwn(h)) return; h.zeroInterp = true; for (const a of h.abilities) { a.zeroOwn = false; a.zeroInterp = true; } setKeep({ interpHero: h.hero, keep: true }); }
 $('#plan').addEventListener('click', e => {
   const kc = e.target.closest('[data-keep]'); if (kc) { const h0 = S.plan.heroes.find(h => h.abilities.some(x => x.key === kc.dataset.keep)); const a = h0.abilities.find(x => x.key === kc.dataset.keep);
     if (h0.zeroInterp && !a.zeroOwn) { h0.zeroInterp = false; for (const x of h0.abilities) { x.zeroOwn = !!(x.counts && x.counts.interp) && x !== a; x.zeroInterp = x.zeroOwn; } setKeep({ interpHeroExcept: { hero: h0.hero, except: a.key } }); renderAll(); return; }
-    a.zeroOwn = !a.zeroOwn; a.zeroInterp = a.zeroOwn; setKeep({ interpAbility: a.key, keep: a.zeroOwn }); renderAll(); return; }
-  const kh = e.target.closest('[data-keephero]'); if (kh) { const h = S.plan.heroes.find(x => x.hero === kh.dataset.keephero); h.zeroInterp = !h.zeroInterp; for (const a of h.abilities) { if (!h.zeroInterp) a.zeroOwn = false; a.zeroInterp = h.zeroInterp || a.zeroOwn; } setKeep({ interpHero: h.hero, keep: h.zeroInterp }); renderAll(); return; }
+    a.zeroOwn = !a.zeroOwn; a.zeroInterp = a.zeroOwn; setKeep({ interpAbility: a.key, keep: a.zeroOwn }); promoteHero(h0); renderAll(); return; }
+  const kh = e.target.closest('[data-keephero]'); if (kh) { const h = S.plan.heroes.find(x => x.hero === kh.dataset.keephero); h.zeroInterp = !h.zeroInterp; for (const a of h.abilities) { a.zeroOwn = false; a.zeroInterp = h.zeroInterp; } setKeep({ interpHero: h.hero, keep: h.zeroInterp }); renderAll(); return; }
   const sw = e.target.closest('[data-asw]'); if (sw) { const a = S.plan.heroes.flatMap(h => h.abilities).find(x => x.key === sw.dataset.asw); a.on = sw.checked; api.toggle({ ability: a.key, on: a.on }); heroFollows(S.plan.heroes.find(h => h.abilities.includes(a))); renderHeroes(); renderPlan(); renderSummary(); return; }
   if (e.target.closest('[data-more]')) { const row = e.target.closest('.ab'); row.classList.toggle('open'); const k = row.dataset.ab; row.classList.contains('open') ? S.open.add(k) : S.open.delete(k); return; }
   const all = e.target.closest('[data-all]'); if (all) {
@@ -203,8 +206,8 @@ document.getElementById('btn-stop').addEventListener('click', () => { api.cancel
 $('#keep-hero').addEventListener('change', renderKeep);
 $('#keep-add').addEventListener('click', () => {
   const h = S.plan && S.plan.heroes.find(x => x.hero === $('#keep-hero').value); if (!h) return; const v = $('#keep-ab').value;
-  if (v === '*') { h.zeroInterp = true; for (const a of h.abilities) a.zeroInterp = true; setKeep({ interpHero: h.hero, keep: true }); }
-  else { const a = h.abilities.find(x => x.key === v); if (!a) return; a.zeroOwn = a.zeroInterp = true; setKeep({ interpAbility: a.key, keep: true }); }
+  if (v === '*') { h.zeroInterp = true; for (const a of h.abilities) { a.zeroOwn = false; a.zeroInterp = true; } setKeep({ interpHero: h.hero, keep: true }); }
+  else { const a = h.abilities.find(x => x.key === v); if (!a) return; a.zeroOwn = a.zeroInterp = true; setKeep({ interpAbility: a.key, keep: true }); promoteHero(h); }
   S.hero = h.hero; renderAll(); refreshStatusSoon();
 });
 $('#keep-list').addEventListener('click', e => {

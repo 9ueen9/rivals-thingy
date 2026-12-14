@@ -62,6 +62,9 @@ fn noshake_flow() {
     call("ns:toggle", "[{\"heroes\":[\"1011\"],\"on\":true,\"withAbilities\":true}]");
     let set = app.load_settings(); assert_eq!(set.get("nsHeroOff").unwrap().dump(), "[]"); assert_eq!(set.get("nsOff").unwrap().dump(), "[]");
     call("ns:toggle", "[{\"ability\":\"1011/101122\",\"on\":false}]");
+    // the hero as a whole replaces its single abilities on the CameraInterp list (all of them on = "All abilities")
+    call("ns:toggle", "[{\"interpAbility\":\"1011/101122\",\"keep\":true}]"); assert_eq!(app.load_settings().get("nsInterpZero").unwrap().dump(), "[\"1011/101122\"]");
+    call("ns:toggle", "[{\"interpHero\":\"1011\",\"keep\":true}]"); assert_eq!(app.load_settings().get("nsInterpZero").unwrap().dump(), "[]", "single abilities go into the hero entry"); assert_eq!(app.load_settings().get("nsInterpHeroZero").unwrap().dump(), "[\"1011\"]"); call("ns:toggle", "[{\"interpHero\":\"1011\",\"keep\":false}]");
     call("ns:toggle", "[{\"interpHero\":\"1011\",\"keep\":true}]"); assert_eq!(app.load_settings().get("nsInterpHeroZero").unwrap().dump(), "[\"1011\"]"); call("ns:toggle", "[{\"interpHero\":\"1011\",\"keep\":false}]"); assert_eq!(app.load_settings().get("nsInterpHeroZero").unwrap().dump(), "[]");
     let r = call("ns:state", "[]"); let ab = &r.get("plan").unwrap().get("heroes").unwrap().arr()[0].get("abilities").unwrap().arr()[2]; assert!(!bs(ab, "on"));
 

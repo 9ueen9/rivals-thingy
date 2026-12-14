@@ -622,7 +622,7 @@ fn ns_toggle(app: &App, p: &V) {
     let mut ko = strs_of(s.get("nsInterpZero")); let mut kh = strs_of(s.get("nsInterpHeroZero")); let keep = flag(p, "keep");     // CameraInterp exclusion list
     let ia = sget(p, "interpAbility"); if !ia.is_empty() { if keep { vadd(&mut ko, &ia); } else { vdel(&mut ko, &ia); } }
     let ih = sget(p, "interpHero");
-    if !ih.is_empty() { if keep { vadd(&mut kh, &ih); } else { vdel(&mut kh, &ih); if let Some(pl) = &plan_now { for hh in pl.heroes.iter().filter(|x| x.hero == ih) { for a in &hh.abilities { vdel(&mut ko, &a.key); } } } } }
+    if !ih.is_empty() { if keep { vadd(&mut kh, &ih); } else { vdel(&mut kh, &ih); } if let Some(pl) = &plan_now { for hh in pl.heroes.iter().filter(|x| x.hero == ih) { for a in &hh.abilities { vdel(&mut ko, &a.key); } } } }       // the hero as a whole replaces its single abilities (on) / goes with them (off)
     if let Some(ex) = p.get("interpHeroExcept").filter(|x| x.truthy()) {       // the hero was on the list as a whole: expand it into its own abilities, minus this one
         let (hero, except) = (sget(ex, "hero"), sget(ex, "except")); vdel(&mut kh, &hero);
         if let Some(pl) = &plan_now { for hh in pl.heroes.iter().filter(|x| x.hero == hero) { for a in &hh.abilities { if a.counts[1] > 0 { if a.key == except { vdel(&mut ko, &a.key); } else { vadd(&mut ko, &a.key); } } } } } }

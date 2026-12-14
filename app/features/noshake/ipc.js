@@ -256,7 +256,7 @@ function register(h0) {
     if (p.allHeroAbilities && S.plan) for (const hh of S.plan.heroes) if (hh.hero === p.allHeroAbilities.hero) for (const a of hh.abilities) p.allHeroAbilities.on ? off.delete(a.key) : off.add(a.key);
     const ko = new Set(s.nsInterpZero || []), kh = new Set(s.nsInterpHeroZero || []);            // CameraInterp exclusion list (abilities / heroes zeroed while the global switch keeps the default): { interpAbility:key | interpHero:id, keep:boolean = on the list }
     if (p.interpAbility) { p.keep ? ko.add(p.interpAbility) : ko.delete(p.interpAbility); }
-    if (p.interpHero) { p.keep ? kh.add(p.interpHero) : kh.delete(p.interpHero); if (!p.keep && S.plan) for (const hh of S.plan.heroes) if (hh.hero === p.interpHero) for (const a of hh.abilities) ko.delete(a.key); }
+    if (p.interpHero) { p.keep ? kh.add(p.interpHero) : kh.delete(p.interpHero); if (S.plan) for (const hh of S.plan.heroes) if (hh.hero === p.interpHero) for (const a of hh.abilities) ko.delete(a.key); }       // the hero as a whole replaces its single abilities (on) / goes with them (off)
     if (p.interpHeroExcept) {                           // the hero was on the list as a whole: expand it into its own abilities, minus this one
       const { hero, except } = p.interpHeroExcept; kh.delete(hero);
       if (S.plan) for (const hh of S.plan.heroes) if (hh.hero === hero) for (const a of hh.abilities) if (a.counts && a.counts.interp) a.key === except ? ko.delete(a.key) : ko.add(a.key);
