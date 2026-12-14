@@ -90,6 +90,7 @@ function classify(line) {
   return '';
 }
 function pushLog(line, level) {
+  if (S.view !== -1) viewLog(-1);
   S.log.push(line); stageFromLog(line);
   const cls = level || classify(line);
   if (cls === 'err' || cls === 'warn') S.buildProblems.push({ level: cls === 'err' ? 'error' : 'warn', text: line.replace(/^!!\s*/, '').trim() });
@@ -99,7 +100,23 @@ function pushLog(line, level) {
   box.appendChild(el); if (stick) box.scrollTop = box.scrollHeight;
   renderProblems();
 }
-function clearLog() { S.log = []; S.buildProblems = []; $('#log').innerHTML = ''; renderProblems(); }
+// earlier builds of this session: kept in the window's session storage (gone when the app closes), newest first, 20 at most
+const PREV_KEY = 'swPrevLogs';
+S.prev = (() => { try { return JSON.parse(sessionStorage.getItem(PREV_KEY)) || []; } catch { return []; } })(); S.view = -1;
+const savePrev = () => { try { sessionStorage.setItem(PREV_KEY, JSON.stringify(S.prev)); } catch { } };
+function paintPrev() {
+  const sel = $('#prev-logs'); sel.hidden = !S.prev.length;
+  sel.innerHTML = '<option value="-1">This build</option>' + S.prev.map((p, i) => `<option value="${i}">${esc(p.title)}</option>`).join(''); sel.value = String(S.view);
+}
+function showLog(lines) { const box = $('#log'); box.innerHTML = lines.map((l, i) => `<div class="ll ${classify(l)}"><span class="n">${i + 1}</span><span>${esc(l)}</span></div>`).join(''); box.scrollTop = 0; }
+function viewLog(i) { S.view = i; if (i < 0) { showLog(S.log); $('#log').scrollTop = $('#log').scrollHeight; } else showLog(S.prev[i].lines); paintPrev(); }
+const viewedLines = () => S.view >= 0 && S.prev[S.view] ? S.prev[S.view].lines : S.log;
+function archiveLog() {
+  if (!S.log.length) return; const t = new Date(), hh = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+  const b = S.log.find(l => /^Building \d+/.test(l)), title = hh + ' ' + (b ? b.replace(/^Building /, '').replace(/ -> .*$/, '').replace(/\(sounds:[^)]*\)/, '').trim() : 'build');
+  S.prev.unshift({ title, lines: S.log.slice() }); S.prev.length = Math.min(S.prev.length, 20); savePrev();
+}
+function clearLog(keep) { if (keep) archiveLog(); S.log = []; S.buildProblems = []; S.view = -1; $('#log').innerHTML = ''; renderProblems(); paintPrev(); }
 // the bar: reading the game files fills the first part, then the engine's log lines mark its stages
 const STAGES = [[/^Building \d+/, 30, 'Preparing'], [/^BQ |^BP /, 38, 'Blueprints'], [/^CUE /, 42, 'Effects'], [/^SFX /, 52, 'Sounds'], [/^check:/, 60, 'Checking'],
   [/^Packing/, 68, 'Packing'], [/^packed /, 76, 'Installing'], [/^Installed /, 80, 'Tables'], [/^(MVP|BG|VOICE|PORTRAIT) /, 88, 'Tables'], [/^Tables in the mod/, 92, 'Tables'], [/^Finished/, 90, 'Done'], [/^No Shake sounds:/, 91, 'No Shake'], [/^Making the montages/, 93, 'No Shake'], [/^Montages: reading/, 95, 'No Shake'], [/^Putting \d+ montage/, 97, 'No Shake'], [/^\d+ montage\(s\) made again/, 99, 'No Shake']];
@@ -568,7 +585,7 @@ async function build() {
   const avail = { soundTable: !!ei?.soundTable, gas: !!(hd.hasGasRows && ei?.gas && (isDefaultTarget() || ti?.gas)), anim: !!(hd.animAssets > 0 && ei?.animSounds > 0) };
   const parts = { child: S.parts.child, show: S.parts.show, like: S.parts.like, mvp: !!S.parts.mvp && gameMode(), bg: !!S.parts.bg && gameMode(), pt: gameMode() };
   ['soundTable', 'gas', 'anim'].forEach(k => parts[k] = avail[k] ? S.parts[k] : true);   // unavailable parts must not force the custom path
-  S.lastResult = null; clearLog(); switchTab('log'); setBusy(true); showStop(true);
+  S.lastResult = null; clearLog(true); switchTab('log'); setBusy(true); showStop(true);
   save({ hero: S.hero, skin: S.skin, target: S.target, sfx: S.sfx, outDir: S.cfg.outDir });
   try {
     const r = await call(api.build({ char: S.hero, newSkin: S.skin, target: S.target, sfx: sfxEff(), parts, name: S.cfg._name }));
@@ -685,7 +702,7 @@ document.addEventListener('click', async ev => {
     case 'btn-clear': return clearLog();
     case 'btn-logsize': return toggleLogTall();
     case 'btn-out-browse': return pickOut();
-    case 'btn-copy': copyText(S.log.join('\n'), $('#btn-copy')).then(ok => toast(ok ? 'Log copied' : 'Could not copy the log')); return;
+    case 'btn-copy': copyText(viewedLines().join('\n'), $('#btn-copy')).then(ok => toast(ok ? 'Log copied' : 'Could not copy the log')); return;
     case 'empty-rescan': return refresh();
     case 'empty-pick': { const p = await api.pickFolder('Folder with the vanilla Blueprint files (searched recursively)', S.cfg.vanilla); if (p) { await save({ vanilla: p, hero: '', skin: '' }); await rescan(false, false); } return; }
   }
@@ -701,6 +718,7 @@ document.addEventListener('input', async ev => {
 });
 document.addEventListener('change', async ev => {
   const id = ev.target.id, v = ev.target.value.trim();
+  if (id === 'prev-logs') { viewLog(parseInt(ev.target.value, 10)); return; }
   if (id === 'out-dir') { await save({ outDir: v }); renderRight(); updateBuildState(); }
 });
 document.addEventListener('keydown', ev => {
@@ -711,6 +729,7 @@ document.addEventListener('keydown', ev => {
 });
 
 // ------------------------------------------------------------------ boot
+paintPrev();
 (async function init() {
   S.cfg = await api.getSettings();
   applyAccent(S.cfg.accent, false);
