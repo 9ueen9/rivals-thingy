@@ -348,7 +348,6 @@ function renderRight() {
   $('[data-opt="keepLoose"]').classList.toggle('dis', !S.cfg.install);
   $('#opt-loose-t').textContent = S.cfg.install ? 'Also keep a loose folder' : 'Save as a loose folder';
   $('#out-row').hidden = !loose;
-  $('#opt-test').classList.toggle('on', !!S.cfg.testBuild);
   const oth = !!S.cfg.swOtherSkin; $('#opt-other').classList.toggle('on', oth); $('#tgt-label').hidden = $('#target-select').hidden = !oth;
   if (!oth && S.target !== '001') { S.target = '001'; if (S.sfx !== 'same' && !sfxOptions().some(o => o.v === S.sfx)) S.sfx = 'same'; save({ target: '001', sfx: S.sfx }); runChecks(); }
   const hint = $('#target-hint'); hint.hidden = !oth;
@@ -569,11 +568,10 @@ async function build() {
   const avail = { soundTable: !!ei?.soundTable, gas: !!(hd.hasGasRows && ei?.gas && (isDefaultTarget() || ti?.gas)), anim: !!(hd.animAssets > 0 && ei?.animSounds > 0) };
   const parts = { child: S.parts.child, show: S.parts.show, like: S.parts.like, mvp: !!S.parts.mvp && gameMode(), bg: !!S.parts.bg && gameMode(), pt: gameMode() };
   ['soundTable', 'gas', 'anim'].forEach(k => parts[k] = avail[k] ? S.parts[k] : true);   // unavailable parts must not force the custom path
-  const testBuild = !!S.cfg.testBuild; if (testBuild) Object.assign(parts, { soundTable: false, gas: false, anim: false, mvp: false, bg: false, pt: false, test: true });
   S.lastResult = null; clearLog(); switchTab('log'); setBusy(true); showStop(true);
   save({ hero: S.hero, skin: S.skin, target: S.target, sfx: S.sfx, outDir: S.cfg.outDir });
   try {
-    const r = await call(api.build({ char: S.hero, newSkin: S.skin, target: S.target, sfx: testBuild ? 'default' : sfxEff(), parts, name: S.cfg._name }));
+    const r = await call(api.build({ char: S.hero, newSkin: S.skin, target: S.target, sfx: sfxEff(), parts, name: S.cfg._name }));
     S.lastResult = r;
     if (r.ok && r.installed) toast(`Installed ${r.name} - start the game to see it`, 4200);
     else if (r.ok) toast('Mod folder built - all checks passed');
