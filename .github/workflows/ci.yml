@@ -41,6 +41,7 @@ jobs:
       - run: node test/cuecopy-test.js
       - run: node test/weaponsweep-test.js
       - run: node test/buildlog-test.js
+      - run: node test/retag-alias-test.js
   tauri-app:
     name: Tauri app (Windows)
     runs-on: windows-latest

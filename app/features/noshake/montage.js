@@ -31,7 +31,8 @@ function readSwapSfx(file) {
 function retagBytes(buf, sounds, sfxTag, tgtTag) {
   let parked = 0, promoted = 0;
   for (const cls of new Set(sounds.map(s => s.cls))) {
-    const g = sounds.filter(s => s.cls === cls), D = g.filter(s => s.tag === tgtTag), T = g.filter(s => s.tag === sfxTag);
+    const g = sounds.filter(s => s.cls === cls), D = g.filter(s => s.tag === tgtTag); let T = g.filter(s => s.tag === sfxTag);
+    if (!T.length && sfxTag > 0 && sfxTag < 100) T = g.filter(s => s.tag === sfxTag + 500);       // 00x skins: their animation sounds are tagged 5xx (002 = Lady Loki = 502)
     if (!T.length || D.length > T.length) continue;
     for (const r of D) { buf.writeUInt16LE(999, r.pos); parked++; }
     for (const r of T) { buf.writeUInt16LE(tgtTag, r.pos); promoted++; }

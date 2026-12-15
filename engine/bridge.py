@@ -81,7 +81,7 @@ def cmd_hero(a):
         if s == '001': continue
         skins.append({'id': s, 'name': names.get(char + s, ''), 'complete': s in h['full'],
                       'sounds': s in sound_skins, 'soundTable': s in h['tables'],
-                      'animSounds': sinf['tags'].get(int(s), 0), 'gas': s in gas['skins'],
+                      'animSounds': sinf['tags'].get(mrswap.anim_tag(sinf['tags'], int(s)) or 0, 0), 'gas': s in gas['skins'],
                       'missingKinds': h['partial'].get(s, []),
                       'parent': '' if a.get('light') else _parent(s)})
     if a.get('light'):                                       # skin list only: do not remember the (still empty) sound info
@@ -150,7 +150,7 @@ def cmd_build(a, rid):
                     return D + '_SoundTable' if n == X + '_SoundTable' else n
                 mrswap.write(out, char, D, D + '_SoundTable', mrswap.rewrite_asset(src, f), src)
                 log("SFX default SoundTable <- skin %s SoundTable" % sfx_eff)
-            if want['anim'] and mrswap.sound_info(vanilla, char)['tags'].get(int(sfx_eff)):
+            if want['anim'] and mrswap.anim_tag(mrswap.sound_info(vanilla, char)['tags'], int(sfx_eff)):
                 mrswap.swap_animation_sounds(ns, char, sfx_eff, log)
             if want['gas'] and char in mrswap.GAS_ROWS:
                 mrswap.swap_gas_table(ns, char, sfx_eff, log)

@@ -285,6 +285,13 @@ def sound_info(vanilla, char):
         _SOUND_CACHE[key] = dict(assets=len(files), tags=tags)
     return _SOUND_CACHE[key]
 
+def anim_tag(tags, n):
+    """the tag the sounds of skin n carry inside the animations: n itself, or - for the 00x skins, whose animation sounds are filed under
+    the same costume's 5xx number (skin 002 = Lady Loki = tag 502: her melee voice is only there) - n + 500. None when there are none"""
+    if tags.get(n): return n
+    if 0 < n < 100 and tags.get(n + 500): return n + 500
+    return None
+
 def sound_skins(vanilla, char, tabs):
     """3-digit skin numbers whose sounds can be used: a SoundTable and/or tagged sounds in the default's animations"""
     return sorted({s for (c, s) in tabs if c == char and s != '001'} | {'%03d' % t for t in sound_info(vanilla, char)['tags']} | set(gas_info(vanilla, char)['skins']))
@@ -385,9 +392,10 @@ def retag_asset(uasset, sfx_tag, tgt_tag=1):
     u, recs = anim_records(uasset); u = bytearray(u); parked = promoted = 0; notes = []
     for cls in sorted({r['cls'] for r in recs}):
         grp = [r for r in recs if r['cls'] == cls and r['tag'] is not None]
-        D = [r for r in grp if r['tag'] == tgt_tag]; T = [r for r in grp if r['tag'] == sfx_tag]
+        D = [r for r in grp if r['tag'] == tgt_tag]; T = [r for r in grp if r['tag'] == sfx_tag]; used = sfx_tag
+        if not T and 0 < sfx_tag < 100: T = [r for r in grp if r['tag'] == sfx_tag + 500]; used = sfx_tag + 500      # 00x skins: their animation sounds are tagged 5xx
         if not T: continue
-        if len(D) > len(T): notes.append('%s: default has %d entries but skin %d only %d - left unchanged' % (cls, len(D), sfx_tag, len(T))); continue
+        if len(D) > len(T): notes.append('%s: default has %d entries but skin %d only %d - left unchanged' % (cls, len(D), used, len(T))); continue
         for r in D: struct.pack_into('<H', u, r['upos'], 999); parked += 1
         for r in T: struct.pack_into('<H', u, r['upos'], tgt_tag); promoted += 1
     return bytes(u), parked, promoted, notes, sum(1 for r in recs if r['tag'] is None)
@@ -397,6 +405,8 @@ def swap_animation_sounds(a, char, sfx, log):
     tag = int(sfx); written = parked_t = prom_t = 0; byfolder = {}; issues = []
     tgt = getattr(a, 'target', None) or '001'; tgt_tag = 1 if tgt == '001' else int(tgt)
     D = char + '001'
+    use = anim_tag(sound_info(a.vanilla, char)['tags'], tag)
+    if use and use != tag: log('SFX skin %03d keeps its sounds inside the animations under its other number %d - those are used' % (tag, use))
     for f in find_sound_assets(a.vanilla, char):
         if not any(n.startswith('AN_Ak') for n in parse(f)[1]['names']): continue
         data, pk, pr, notes, unres = retag_asset(f, tag, tgt_tag)
@@ -470,7 +480,7 @@ def list_sfx(a, log=print):
     for s in have:
         t = tabs.get((a.char, s)); own = 0
         if t: own = len({n for n in parse(t)[1]['names'] if re.match(r'^sfx_%s%s_' % (a.char, s), n)})
-        log('   %s  %-28s SoundTable: %-3s  sound entries in animations: %-3d teamup GAS table: %s' % (s, nm_.get(a.char + s, ''), ('%d ev' % own) if t else 'no', info['tags'].get(int(s), 0), 'yes' if s in gas_info(a.vanilla, a.char)['skins'] else 'no'))
+        log('   %s  %-28s SoundTable: %-3s  sound entries in animations: %-3d teamup GAS table: %s' % (s, nm_.get(a.char + s, ''), ('%d ev' % own) if t else 'no', info['tags'].get(anim_tag(info['tags'], int(s)) or 0, 0), 'yes' if s in gas_info(a.vanilla, a.char)['skins'] else 'no'))
     if not have:
         log('   none found. Sounds live in <skin>_SoundTable files and/or in the default skin\'s Animations + Weapons folders')
         log('   (extract %s001/Animations and %s001/Weapons too, not only the Blueprints).' % (a.char, a.char))
@@ -704,7 +714,7 @@ def scratch_build(a, log=print):
             else:
                 write(a.out, char, D, D + '_SoundTable', st, src)
                 log('SFX default SoundTable <- skin %s SoundTable (its sound events become the default skin\'s)' % sfx if is_default else 'SFX skin %s SoundTable <- skin %s SoundTable (its sound events become skin %s\'s)' % (tgt, sfx, tgt)); did = True
-        if sound_info(a.vanilla, char)['tags'].get(int(sfx)):
+        if anim_tag(sound_info(a.vanilla, char)['tags'], int(sfx)):
             swap_animation_sounds(a, char, sfx, log); did = True
         if char in GAS_ROWS and swap_gas_table(a, char, sfx, log): did = True     # Punisher team-up primary fire
         if not did:

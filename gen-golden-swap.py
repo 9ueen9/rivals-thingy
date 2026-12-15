@@ -94,6 +94,16 @@ def build_variants():
     ua, ux = anim2('AS_A', [(1, 0), (1, 0), (301, 0), (301, 0), (899, 0), (899, 0), (100, 0), (100, 0), (5, 302), (5, 302), (2, 0), (1, 302), (99, 0), (900, 0), (3, 0)]); put(d, '9997', ['9997001', 'Animations', 'AS_A'], ua, ux)
     ua, ux = anim2('AS_B', [(1, 0), (1, 0), (1, 0), (302, 0)]); put(d, '9997', ['9997001', 'Weapons', 'AS_B'], ua, ux)       # default has more entries than the skin: left unchanged
     V['v8'] = d
+    # 00x skins: their sounds inside the animations are tagged with the same costume's 5xx number (002 = Lady Loki = 502)
+    d = mk('v9'); synth.make_vanilla(d, char='9996', skins=('002', '502', '301'), snd=('002',), anims=False)
+    def anim3(name, tags):
+        ua, _ = synth.anim_asset('9996', name, [1] * len(tags)); u = b'\0' * 16
+        for i, a in enumerate(tags): u += struct.pack('<iii', 5, 0, i + 2) + b'\0' * 8 + b'\x80\x03\x01\x80\x03\x01' + struct.pack('<ii', a, 0) + b'\0' * 12
+        return ua, u
+    ua, ux = anim3('AS_Walk', [1, 1, 502, 502, 301, 301]); put(d, '9996', ['9996001', 'Animations', 'AS_Walk'], ua, ux)
+    ua, ux = anim3('AS_Melee', [1, 1, 1, 502]); put(d, '9996', ['9996001', 'Animations', 'AS_Melee'], ua, ux)          # default has more entries than the 502 skin: left unchanged
+    ua, ux = anim3('AS_Mixed', [1, 1, 2, 2, 502, 502]); put(d, '9996', ['9996001', 'Weapons', 'AS_Mixed'], ua, ux)       # a real tag 2 wins over the 5xx one
+    V['v9'] = d
     # ids lists in both formats
     for name, ch, skins in (('v1', '9999', ('001', '301', '302', '303', '304')), ('v5', '1014', ('001', '300', '501', '502'))):
         with open(os.path.join(OUT, name + '-ids.md'), 'w') as f:
@@ -119,6 +129,7 @@ for v in ('v5', 'v6'):
 sc('v5-ids', 'v5', '1014', '300', ids='v5-ids.md'); sc('v5-t300-on-501', 'v5', '1014', '501', target='300', sfx='300')
 for new in ('301', '302', '899', '100'): sc('v8-' + new, 'v8', '9997', new)
 sc('v8-t301', 'v8', '9997', '302', target='301'); sc('v8-t100', 'v8', '9997', '899', target='100'); sc('v8-sfx', 'v8', '9997', '301', sfx='899')
+for new, sfx, tgt in (('002', None, '001'), ('502', None, '001'), ('301', '002', '001'), ('301', '502', '001'), ('502', '002', '301'), ('002', '502', '001')): sc('v9-%s-%s-t%s' % (new, sfx or 'same', tgt), 'v9', '9996', new, target=tgt, sfx=sfx)
 sc('v7-301', 'v7', '9998', '301'); sc('v7-302', 'v7', '9998', '302'); sc('v7-303', 'v7', '9998', '303'); sc('v7-302-t301', 'v7', '9998', '302', target='301')
 PRE = [('same', '302', 'same', '001', False), ('sfx301', '302', '301', '001', False), ('sfxdef', '302', 'default', '001', False), ('t302', '303', 'same', '302', False), ('t302same', '302', 'same', '302', False),
        ('follow', '302', 'same', '001', True), ('missing', '999', 'same', '001', False), ('nosfx', '301', '303', '001', False), ('sfx=target', '301', '302', '302', False), ('tmissing', '301', 'same', '777', False), ('nonew', '', 'same', '001', False), ('300', '300', 'same', '001', False), ('501', '501', '300', '001', False), ('501t', '501', 'same', '300', False)]
@@ -144,7 +155,7 @@ def main():
             if l != '' or False: L.append('L\t' + l)
         for rel, n, h in (tree(out) if os.path.isdir(out) else []): L.append('F\t%s\t%d\t%s' % (rel, n, h))
     # scan / analysis / preflight
-    for v, ch, ids in (('v1', '9999', None), ('v1', '9999', 'v1-ids.md'), ('v1', '9999', 'v1-ids.txt'), ('v2', '9999', None), ('v3', '9999', None), ('v4', '9999', None), ('v5', '1014', 'v5-ids.md'), ('v5', '1014', None), ('v6', '1014', None), ('v7', '9998', None), ('v8', '9997', None)):
+    for v, ch, ids in (('v9', '9996', None), ('v1', '9999', None), ('v1', '9999', 'v1-ids.md'), ('v1', '9999', 'v1-ids.txt'), ('v2', '9999', None), ('v3', '9999', None), ('v4', '9999', None), ('v5', '1014', 'v5-ids.md'), ('v5', '1014', None), ('v6', '1014', None), ('v7', '9998', None), ('v8', '9997', None)):
         mr._SOUND_CACHE.clear(); mr._GAS_CACHE.clear(); ip = os.path.join(OUT, ids) if ids else None
         info = mr.analyze_folder(V[v], ip)
         L.append('I\t%s\t%s\t%s\t%d\t%d\t%s\t%s' % (v, ch, ids or '-', info['bp_files'], info['tables'], ';'.join('%s=%s' % kv for kv in info['hero_names'].items()), ';'.join('%s=%s' % kv for kv in sorted(info['skin_names'].items()))))

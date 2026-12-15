@@ -31,7 +31,7 @@ fn matches_the_python_engine() {
         if o.is_dir() { out.extend(tree(&o)); }
     }
     // scan / analysis / preflight
-    let cases = [("v1", "9999", None), ("v1", "9999", Some("v1-ids.md")), ("v1", "9999", Some("v1-ids.txt")), ("v2", "9999", None), ("v3", "9999", None), ("v4", "9999", None), ("v5", "1014", Some("v5-ids.md")), ("v5", "1014", None), ("v6", "1014", None), ("v7", "9998", None), ("v8", "9997", None)];
+    let cases = [("v9", "9996", None), ("v1", "9999", None), ("v1", "9999", Some("v1-ids.md")), ("v1", "9999", Some("v1-ids.txt")), ("v2", "9999", None), ("v3", "9999", None), ("v4", "9999", None), ("v5", "1014", Some("v5-ids.md")), ("v5", "1014", None), ("v6", "1014", None), ("v7", "9998", None), ("v8", "9997", None)];
     let pre = [("same", "302", "same", "001", false), ("sfx301", "302", "301", "001", false), ("sfxdef", "302", "default", "001", false), ("t302", "303", "same", "302", false), ("t302same", "302", "same", "302", false), ("follow", "302", "same", "001", true), ("missing", "999", "same", "001", false), ("nosfx", "301", "303", "001", false), ("sfx=target", "301", "302", "302", false), ("tmissing", "301", "same", "777", false), ("nonew", "", "same", "001", false), ("300", "300", "same", "001", false), ("501", "501", "300", "001", false), ("501t", "501", "same", "300", false)];
     for (v, ch, ids) in cases {
         let mut eng = Engine::new(); let van = dir.join(v).to_string_lossy().to_string(); let ip = ids.map(|i| dir.join(i).to_string_lossy().to_string());

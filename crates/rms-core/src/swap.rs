@@ -278,14 +278,23 @@ pub fn write(out_dir: &str, ch: &str, skin: &str, name: &str, uasset: &[u8], uex
 }
 fn pyrepr(m: &BTreeMap<String, usize>) -> String { format!("{{{}}}", m.iter().map(|(k, v)| format!("'{k}': {v}")).collect::<Vec<_>>().join(", ")) }
 
+/// the tag the sounds of skin `n` carry inside the animations: `n` itself, or - for the 00x skins, whose animation sounds are filed under the same costume's 5xx number
+/// (skin 002 = Lady Loki = tag 502: her melee voice is only there) - `n + 500`. None when there are none
+pub fn anim_tag(tags: &BTreeMap<i32, usize>, n: i32) -> Option<i32> {
+    if tags.get(&n).copied().unwrap_or(0) > 0 { return Some(n); }
+    if n > 0 && n < 100 && tags.get(&(n + 500)).copied().unwrap_or(0) > 0 { return Some(n + 500); }
+    None
+}
+
 fn retag_asset(uasset: &str, sfx_tag: i32, tgt_tag: i32) -> Res<(Vec<u8>, usize, usize, Vec<String>, usize)> {
     let (u, recs) = anim_records(uasset)?; let mut u = u; let (mut parked, mut promoted) = (0, 0); let mut notes = vec![];
     let classes: BTreeSet<&String> = recs.iter().map(|r| &r.cls).collect();
     for cls in classes {
         let grp: Vec<&AnimRec> = recs.iter().filter(|r| r.cls == *cls && r.tag.is_some()).collect();
-        let d: Vec<&&AnimRec> = grp.iter().filter(|r| r.tag == Some(tgt_tag)).collect(); let t: Vec<&&AnimRec> = grp.iter().filter(|r| r.tag == Some(sfx_tag)).collect();
+        let d: Vec<&&AnimRec> = grp.iter().filter(|r| r.tag == Some(tgt_tag)).collect(); let mut t: Vec<&&AnimRec> = grp.iter().filter(|r| r.tag == Some(sfx_tag)).collect(); let mut used = sfx_tag;
+        if t.is_empty() && sfx_tag > 0 && sfx_tag < 100 { t = grp.iter().filter(|r| r.tag == Some(sfx_tag + 500)).collect(); used = sfx_tag + 500; }      // 00x skins: their animation sounds are tagged 5xx
         if t.is_empty() { continue; }
-        if d.len() > t.len() { notes.push(format!("{cls}: default has {} entries but skin {sfx_tag} only {} - left unchanged", d.len(), t.len())); continue; }
+        if d.len() > t.len() { notes.push(format!("{cls}: default has {} entries but skin {used} only {} - left unchanged", d.len(), t.len())); continue; }
         for r in &d { put_u16(&mut u, r.upos.unwrap(), 999); parked += 1; }
         for r in &t { put_u16(&mut u, r.upos.unwrap(), tgt_tag as u16); promoted += 1; }
     }
@@ -293,10 +302,11 @@ fn retag_asset(uasset: &str, sfx_tag: i32, tgt_tag: i32) -> Res<(Vec<u8>, usize,
 }
 
 /// write every default animation asset that holds skin-`sfx` sounds into the mod with the tags swapped -> number written
-pub fn swap_animation_sounds(a: &Args, ch: &str, sfx: &str, log: Log) -> Res<usize> {
+pub fn swap_animation_sounds(a: &Args, ch: &str, sfx: &str, used_tag: i32, log: Log) -> Res<usize> {
     let tag: i32 = sfx.parse().map_err(|_| format!("ValueError: invalid literal for int() with base 10: '{sfx}'"))?;
     let (mut written, mut parked_t, mut prom_t) = (0, 0, 0); let mut byfolder: BTreeMap<String, usize> = BTreeMap::new(); let mut issues = vec![];
     let tgt = a.tgt(); let tgt_tag = if tgt == "001" { 1 } else { tgt.parse().map_err(|_| "ValueError".to_string())? }; let d = format!("{ch}001");
+    if used_tag != tag { log(&format!("SFX skin {tag:03} keeps its sounds inside the animations under its other number {used_tag} - those are used")); }
     for f in find_sound_assets(&a.vanilla, ch) {
         if !Pkg::parse(Path::new(&f))?.names.iter().any(|n| n.starts_with("AN_Ak")) { continue; }
         let (data, pk, pr, notes, unres) = retag_asset(&f, tag, tgt_tag)?;
@@ -439,7 +449,7 @@ pub fn scratch_build(eng: &mut Engine, a: &Args, log: Log) -> Res<bool> {
             }
         }
         let t: i32 = sfx.parse().map_err(|_| format!("ValueError: invalid literal for int() with base 10: '{sfx}'"))?;
-        if eng.sound_info(&a.vanilla, ch).tags.get(&t).copied().unwrap_or(0) > 0 { swap_animation_sounds(a, ch, &sfx, lg)?; did = true; }
+        if let Some(u) = anim_tag(&eng.sound_info(&a.vanilla, ch).tags, t) { swap_animation_sounds(a, ch, &sfx, u, lg)?; did = true; }
         if gas_rows_of(ch).is_some() && swap_gas_table(eng, a, ch, &sfx, lg)? { did = true; }
         if !did {
             let have = eng.sound_skins(&a.vanilla, ch, &tabs.keys().filter(|t| t.0 == ch).map(|t| t.1.clone()).collect::<Vec<_>>());

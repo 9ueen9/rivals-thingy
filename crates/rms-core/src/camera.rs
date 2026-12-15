@@ -183,7 +183,8 @@ pub fn retag_bytes(buf: &mut [u8], sounds: &[SoundRec], sfx_tag: i32, tgt_tag: i
     let (mut parked, mut promoted) = (0, 0); let mut seen: Vec<&str> = vec![];
     for s in sounds { if seen.contains(&s.cls.as_str()) { continue; } seen.push(&s.cls);
         let g: Vec<&SoundRec> = sounds.iter().filter(|x| x.cls == s.cls).collect();
-        let d: Vec<&&SoundRec> = g.iter().filter(|x| x.tag == Some(tgt_tag)).collect(); let t: Vec<&&SoundRec> = g.iter().filter(|x| x.tag == Some(sfx_tag)).collect();
+        let d: Vec<&&SoundRec> = g.iter().filter(|x| x.tag == Some(tgt_tag)).collect(); let mut t: Vec<&&SoundRec> = g.iter().filter(|x| x.tag == Some(sfx_tag)).collect();
+        if t.is_empty() && sfx_tag > 0 && sfx_tag < 100 { t = g.iter().filter(|x| x.tag == Some(sfx_tag + 500)).collect(); }       // 00x skins: their animation sounds are tagged 5xx (002 = Lady Loki = 502)
         if t.is_empty() || d.len() > t.len() { continue; }
         for r in d { if let Some(p) = r.pos { if p + 2 <= buf.len() { buf[p..p + 2].copy_from_slice(&999u16.to_le_bytes()); parked += 1; } } }
         for r in t { if let Some(p) = r.pos { if p + 2 <= buf.len() { buf[p..p + 2].copy_from_slice(&(tgt_tag as u16).to_le_bytes()); promoted += 1; } } }
