@@ -243,10 +243,10 @@ pub fn build_voice_table(out: &str, dir: &str, records: &[Record], log: Log) -> 
                 if let Some(st) = cands.iter().find_map(|c| own_state(c)) { stt = Some(st); }
                 let own_res = |sk: &str| -> Soft { row(&r.ch, sk).and_then(|x| x.res).filter(|st| !st.0.is_empty() && st.0.contains(&format!("{}{}", r.ch, sk))) };
                 let res = cands.iter().find_map(|c| own_res(c)).or_else(|| src.res.clone());
-                put(&mut edits, &d.state, &stt)?;
-                if let Some(st) = &stt { if !st.0.is_empty() { log(&format!("VOICE state animations (walk, jump...) of skin {d_id}: {}{}", leaf_of(&st.0), if src.state.as_ref().map(|x| &x.0) == Some(&st.0) { "" } else { " (the costume's own data; the chosen skin's row points elsewhere)" })); } }
+                if r.look_state { put(&mut edits, &d.state, &stt)?; }
+                if let Some(st) = stt.as_ref().filter(|_| r.look_state) { if !st.0.is_empty() { log(&format!("VOICE state animations (walk, jump...) of skin {d_id}: {}{}", leaf_of(&st.0), if src.state.as_ref().map(|x| &x.0) == Some(&st.0) { "" } else { " (the costume's own data; the chosen skin's row points elsewhere)" })); } }
                 if edits.len() > n0 { changed.push(format!("hair/cloth collision, accessory sockets and state animations of skin {}", r.skin)); }
-                if put(&mut edits, &d.res, &res)? { changed.push(format!("ability animations ({})", leaf_of(&res.as_ref().map(|x| x.0.clone()).unwrap_or_default()))); } }
+                if r.look_res && put(&mut edits, &d.res, &res)? { changed.push(format!("ability animations ({})", leaf_of(&res.as_ref().map(|x| x.0.clone()).unwrap_or_default()))); } }
         }
         if !changed.is_empty() { log(&format!("VOICE skin {d_id} now has the {}", changed.join(" and the "))); done += 1; }
     }

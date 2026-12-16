@@ -555,4 +555,4 @@ pub fn check_output(root: &str, ch: &str, log: Log, tgt: &str) -> Res<bool> {
 
 /// one entry of a table edit: which hero, which skin goes where, and where its sounds / pictures come from
 #[derive(Clone, Debug, Default)]
-pub struct Record { pub ch: String, pub skin: String, pub target: String, pub sources: Option<Vec<String>>, pub voice: Option<String>, pub look: bool, pub have: Option<Vec<String>> }
+pub struct Record { pub ch: String, pub skin: String, pub target: String, pub sources: Option<Vec<String>>, pub voice: Option<String>, pub look: bool, pub look_state: bool, pub look_res: bool, pub have: Option<Vec<String>> }

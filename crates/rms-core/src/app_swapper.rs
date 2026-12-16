@@ -207,7 +207,7 @@ fn sync_mvp_table(app: &App, cli: &Cli, cancelled: &(dyn Fn() -> bool + Sync), f
             if !sig.is_empty() { let _ = fs::remove_dir_all(&cdir); if copy_tree(&tdir, &cdir.join("t")).is_ok() { app.write_json(&cdir.join("stamp.json"), &V::obj_of(vec![("sig", V::s(&sig))])); } }   // the cache is only a speed-up
         }
         let recs: Vec<V> = keep.iter().map(|r| V::obj_of(vec![("char", V::s(&sget(r, "char"))), ("skin", V::s(&sget(r, "skin"))), ("target", V::s(&sget(r, "target"))), ("sources", r.get("chain").cloned().unwrap_or(V::Null)),
-            ("mvp", V::Bool(!matches!(r.get("mvp"), Some(V::Bool(false))))), ("bg", V::Bool(flag(r, "bg"))), ("portrait", V::Bool(flag(r, "pt"))), ("voice", V::s(&sget(r, "voice"))), ("look", V::Bool(flag(r, "look"))), ("have", r.get("have").cloned().unwrap_or(V::Arr(vec![])))])).collect();
+            ("mvp", V::Bool(!matches!(r.get("mvp"), Some(V::Bool(false))))), ("bg", V::Bool(flag(r, "bg"))), ("portrait", V::Bool(flag(r, "pt"))), ("voice", V::s(&sget(r, "voice"))), ("look", V::Bool(flag(r, "look"))), ("lookState", V::Bool(!matches!(r.get("lookState"), Some(V::Bool(false))))), ("lookRes", V::Bool(!matches!(r.get("lookRes"), Some(V::Bool(false))))), ("have", r.get("have").cloned().unwrap_or(V::Arr(vec![])))])).collect();
         let res = request(app, "mvptable", &V::obj_of(vec![("out", V::s(&out.to_string_lossy())), ("mvpDir", V::s(&tdir.to_string_lossy())), ("records", V::Arr(recs))]))?;
         let mut others: std::collections::BTreeSet<String> = Default::default();
         for l in res.get("log").map(|l| l.arr().to_vec()).unwrap_or_default() {
@@ -382,7 +382,7 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
     if r_ok && want_install && installed && res_ok {   // this hero's MVP scene choice goes into the one shared MVP table mod
         let had = mvp_records(app).iter().any(|x| sget(x, "char") == ch && or_def(sget(x, "target"), "001") == target);
         set_mvp_record(app, match &mvp_chain {
-            Some(chain) => MvpRec::Set(V::obj_of(vec![("char", V::s(&ch)), ("skin", V::s(&new_skin)), ("target", V::s(&target)), ("chain", V::strs(chain)), ("name", V::s(&res_name)), ("mvp", V::Bool(want_mvp)), ("bg", V::Bool(want_bg)), ("pt", V::Bool(want_pt)), ("look", V::Bool(want_look)),
+            Some(chain) => MvpRec::Set(V::obj_of(vec![("char", V::s(&ch)), ("skin", V::s(&new_skin)), ("target", V::s(&target)), ("chain", V::strs(chain)), ("name", V::s(&res_name)), ("mvp", V::Bool(want_mvp)), ("bg", V::Bool(want_bg)), ("pt", V::Bool(want_pt)), ("look", V::Bool(want_look)), ("lookState", V::Bool(!off("lookState"))), ("lookRes", V::Bool(!off("lookRes"))),
                 ("voice", V::s(if d3(&want_voice) && want_voice != target { &want_voice } else { "" })), ("have", V::Arr(vec![]))])),
             None => MvpRec::Clear { ch: ch.clone(), target: target.clone(), name: res_name.clone() },
         });

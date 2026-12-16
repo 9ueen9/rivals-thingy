@@ -183,7 +183,7 @@ async function syncMvpTable(cli, cancelledFn, opts = {}) {      // opts.fresh: r
       if (!await C.serial(() => extractMvp(tdir))) { log('MVP: the game\'s MVP table was not found - the MVP scene is not swapped', 'warn'); return info; }
       if (sig) { try { fs.rmSync(cdir, { recursive: true, force: true }); fs.mkdirSync(cdir, { recursive: true }); fs.cpSync(tdir, path.join(cdir, 't'), { recursive: true }); C.writeJson(path.join(cdir, 'stamp.json'), { sig }); } catch { /* the cache is only a speed-up */ } }
     }
-    const r = await request('mvptable', { out, mvpDir: tdir, records: keep.map(x => ({ char: x.char, skin: x.skin, target: x.target, sources: x.chain, mvp: x.mvp !== false, bg: !!x.bg, portrait: !!x.pt, voice: x.voice || '', look: !!x.look, have: x.have || [] })) });
+    const r = await request('mvptable', { out, mvpDir: tdir, records: keep.map(x => ({ char: x.char, skin: x.skin, target: x.target, sources: x.chain, mvp: x.mvp !== false, bg: !!x.bg, portrait: !!x.pt, voice: x.voice || '', look: !!x.look, lookState: x.lookState !== false, lookRes: x.lookRes !== false, have: x.have || [] })) });
     const others = new Set();                                              // the table mod holds every swapped hero: a build shows only its own hero
     (r.log || []).forEach(l => { const hr = opts.hero ? BL.tableLineHero(l) : null; if (hr && hr !== opts.hero) others.add(hr); else log(l, l.includes('left unchanged') ? 'warn' : 'dim'); if (l.includes('left unchanged')) info.warns.push(l); });
     if (others.size) log(`MVP scene / Costumes background / voice / portrait of the ${others.size} other hero(es) in the table mod: kept as they were`, 'dim');
@@ -353,7 +353,7 @@ function register(h) {
       }
       if (r.ok && wantInstall && res.installed && res.ok) {   // this hero's MVP scene choice goes into the one shared MVP table mod
         const had = mvpRecords().some(x => x.char === String(a.char) && String(x.target || '001') === String(a.target || '001'));
-        setMvpRecord(mvpChain ? { char: String(a.char), skin: String(a.newSkin), target: String(a.target || '001'), chain: mvpChain, name: res.name, mvp: wantMvp, bg: wantBg, pt: wantPt, look: wantLook, voice: /^\d{3}$/.test(wantVoice) && wantVoice !== String(a.target || '001') ? wantVoice : '', have: ptHave } : { char: String(a.char), target: String(a.target || '001'), name: res.name, clear: true });
+        setMvpRecord(mvpChain ? { char: String(a.char), skin: String(a.newSkin), target: String(a.target || '001'), chain: mvpChain, name: res.name, mvp: wantMvp, bg: wantBg, pt: wantPt, look: wantLook, lookState: !(a.parts && a.parts.lookState === false), lookRes: !(a.parts && a.parts.lookRes === false), voice: /^\d{3}$/.test(wantVoice) && wantVoice !== String(a.target || '001') ? wantVoice : '', have: ptHave } : { char: String(a.char), target: String(a.target || '001'), name: res.name, clear: true });
         if (mvpChain || had) { try { await syncMvpTable(C.makeCli(F), () => cancelled, { hero: a.char }); } catch (e) { log('MVP: could not update the MVP table mod (' + (e.message || e) + ')', 'warn'); } }
       }
       if (r.ok && (res.installed || !wantInstall)) {   // remember the sound choice: No Shake's montages must carry it too

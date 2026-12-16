@@ -23,7 +23,7 @@ fn free_path(parent: &str, name: &str) -> String {
 }
 fn strs(v: Option<&V>) -> Option<Vec<String>> { v.filter(|x| x.truthy()).map(|x| x.arr().iter().filter_map(|s| s.str().map(String::from)).collect()) }
 fn record(r: &V) -> Record {
-    Record { ch: s_of(r, "char"), skin: s_of(r, "skin"), target: s_of(r, "target"), sources: strs(r.get("sources")), voice: r.get("voice").and_then(|x| x.str()).filter(|s| !s.is_empty()).map(String::from), look: truthy(r, "look"), have: strs(r.get("have")) }
+    Record { ch: s_of(r, "char"), skin: s_of(r, "skin"), target: s_of(r, "target"), sources: strs(r.get("sources")), voice: r.get("voice").and_then(|x| x.str()).filter(|s| !s.is_empty()).map(String::from), look: truthy(r, "look"), look_state: !matches!(r.get("lookState"), Some(V::Bool(false))), look_res: !matches!(r.get("lookRes"), Some(V::Bool(false))), have: strs(r.get("have")) }
 }
 
 impl Bridge {

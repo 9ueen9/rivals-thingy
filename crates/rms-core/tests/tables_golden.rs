@@ -13,7 +13,7 @@ fn tree(root: &Path) -> Vec<String> {
 fn list(x: &str) -> Option<Vec<String>> { if x == "-" { None } else if x == "~" { Some(vec![]) } else { Some(x.split('+').map(String::from).collect()) } }
 fn rec(s: &str) -> Record {
     let f: Vec<&str> = s.split(',').collect();
-    Record { ch: f[0].into(), skin: f[1].into(), target: f[2].into(), sources: if f[3] == "-" { None } else { list(f[3]) }, voice: if f[4] == "-" { None } else { Some(f[4].into()) }, look: f[5] == "1", have: if f[6] == "-" { None } else { list(f[6]) } }
+    Record { ch: f[0].into(), skin: f[1].into(), target: f[2].into(), sources: if f[3] == "-" { None } else { list(f[3]) }, voice: if f[4] == "-" { None } else { Some(f[4].into()) }, look: f[5] == "1", look_state: !f.get(7).map_or(false, |x| x.contains("nostate")), look_res: !f.get(7).map_or(false, |x| x.contains("nores")), have: if f[6] == "-" { None } else { list(f[6]) } }
 }
 
 #[test]

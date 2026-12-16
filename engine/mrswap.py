@@ -1132,10 +1132,10 @@ def build_voice_table(out, tdir, records, log=print):
                     rs = (row(r['char'], sk) or {}).get('res')
                     return rs if rs and rs[0] and (r['char'] + sk) in rs[0] else None
                 res = next((own_res(c) for c in cands if own_res(c)), src['res'])
-                put(d['state'], stt)
-                if stt and stt[0]: log('VOICE state animations (walk, jump...) of skin %s: %s%s' % (D, stt[0].rsplit('/', 1)[-1].split('.')[0], '' if stt is src['state'] else ' (the costume\'s own data; the chosen skin\'s row points elsewhere)'))
+                if r.get('lookState', True): put(d['state'], stt)
+                if r.get('lookState', True) and stt and stt[0]: log('VOICE state animations (walk, jump...) of skin %s: %s%s' % (D, stt[0].rsplit('/', 1)[-1].split('.')[0], '' if stt is src['state'] else ' (the costume\'s own data; the chosen skin\'s row points elsewhere)'))
                 if len(edits) > n0: changed.append('hair/cloth collision, accessory sockets and state animations of skin %s' % r['skin'])
-                if put(d['res'], res): changed.append('ability animations (%s)' % res[0].rsplit('/', 1)[-1].split('.')[0])
+                if r.get('lookRes', True) and put(d['res'], res): changed.append('ability animations (%s)' % res[0].rsplit('/', 1)[-1].split('.')[0])
         if changed: log('VOICE skin %s now has the %s' % (D, ' and the '.join(changed))); done += 1
     if not done: return 0
     nu = bytearray(u)
