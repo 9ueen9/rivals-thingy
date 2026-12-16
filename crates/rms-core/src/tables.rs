@@ -162,7 +162,16 @@ struct Spec { voice: Soft, sculpts: Vec<(Soft, Soft)>, kawaii: Soft, state: Soft
 fn soft(f: Option<&V>, fixed: bool) -> Soft {
     let f = f?; if !f.truthy() { return None; } let sp = span_of(f)?; let v = f.get("value").filter(|v| v.truthy());
     if fixed && !(v.and_then(|v| v.get("kind")).and_then(|k| k.str()) == Some("soft_object") && sp.1 - sp.0 == 20) { return None; }
-    Some((v.and_then(|v| v.get("path")).and_then(|p| p.str()).unwrap_or("").to_string(), sp))
+    let path = v.and_then(|v| v.get("path")).and_then(|p| p.str()).filter(|p| !p.is_empty()).map(String::from).or_else(|| v.and_then(first_path)).unwrap_or_default();
+    Some((path, sp))
+}
+/// a list of soft objects (HeroStateAnimData[0] = /Game/...): the first path inside it
+fn first_path(v: &V) -> Option<String> {
+    match v {
+        V::Obj(o) => { for k in ["path", "value"] { if let Some(p) = v.get(k).and_then(|p| p.str()).filter(|p| p.starts_with("/Game/")) { return Some(p.to_string()); } } o.iter().find_map(|(_, x)| first_path(x)) }
+        V::Arr(a) => a.iter().find_map(first_path),
+        _ => None,
+    }
 }
 fn fields_v(v: &V) -> Vec<(&str, &V)> { v.get("fields").map(|f| f.arr()).unwrap_or(&[]).iter().filter_map(|x| x.get("name").and_then(|n| n.str()).map(|n| (n, x))).collect() }
 fn fget<'a>(f: &[(&str, &'a V)], k: &str) -> Option<&'a V> { f.iter().rev().find(|(n, _)| *n == k).map(|(_, v)| *v) }

@@ -65,7 +65,7 @@ def soft3(path):
     r = bytes(rnd3.randrange(256) for _ in range(20)); u3[pos:pos + 20] = r; sp = [hdr + pos, hdr + pos + 20]; pos += 20
     return {'value': {'kind': 'soft_object', 'path': path}, 'span': sp}, r
 def spec3(item, voice, state_skin):
-    vt, _ = soft3('/G/%s_HeroVoice.%s_HeroVoice' % (voice, voice)); kw, _ = soft3('k' + item); st, raw_st = soft3('/Game/Marvel/Characters/1016/%s/AnimationDataAssets/%s_HeroStateAnimData' % (state_skin, state_skin))
+    vt, _ = soft3('/G/%s_HeroVoice.%s_HeroVoice' % (voice, voice)); kw, _ = soft3('k' + item); st, raw_st = soft3('/Game/Marvel/Characters/1016/%s/AnimationDataAssets/%s_HeroStateAnimData' % (state_skin, state_skin)); st = {'value': {'kind': 'array', 'items': [st['value']]}, 'span': st['span']}       # the game stores it as a list: HeroStateAnimData[0] = /Game/...
     return ({'kind': 'struct', 'name': 'Spec', 'fields': [
         {'name': 'SkinItemID', 'value': {'kind': 'str', 'value': item}, 'span': [0, 0]}, dict(vt, name='VoiceTable'),
         {'name': 'SculptSpecs', 'value': {'kind': 'array', 'items': [{'kind': 'struct', 'name': 'S', 'fields': [dict(kw, name='KawaiiCollisionAssetInBattle'), dict(st, name='HeroStateAnimData')]}]}, 'span': [0, 0]}]}, raw_st)

@@ -1040,7 +1040,19 @@ def _voice_specs(doc):
         v = (f or {}).get('value') or {}
         if not (f and f.get('span')): return None
         if fixed and not (v.get('kind') == 'soft_object' and f['span'][1] - f['span'][0] == 20): return None
-        return (v.get('path') or '', f['span'])
+        return (v.get('path') or first_path(v), f['span'])
+    def first_path(v):                                       # a list of soft objects (HeroStateAnimData[0] = /Game/...): the first path inside it
+        if isinstance(v, dict):
+            for k in ('path', 'value'):
+                if isinstance(v.get(k), str) and v[k].startswith('/Game/'): return v[k]
+            for x in v.values():
+                r = first_path(x)
+                if r: return r
+        elif isinstance(v, list):
+            for x in v:
+                r = first_path(x)
+                if r: return r
+        return ''
     def walk(v):
         if isinstance(v, dict):
             f = fields_of(v)
