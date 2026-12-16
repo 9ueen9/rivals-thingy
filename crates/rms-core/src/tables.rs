@@ -219,11 +219,21 @@ pub fn build_voice_table(out: &str, dir: &str, records: &[Record], log: Log) -> 
             let src = found.as_ref().map(|f| f.1.clone());
             if let Some(src) = src { let n0 = edits.len(); put(&mut edits, &d.kawaii, &src.kawaii)?; put(&mut edits, &d.acc, &src.acc)?;
                 let mut stt = src.state.clone();
-                if let Some((sk, _)) = &found { if let Ok(n) = sk.parse::<i32>() { if n > 0 && n < 100 {
-                    let al = format!("{:03}", n + 500);
-                    if let Some(a) = row(&r.ch, &al) { if let Some(st) = &a.state { if !st.0.is_empty() && st.0.contains(&format!("{}{}", r.ch, al)) { stt = a.state.clone(); } } }
-                } } }
+                let own_state = |sk: &str| -> Soft { row(&r.ch, sk).and_then(|x| x.state).filter(|st| !st.0.is_empty() && st.0.contains(&format!("{}{}", r.ch, sk))) };
+                let mut cands: Vec<String> = vec![];                          // per skin of the chain: itself, then the costume its voice belongs to (Loki 004 speaks with 1016502_HeroVoice = Lady Loki)
+                for sk in &sks {
+                    cands.push(sk.clone());
+                    if let Some(v) = row(&r.ch, sk).and_then(|x| x.voice) {
+                        let key = format!("{}", r.ch); let pat = format!("{key}"); let leaf = v.0.as_str();
+                        if let Some(i) = leaf.find(&format!("{pat}")).and_then(|_| leaf.rfind(&pat)) {
+                            let rest = &leaf[i + pat.len()..];
+                            if rest.len() >= 3 && rest.as_bytes()[..3].iter().all(|c| c.is_ascii_digit()) && rest[3..].starts_with("_HeroVoice") { let c = &rest[..3]; if c != "001" && c != sk { cands.push(c.to_string()); } }
+                        }
+                    }
+                }
+                if let Some(st) = cands.iter().find_map(|c| own_state(c)) { stt = Some(st); }
                 put(&mut edits, &d.state, &stt)?;
+                if let Some(st) = &stt { if !st.0.is_empty() { log(&format!("VOICE state animations (walk, jump...) of skin {d_id}: {}{}", leaf_of(&st.0), if src.state.as_ref().map(|x| &x.0) == Some(&st.0) { "" } else { " (the costume's own data; the chosen skin's row points elsewhere)" })); } }
                 if edits.len() > n0 { changed.push(format!("hair/cloth collision, accessory sockets and state animations of skin {}", r.skin)); } }
         }
         if !changed.is_empty() { log(&format!("VOICE skin {d_id} now has the {}", changed.join(" and the "))); done += 1; }

@@ -1095,12 +1095,16 @@ def build_voice_table(out, tdir, records, log=print):
             if src:
                 n0 = len(edits); put(d['kawaii'], src['kawaii']); put(d['acc'], src['acc'])
                 stt = src['state']
-                for sk in (r.get('sources') or [r['skin']]):                     # 00x skins keep their own walk / state animations under the 5xx number (Lady Loki 002 = 502)
-                    if sk.isdigit() and 0 < int(sk) < 100 and row(r['char'], sk) is src:
-                        al = row(r['char'], '%03d' % (int(sk) + 500))
-                        if al and al['state'] and al['state'][0] and (r['char'] + '%03d' % (int(sk) + 500)) in al['state'][0]: stt = al['state']
-                        break
+                def own_state(sk):                                           # the row's state animation data when it lives in that skin's own folder
+                    st = (row(r['char'], sk) or {}).get('state')
+                    return st if st and st[0] and (r['char'] + sk) in st[0] else None
+                cands = []                                                   # per skin of the chain: itself, then the costume its voice belongs to (Loki 004 speaks with 1016502_HeroVoice = Lady Loki)
+                for sk in (r.get('sources') or [r['skin']]):
+                    cands.append(sk); v = (row(r['char'], sk) or {}).get('voice'); m = re.search(r'%s(\d{3})_HeroVoice' % r['char'], (v[0] if v else '') or '')
+                    if m and m.group(1) not in ('001', sk): cands.append(m.group(1))
+                stt = next((own_state(c) for c in cands if own_state(c)), stt)
                 put(d['state'], stt)
+                if stt and stt[0]: log('VOICE state animations (walk, jump...) of skin %s: %s%s' % (D, stt[0].rsplit('/', 1)[-1].split('.')[0], '' if stt is src['state'] else ' (the costume\'s own data; the chosen skin\'s row points elsewhere)'))
                 if len(edits) > n0: changed.append('hair/cloth collision, accessory sockets and state animations of skin %s' % r['skin'])
         if changed: log('VOICE skin %s now has the %s' % (D, ' and the '.join(changed))); done += 1
     if not done: return 0

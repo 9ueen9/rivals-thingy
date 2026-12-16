@@ -57,4 +57,26 @@ assert kd1 in nu and ad1 in nu and kd0 not in nu and ad0 not in nu, 'collision a
 b4, h4 = M.parse(os.path.join(work, 'o4', rel + '.uasset')); e4 = M.exports(b4, h4)
 assert e4[0]['size'] == len(nu) - 4 and struct.unpack_from('<q', b4, h4['tail'] + 76)[0] == h4['hdrsize'] + len(nu) - 4
 logs = []; assert M.build_voice_table(os.path.join(work, 'o5'), d2, [dict(char='1020', skin='302', target='001')], logs.append) == 0
+# look: the state animations (walk...) come from the costume the skin's voice belongs to when the skin's own row points at the default's data (Loki 004 speaks with 1016502_HeroVoice)
+d3 = os.path.join(work, 't3'); os.makedirs(d3); shutil.copy(os.path.join(d, 'MarvelHeroSkinTable.uasset'), d3)
+u3 = bytearray(open(os.path.join(HERE, 'fixtures/table/stub.uexp'), 'rb').read()); pos = 40; rnd3 = random.Random(9)
+def soft3(path):
+    global pos
+    r = bytes(rnd3.randrange(256) for _ in range(20)); u3[pos:pos + 20] = r; sp = [hdr + pos, hdr + pos + 20]; pos += 20
+    return {'value': {'kind': 'soft_object', 'path': path}, 'span': sp}, r
+def spec3(item, voice, state_skin):
+    vt, _ = soft3('/G/%s_HeroVoice.%s_HeroVoice' % (voice, voice)); kw, _ = soft3('k' + item); st, raw_st = soft3('/Game/Marvel/Characters/1016/%s/AnimationDataAssets/%s_HeroStateAnimData' % (state_skin, state_skin))
+    return ({'kind': 'struct', 'name': 'Spec', 'fields': [
+        {'name': 'SkinItemID', 'value': {'kind': 'str', 'value': item}, 'span': [0, 0]}, dict(vt, name='VoiceTable'),
+        {'name': 'SculptSpecs', 'value': {'kind': 'array', 'items': [{'kind': 'struct', 'name': 'S', 'fields': [dict(kw, name='KawaiiCollisionAssetInBattle'), dict(st, name='HeroStateAnimData')]}]}, 'span': [0, 0]}]}, raw_st)
+(s3d, r3d), (s3a, r3a), (s3b, r3b), (s3c, r3c) = spec3('1016001', '1016001', '1016001'), spec3('1016002', '1016502', '1016002'), spec3('1016004', '1016502', '1016001'), spec3('1016502', '1016502', '1016502')
+row3 = {'name': '1016', 'fields': [{'name': 'SkinSpecs', 'value': {'kind': 'array', 'items': [s3d, s3a, s3b, s3c]}, 'span': [0, 0]}]}
+json.dump({'names': [], 'exports': [{'serial_offset': hdr, 'serial_size': len(u3) - 4, 'data_table': {'rows': [row3]}}]}, open(os.path.join(d3, 'MarvelHeroSkinTable.json'), 'w'))
+open(os.path.join(d3, 'MarvelHeroSkinTable.uexp'), 'wb').write(bytes(u3))
+def st_after(srcs, tag):
+    lg = []; o = os.path.join(work, tag); assert M.build_voice_table(o, d3, [dict(char='1016', skin=srcs[0], sources=srcs, target='001', look=True)], lg.append) == 1, lg
+    n3 = open(os.path.join(o, rel + '.uexp'), 'rb').read(); sp = s3d['fields'][2]['value']['items'][0]['fields'][1]['span']
+    return bytes(n3[sp[0] - hdr:sp[1] - hdr]), lg
+got, lg = st_after(['004', '002'], 'o6'); assert got == r3c and any('1016502_HeroStateAnimData' in x and 'costume' in x for x in lg), lg      # 004's row points at the default's data: the costume's (502) own data is used
+got, lg = st_after(['002'], 'o7'); assert got == r3a, 'a skin whose own state data lives in its own folder keeps it'
 print('voice table ok')
