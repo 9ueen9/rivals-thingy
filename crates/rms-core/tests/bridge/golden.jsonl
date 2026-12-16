@@ -36,7 +36,7 @@
 {"event": "log", "id": 29, "line": "SFX default SoundTable <- skin 302 SoundTable (its sound events become the default skin's)"}
 {"event": "log", "id": 29, "line": "SFX animations: 1 file(s) changed {'Animations': 1}"}
 {"event": "log", "id": 29, "line": "SFX default sound entries parked: 2 | skin 302 entries made the default's: 2"}
-{"event": "log", "id": 29, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag"}
+{"event": "log", "id": 29, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
 {"event": "log", "id": 29, "line": "chain ChildBP          9999001_ChildBP -> 9999001_ChildBQ -> Engine"}
 {"event": "log", "id": 29, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 29, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
@@ -52,7 +52,7 @@
 {"event": "log", "id": 30, "line": "SFX default SoundTable <- skin 302 SoundTable (its sound events become the default skin's)"}
 {"event": "log", "id": 30, "line": "SFX animations: 1 file(s) changed {'Animations': 1}"}
 {"event": "log", "id": 30, "line": "SFX default sound entries parked: 2 | skin 302 entries made the default's: 2"}
-{"event": "log", "id": 30, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag"}
+{"event": "log", "id": 30, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
 {"event": "log", "id": 30, "line": "chain ChildBP          9999001_ChildBP -> 9999001_ChildBQ -> Engine"}
 {"event": "log", "id": 30, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 30, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
@@ -68,7 +68,7 @@
 {"event": "log", "id": 31, "line": "SFX default SoundTable <- skin 302 SoundTable (its sound events become the default skin's)"}
 {"event": "log", "id": 31, "line": "SFX animations: 1 file(s) changed {'Animations': 1}"}
 {"event": "log", "id": 31, "line": "SFX default sound entries parked: 2 | skin 302 entries made the default's: 2"}
-{"event": "log", "id": 31, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag"}
+{"event": "log", "id": 31, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
 {"event": "log", "id": 31, "line": "chain ChildBP          9999001_ChildBP -> 9999001_ChildBQ -> Engine"}
 {"event": "log", "id": 31, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 31, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
@@ -84,7 +84,7 @@
 {"event": "log", "id": 32, "line": "SFX default SoundTable <- skin 302 SoundTable (its sound events become the default skin's)"}
 {"event": "log", "id": 32, "line": "SFX animations: 1 file(s) changed {'Animations': 1}"}
 {"event": "log", "id": 32, "line": "SFX default sound entries parked: 2 | skin 302 entries made the default's: 2"}
-{"event": "log", "id": 32, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag"}
+{"event": "log", "id": 32, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
 {"event": "log", "id": 32, "line": "chain ChildBP          9999001_ChildBP -> 9999001_ChildBQ -> Engine"}
 {"event": "log", "id": 32, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 32, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
@@ -100,7 +100,7 @@
 {"event": "log", "id": 33, "line": "SFX default SoundTable <- skin 301 SoundTable (its sound events become the default skin's)"}
 {"event": "log", "id": 33, "line": "SFX animations: 1 file(s) changed {'Animations': 1}"}
 {"event": "log", "id": 33, "line": "SFX default sound entries parked: 2 | skin 301 entries made the default's: 2"}
-{"event": "log", "id": 33, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag"}
+{"event": "log", "id": 33, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
 {"event": "log", "id": 33, "line": "!!  skins listed for this hero that have no/partial Blueprints in your extraction: 9999304"}
 {"event": "log", "id": 33, "line": "    Extract <skin>_ChildBP/_ShowBP/_LikeBP for them too, otherwise those skins will inherit the swapped default."}
 {"event": "log", "id": 33, "line": "chain ChildBP          9999001_ChildBP -> 9999001_ChildBQ -> Engine"}
@@ -143,7 +143,7 @@
 {"event": "log", "id": 36, "line": "SFX default SoundTable <- skin 302 SoundTable (its sound events become the default skin's)"}
 {"event": "log", "id": 36, "line": "SFX animations: 1 file(s) changed {'Animations': 1}"}
 {"event": "log", "id": 36, "line": "SFX default sound entries parked: 2 | skin 302 entries made the default's: 2"}
-{"event": "log", "id": 36, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag"}
+{"event": "log", "id": 36, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
 {"event": "log", "id": 36, "line": "chain ChildBP          9999001_ChildBP -> 9999001_ChildBQ -> Engine"}
 {"event": "log", "id": 36, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 36, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
@@ -159,7 +159,7 @@
 {"event": "log", "id": 37, "line": "SFX default SoundTable <- skin 302 SoundTable (its sound events become the default skin's)"}
 {"event": "log", "id": 37, "line": "SFX animations: 1 file(s) changed {'Animations': 1}"}
 {"event": "log", "id": 37, "line": "SFX default sound entries parked: 2 | skin 302 entries made the default's: 2"}
-{"event": "log", "id": 37, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag"}
+{"event": "log", "id": 37, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
 {"event": "log", "id": 37, "line": "chain Show  default Show Blueprint not in the mod (vanilla file is used)"}
 {"event": "log", "id": 37, "line": "chain Like  default Like Blueprint not in the mod (vanilla file is used)"}
 {"event": "log", "id": 37, "line": "chain ChildBP          9999001_ChildBP -> 9999001_ChildBQ -> Engine"}
@@ -174,7 +174,7 @@
 {"event": "log", "id": 38, "line": "BP  LikeBP <- vanilla skin 302"}
 {"event": "log", "id": 38, "line": "SFX animations: 1 file(s) changed {'Animations': 1}"}
 {"event": "log", "id": 38, "line": "SFX default sound entries parked: 2 | skin 302 entries made the default's: 2"}
-{"event": "log", "id": 38, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag"}
+{"event": "log", "id": 38, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
 {"event": "log", "id": 38, "line": "chain ChildBP          9999001_ChildBP -> 9999001_ChildBQ -> Engine"}
 {"event": "log", "id": 38, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 38, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
@@ -215,7 +215,7 @@
 {"event": "log", "id": 41, "line": "SFX default SoundTable <- skin 302 SoundTable (its sound events become the default skin's)"}
 {"event": "log", "id": 41, "line": "SFX animations: 1 file(s) changed {'Animations': 1}"}
 {"event": "log", "id": 41, "line": "SFX default sound entries parked: 2 | skin 302 entries made the default's: 2"}
-{"event": "log", "id": 41, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag"}
+{"event": "log", "id": 41, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
 {"event": "log", "id": 41, "line": "chain ChildBP          9999001_ChildBP -> 9999001_ChildBQ -> Engine"}
 {"event": "log", "id": 41, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 41, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
@@ -233,7 +233,7 @@
 {"event": "log", "id": 42, "line": "SFX default SoundTable <- skin 302 SoundTable (its sound events become the default skin's)"}
 {"event": "log", "id": 42, "line": "SFX animations: 1 file(s) changed {'Animations': 1}"}
 {"event": "log", "id": 42, "line": "SFX default sound entries parked: 2 | skin 302 entries made the default's: 2"}
-{"event": "log", "id": 42, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag"}
+{"event": "log", "id": 42, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
 {"event": "log", "id": 42, "line": "chain ChildBP          9999001_ChildBP -> 9999001_ChildBQ -> Engine"}
 {"event": "log", "id": 42, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 42, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
@@ -249,8 +249,8 @@
 {"event": "log", "id": 43, "line": "SFX default SoundTable <- skin 300 SoundTable (its sound events become the default skin's)"}
 {"event": "log", "id": 43, "line": "SFX animations: 1 file(s) changed {'Weapons': 1}"}
 {"event": "log", "id": 43, "line": "SFX default sound entries parked: 2 | skin 300 entries made the default's: 2"}
-{"event": "log", "id": 43, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag"}
-{"event": "log", "id": 43, "line": "     note: AS_Fire.uasset: 1 sound entries with an unreadable tag"}
+{"event": "log", "id": 43, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
+{"event": "log", "id": 43, "line": "     note: AS_Fire.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
 {"event": "log", "id": 43, "line": "SFX teamup primary fire: 1014001_GAS_SoundTable rows 10147005 / 10147006 now play skin 300's events"}
 {"event": "log", "id": 43, "line": "     10147005 -> sfx_1014300_c_sp2_left_ar_shoot_play"}
 {"event": "log", "id": 43, "line": "     10147006 -> sfx_1014300_c_sp2_left_sg_shoot_play"}
@@ -269,8 +269,8 @@
 {"event": "log", "id": 44, "line": "SFX default SoundTable <- skin 300 SoundTable"}
 {"event": "log", "id": 44, "line": "SFX animations: 1 file(s) changed {'Weapons': 1}"}
 {"event": "log", "id": 44, "line": "SFX default sound entries parked: 2 | skin 300 entries made the default's: 2"}
-{"event": "log", "id": 44, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag"}
-{"event": "log", "id": 44, "line": "     note: AS_Fire.uasset: 1 sound entries with an unreadable tag"}
+{"event": "log", "id": 44, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
+{"event": "log", "id": 44, "line": "     note: AS_Fire.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
 {"event": "log", "id": 44, "line": "chain ChildBP          1014001_ChildBP -> 1014001_ChildBQ -> Engine"}
 {"event": "log", "id": 44, "line": "chain LikeBP           1014001_LikeBP -> 1014001_LikeBQ -> Engine"}
 {"event": "log", "id": 44, "line": "chain ShowBP           1014001_ShowBP -> 1014001_ShowBQ -> Engine"}
@@ -299,8 +299,8 @@
 {"event": "log", "id": 46, "line": "BP  1014501_LikeBP <- vanilla skin 300"}
 {"event": "log", "id": 46, "line": "SFX animations: 1 file(s) changed {'Weapons': 1}"}
 {"event": "log", "id": 46, "line": "SFX skin 501 sound entries parked: 2 | skin 501 entries made skin 501's: 2"}
-{"event": "log", "id": 46, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag"}
-{"event": "log", "id": 46, "line": "     note: AS_Fire.uasset: 1 sound entries with an unreadable tag"}
+{"event": "log", "id": 46, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
+{"event": "log", "id": 46, "line": "     note: AS_Fire.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
 {"event": "log", "id": 46, "line": "chain ChildBP          1014501_ChildBP -> 1014001_ChildBP"}
 {"event": "log", "id": 46, "line": "chain LikeBP           1014501_LikeBP -> 1014001_LikeBP"}
 {"event": "log", "id": 46, "line": "chain ShowBP           1014501_ShowBP -> 1014001_ShowBP"}
@@ -339,7 +339,7 @@
 {"event": "log", "id": 51, "line": "SFX default SoundTable <- skin 302 SoundTable (its sound events become the default skin's)"}
 {"event": "log", "id": 51, "line": "SFX animations: 1 file(s) changed {'Animations': 1}"}
 {"event": "log", "id": 51, "line": "SFX default sound entries parked: 2 | skin 302 entries made the default's: 2"}
-{"event": "log", "id": 51, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag"}
+{"event": "log", "id": 51, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
 {"event": "log", "id": 51, "line": "chain ChildBP          9999001_ChildBP -> 9999001_ChildBQ -> Engine"}
 {"event": "log", "id": 51, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 51, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
@@ -355,7 +355,7 @@
 {"event": "log", "id": 52, "line": "SFX default SoundTable <- skin 302 SoundTable (its sound events become the default skin's)"}
 {"event": "log", "id": 52, "line": "SFX animations: 1 file(s) changed {'Animations': 1}"}
 {"event": "log", "id": 52, "line": "SFX default sound entries parked: 2 | skin 302 entries made the default's: 2"}
-{"event": "log", "id": 52, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag"}
+{"event": "log", "id": 52, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
 {"event": "log", "id": 52, "line": "chain ChildBP          9999001_ChildBP -> 9999001_ChildBQ -> Engine"}
 {"event": "log", "id": 52, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 52, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
