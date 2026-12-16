@@ -66,17 +66,20 @@ def soft3(path):
     return {'value': {'kind': 'soft_object', 'path': path}, 'span': sp}, r
 def spec3(item, voice, state_skin):
     vt, _ = soft3('/G/%s_HeroVoice.%s_HeroVoice' % (voice, voice)); kw, _ = soft3('k' + item); st, raw_st = soft3('/Game/Marvel/Characters/1016/%s/AnimationDataAssets/%s_HeroStateAnimData' % (state_skin, state_skin)); st = {'value': {'kind': 'array', 'items': [st['value']]}, 'span': st['span']}       # the game stores it as a list: HeroStateAnimData[0] = /Game/...
+    rt, raw_rt = soft3('/Game/Marvel/Characters/1016/%s/%s_AbilityResTable.%s_AbilityResTable' % (state_skin, state_skin, state_skin))      # same skin numbers as the state data in this fixture
     return ({'kind': 'struct', 'name': 'Spec', 'fields': [
-        {'name': 'SkinItemID', 'value': {'kind': 'str', 'value': item}, 'span': [0, 0]}, dict(vt, name='VoiceTable'),
-        {'name': 'SculptSpecs', 'value': {'kind': 'array', 'items': [{'kind': 'struct', 'name': 'S', 'fields': [dict(kw, name='KawaiiCollisionAssetInBattle'), dict(st, name='HeroStateAnimData')]}]}, 'span': [0, 0]}]}, raw_st)
-(s3d, r3d), (s3a, r3a), (s3b, r3b), (s3c, r3c) = spec3('1016001', '1016001', '1016001'), spec3('1016002', '1016502', '1016002'), spec3('1016004', '1016502', '1016001'), spec3('1016502', '1016502', '1016502')
+        {'name': 'SkinItemID', 'value': {'kind': 'str', 'value': item}, 'span': [0, 0]}, dict(vt, name='VoiceTable'), dict(rt, name='ResTable'),
+        {'name': 'SculptSpecs', 'value': {'kind': 'array', 'items': [{'kind': 'struct', 'name': 'S', 'fields': [dict(kw, name='KawaiiCollisionAssetInBattle'), dict(st, name='HeroStateAnimData')]}]}, 'span': [0, 0]}]}, (raw_st, raw_rt))
+(s3d, (r3d, q3d)), (s3a, (r3a, q3a)), (s3b, (r3b, q3b)), (s3c, (r3c, q3c)) = spec3('1016001', '1016001', '1016001'), spec3('1016002', '1016502', '1016002'), spec3('1016004', '1016502', '1016001'), spec3('1016502', '1016502', '1016502')
 row3 = {'name': '1016', 'fields': [{'name': 'SkinSpecs', 'value': {'kind': 'array', 'items': [s3d, s3a, s3b, s3c]}, 'span': [0, 0]}]}
 json.dump({'names': [], 'exports': [{'serial_offset': hdr, 'serial_size': len(u3) - 4, 'data_table': {'rows': [row3]}}]}, open(os.path.join(d3, 'MarvelHeroSkinTable.json'), 'w'))
 open(os.path.join(d3, 'MarvelHeroSkinTable.uexp'), 'wb').write(bytes(u3))
-def st_after(srcs, tag):
+def st_after(srcs, tag, field=2):
     lg = []; o = os.path.join(work, tag); assert M.build_voice_table(o, d3, [dict(char='1016', skin=srcs[0], sources=srcs, target='001', look=True)], lg.append) == 1, lg
-    n3 = open(os.path.join(o, rel + '.uexp'), 'rb').read(); sp = s3d['fields'][2]['value']['items'][0]['fields'][1]['span']
+    n3 = open(os.path.join(o, rel + '.uexp'), 'rb').read(); fl = {x['name']: x for x in s3d['fields']}; sp = fl['ResTable']['span'] if field == 'res' else fl['SculptSpecs']['value']['items'][0]['fields'][1]['span']
     return bytes(n3[sp[0] - hdr:sp[1] - hdr]), lg
 got, lg = st_after(['004', '002'], 'o6'); assert got == r3c and any('1016502_HeroStateAnimData' in x and 'costume' in x for x in lg), lg      # 004's row points at the default's data: the costume's (502) own data is used
+got, lg = st_after(['004', '002'], 'o8', 'res'); assert got == q3c and any('1016502_AbilityResTable' in x for x in lg), lg      # the ability animations of the costume (Lady Loki) too
+got, lg = st_after(['002'], 'o9', 'res'); assert got == q3a
 got, lg = st_after(['002'], 'o7'); assert got == r3a, 'a skin whose own state data lives in its own folder keeps it'
 print('voice table ok')

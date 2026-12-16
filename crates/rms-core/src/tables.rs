@@ -158,7 +158,7 @@ pub fn build_skin_table(out: &str, dir: &str, records: &[Record], log: Log) -> R
 // ---------------------------------------------------------------- MarvelHeroSkinTable (voice, hair / cloth physics)
 type Soft = Option<(String, Span)>;
 #[derive(Clone, Default)]
-struct Spec { voice: Soft, sculpts: Vec<(Soft, Soft)>, kawaii: Soft, state: Soft, acc: Soft }
+struct Spec { voice: Soft, sculpts: Vec<(Soft, Soft)>, kawaii: Soft, state: Soft, acc: Soft, res: Soft }
 fn soft(f: Option<&V>, fixed: bool) -> Soft {
     let f = f?; if !f.truthy() { return None; } let sp = span_of(f)?; let v = f.get("value").filter(|v| v.truthy());
     if fixed && !(v.and_then(|v| v.get("kind")).and_then(|k| k.str()) == Some("soft_object") && sp.1 - sp.0 == 20) { return None; }
@@ -184,7 +184,7 @@ fn voice_specs(v: &V, out: &mut Vec<(String, Spec)>) {
                 let (mut sc, mut kw, mut stt) = (vec![], None, None);
                 let items = fget(&f, "SculptSpecs").and_then(|s| s.get("value")).and_then(|s| s.get("items")).map(|i| i.arr()).unwrap_or(&[]);
                 for (n, it) in items.iter().enumerate() { let g = fields_v(it); sc.push((soft(fget(&g, "VoiceItem"), true), soft(fget(&g, "BreathItem"), true))); if n == 0 { kw = soft(fget(&g, "KawaiiCollisionAssetInBattle"), true); stt = soft(fget(&g, "HeroStateAnimData"), false); } }
-                if !sid.is_empty() && !out.iter().any(|x| x.0 == sid) { out.push((sid, Spec { voice: soft(Some(vt), true), sculpts: sc, kawaii: kw, state: stt, acc: soft(fget(&f, "AccessorySocketConfig"), false) })); }
+                if !sid.is_empty() && !out.iter().any(|x| x.0 == sid) { out.push((sid, Spec { voice: soft(Some(vt), true), sculpts: sc, kawaii: kw, state: stt, acc: soft(fget(&f, "AccessorySocketConfig"), false), res: soft(fget(&f, "ResTable"), false) })); }
             }
             for (_, x) in o { voice_specs(x, out); }
         }
@@ -241,9 +241,12 @@ pub fn build_voice_table(out: &str, dir: &str, records: &[Record], log: Log) -> 
                     }
                 }
                 if let Some(st) = cands.iter().find_map(|c| own_state(c)) { stt = Some(st); }
+                let own_res = |sk: &str| -> Soft { row(&r.ch, sk).and_then(|x| x.res).filter(|st| !st.0.is_empty() && st.0.contains(&format!("{}{}", r.ch, sk))) };
+                let res = cands.iter().find_map(|c| own_res(c)).or_else(|| src.res.clone());
                 put(&mut edits, &d.state, &stt)?;
                 if let Some(st) = &stt { if !st.0.is_empty() { log(&format!("VOICE state animations (walk, jump...) of skin {d_id}: {}{}", leaf_of(&st.0), if src.state.as_ref().map(|x| &x.0) == Some(&st.0) { "" } else { " (the costume's own data; the chosen skin's row points elsewhere)" })); } }
-                if edits.len() > n0 { changed.push(format!("hair/cloth collision, accessory sockets and state animations of skin {}", r.skin)); } }
+                if edits.len() > n0 { changed.push(format!("hair/cloth collision, accessory sockets and state animations of skin {}", r.skin)); }
+                if put(&mut edits, &d.res, &res)? { changed.push(format!("ability animations ({})", leaf_of(&res.as_ref().map(|x| x.0.clone()).unwrap_or_default()))); } }
         }
         if !changed.is_empty() { log(&format!("VOICE skin {d_id} now has the {}", changed.join(" and the "))); done += 1; }
     }

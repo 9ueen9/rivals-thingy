@@ -1076,7 +1076,7 @@ def _voice_specs(doc):
                     g = fields_of(it)
                     sc.append((soft(g.get('VoiceItem')), soft(g.get('BreathItem'))))
                     if n == 0: kw = soft(g.get('KawaiiCollisionAssetInBattle')); stt = soft(g.get('HeroStateAnimData'), False)
-                if sid and sid not in out: out[sid] = {'voice': soft(f['VoiceTable']), 'sculpts': sc, 'kawaii': kw, 'state': stt, 'acc': soft(f.get('AccessorySocketConfig'), False)}
+                if sid and sid not in out: out[sid] = {'voice': soft(f['VoiceTable']), 'sculpts': sc, 'kawaii': kw, 'state': stt, 'acc': soft(f.get('AccessorySocketConfig'), False), 'res': soft(f.get('ResTable'), False)}
             for x in v.values(): walk(x)
         elif isinstance(v, list):
             for x in v: walk(x)
@@ -1128,9 +1128,14 @@ def build_voice_table(out, tdir, records, log=print):
                     cands.append(sk); v = (row(r['char'], sk) or {}).get('voice'); m = re.search(r'%s(\d{3})_HeroVoice' % r['char'], (v[0] if v else '') or '')
                     if m and m.group(1) not in ('001', sk): cands.append(m.group(1))
                 stt = next((own_state(c) for c in cands if own_state(c)), stt)
+                def own_res(sk):                                             # the row's AbilityResTable (the animations / resources of the abilities) when it is that skin's own
+                    rs = (row(r['char'], sk) or {}).get('res')
+                    return rs if rs and rs[0] and (r['char'] + sk) in rs[0] else None
+                res = next((own_res(c) for c in cands if own_res(c)), src['res'])
                 put(d['state'], stt)
                 if stt and stt[0]: log('VOICE state animations (walk, jump...) of skin %s: %s%s' % (D, stt[0].rsplit('/', 1)[-1].split('.')[0], '' if stt is src['state'] else ' (the costume\'s own data; the chosen skin\'s row points elsewhere)'))
                 if len(edits) > n0: changed.append('hair/cloth collision, accessory sockets and state animations of skin %s' % r['skin'])
+                if put(d['res'], res): changed.append('ability animations (%s)' % res[0].rsplit('/', 1)[-1].split('.')[0])
         if changed: log('VOICE skin %s now has the %s' % (D, ' and the '.join(changed))); done += 1
     if not done: return 0
     nu = bytearray(u)
