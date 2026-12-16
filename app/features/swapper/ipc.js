@@ -357,7 +357,8 @@ function register(h) {
         if (mvpChain || had) { try { await syncMvpTable(C.makeCli(F), () => cancelled, { hero: a.char }); } catch (e) { log('MVP: could not update the MVP table mod (' + (e.message || e) + ')', 'warn'); } }
       }
       if (r.ok && (res.installed || !wantInstall)) {   // remember the sound choice: No Shake's montages must carry it too
-        const eff = String(a.sfx || 'same') === 'same' ? String(a.newSkin || '') : String(a.sfx);
+        let eff = String(a.sfx || 'same') === 'same' ? String(a.newSkin || '') : String(a.sfx);
+        if (r && /^\d{3}$/.test(String(r.animTag || ''))) eff = String(r.animTag);     // the tag the sounds carry inside the animations (002 -> 502 for a skin with its own SoundTable): No Shake's montages must use that one
         const animOn = !(a.parts && a.parts.anim === false) && String(a.sfx || 'same') !== 'default' && /^\d{3}$/.test(eff);
         recordSwapSfx(path.join(U(), 'swap-sfx.json'), animOn && wantInstall ? { char: String(a.char), sfx: eff, target: String(a.target || '001'), name: res.name } : { char: String(a.char), clear: true });
       }

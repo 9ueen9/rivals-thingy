@@ -389,7 +389,8 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
         if mvp_chain.is_some() || had { if let Err(e) = sync_mvp_table(app, cli.as_ref().unwrap(), &cancelled, false, Some(&ch)) { log(app, &format!("MVP: could not update the MVP table mod ({e})"), "warn"); } }
     }
     if r_ok && (installed || !want_install) {   // remember the sound choice: No Shake's montages must carry it too
-        let eff = if sfx == "same" { new_skin.clone() } else { sfx.clone() };
+        let mut eff = if sfx == "same" { new_skin.clone() } else { sfx.clone() };
+        { let at = sget(&r, "animTag"); if at.len() == 3 && at.bytes().all(|c| c.is_ascii_digit()) { eff = at; } }      // the tag the sounds carry inside the animations (002 -> 502 for a skin with its own SoundTable)
         let anim_on = !off("anim") && sfx != "default" && d3(&eff);
         let f = app.user_dir().join("swap-sfx.json");
         if anim_on && want_install { u::record_swap_sfx(&f, u::Rec::Set(&u::SwapSfx { ch: ch.clone(), sfx: eff, target: target.clone(), name: res_name.clone(), detected: false })); } else { u::record_swap_sfx(&f, u::Rec::Clear(&ch)); }

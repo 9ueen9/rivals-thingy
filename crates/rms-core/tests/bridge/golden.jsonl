@@ -16,15 +16,15 @@
 {"id": 16, "ok": true, "result": {"animAssets": 1, "defaultOk": true, "gasDefault": false, "gasRows": [], "hasGasRows": false, "id": "9998", "light": true, "name": "", "skins": [{"animSounds": 2, "complete": true, "gas": false, "id": "301", "missingKinds": [], "name": "", "parent": "", "soundTable": true, "sounds": true}, {"animSounds": 2, "complete": true, "gas": false, "id": "302", "missingKinds": [], "name": "", "parent": "", "soundTable": true, "sounds": true}, {"animSounds": 0, "complete": true, "gas": false, "id": "303", "missingKinds": [], "name": "", "parent": "", "soundTable": true, "sounds": true}], "soundSkins": ["301", "302", "303"]}}
 {"id": 17, "ok": true, "result": {"animAssets": 2, "defaultOk": true, "gasDefault": false, "gasRows": [], "hasGasRows": false, "id": "9997", "light": false, "name": "", "skins": [{"animSounds": 2, "complete": true, "gas": false, "id": "100", "missingKinds": [], "name": "", "parent": "", "soundTable": false, "sounds": true}, {"animSounds": 2, "complete": true, "gas": false, "id": "301", "missingKinds": [], "name": "", "parent": "", "soundTable": false, "sounds": true}, {"animSounds": 4, "complete": true, "gas": false, "id": "302", "missingKinds": [], "name": "", "parent": "", "soundTable": false, "sounds": true}, {"animSounds": 2, "complete": true, "gas": false, "id": "899", "missingKinds": [], "name": "", "parent": "", "soundTable": false, "sounds": true}], "soundSkins": ["100", "301", "302", "899"]}}
 {"id": 18, "ok": true, "result": {"animAssets": 2, "defaultOk": true, "gasDefault": false, "gasRows": [], "hasGasRows": false, "id": "9997", "light": true, "name": "", "skins": [{"animSounds": 2, "complete": true, "gas": false, "id": "100", "missingKinds": [], "name": "", "parent": "", "soundTable": false, "sounds": true}, {"animSounds": 2, "complete": true, "gas": false, "id": "301", "missingKinds": [], "name": "", "parent": "", "soundTable": false, "sounds": true}, {"animSounds": 4, "complete": true, "gas": false, "id": "302", "missingKinds": [], "name": "", "parent": "", "soundTable": false, "sounds": true}, {"animSounds": 2, "complete": true, "gas": false, "id": "899", "missingKinds": [], "name": "", "parent": "", "soundTable": false, "sounds": true}], "soundSkins": ["100", "301", "302", "899"]}}
-{"id": 19, "ok": false}
 {"id": 20, "ok": true, "result": {"animAssets": 0, "defaultOk": false, "gasDefault": false, "gasRows": ["10147005", "10147006"], "hasGasRows": true, "id": "1014", "light": false, "name": "", "skins": [{"animSounds": 0, "complete": false, "gas": false, "id": "300", "missingKinds": ["Like", "Show"], "name": "", "parent": "", "soundTable": false, "sounds": false}, {"animSounds": 0, "complete": false, "gas": false, "id": "502", "missingKinds": ["Like", "Show"], "name": "", "parent": "", "soundTable": false, "sounds": false}, {"animSounds": 0, "complete": false, "gas": false, "id": "504", "missingKinds": ["Like", "Show"], "name": "", "parent": "502", "soundTable": false, "sounds": false}, {"animSounds": 0, "complete": false, "gas": false, "id": "505", "missingKinds": ["Like", "Show"], "name": "", "parent": "504", "soundTable": false, "sounds": false}, {"animSounds": 0, "complete": false, "gas": false, "id": "506", "missingKinds": ["Like", "Show"], "name": "", "parent": "505", "soundTable": false, "sounds": false}, {"animSounds": 0, "complete": false, "gas": false, "id": "507", "missingKinds": ["Like", "Show"], "name": "", "parent": "506", "soundTable": false, "sounds": false}, {"animSounds": 0, "complete": false, "gas": false, "id": "508", "missingKinds": ["Like", "Show"], "name": "", "parent": "507", "soundTable": false, "sounds": false}, {"animSounds": 0, "complete": false, "gas": false, "id": "509", "missingKinds": ["Like", "Show"], "name": "", "parent": "999", "soundTable": false, "sounds": false}], "soundSkins": []}}
 {"id": 21, "ok": true, "result": [{"level": "info", "text": "3 other skin(s) will be re-pointed to the original default."}, {"level": "warn", "text": "Skins in your ID list with no complete Blueprints in the folder: 304. Extract their _ChildBP/_ShowBP/_LikeBP too, or they will inherit the swapped default and can crash the lobby."}]}
 {"id": 22, "ok": true, "result": [{"level": "info", "text": "The 3 other skin(s) will take the new look too (they inherit the swapped default)."}, {"level": "warn", "text": "Skins in your ID list with no complete Blueprints in the folder: 304. Extract their _ChildBP/_ShowBP/_LikeBP too, or they will inherit the swapped default and can crash the lobby."}]}
 {"id": 23, "ok": true, "result": [{"level": "info", "text": "Skin 302 will be overwritten in place. The default and all other skins stay untouched."}, {"level": "warn", "text": "Skins in your ID list with no complete Blueprints in the folder: 304. Extract their _ChildBP/_ShowBP/_LikeBP too, or they will inherit the swapped default and can crash the lobby."}]}
 {"id": 24, "ok": true, "result": [{"level": "error", "text": "Skin 9999999 does not have all three Blueprints in the folder (missing: Child, Show, Like)."}, {"level": "info", "text": "Skin 999 has no sounds of its own, so the default skin keeps its sounds. Pick another skin under \"Sound effects from\" (e.g. its base skin) to change them."}, {"level": "info", "text": "3 other skin(s) will be re-pointed to the original default."}, {"level": "warn", "text": "Skins in your ID list with no complete Blueprints in the folder: 304. Extract their _ChildBP/_ShowBP/_LikeBP too, or they will inherit the swapped default and can crash the lobby."}]}
-{"id": 26, "ok": true, "result": [{"level": "info", "text": "3 other skin(s) will be re-pointed to the original default."}, {"level": "warn", "text": "Skins in your ID list with no complete Blueprints in the folder: 304. Extract their _ChildBP/_ShowBP/_LikeBP too, or they will inherit the swapped default and can crash the lobby."}]}
 {"id": 25, "ok": true, "result": [{"level": "error", "text": "Skin 303 has no sounds in your folder (no 9999303_SoundTable and no tagged sounds in the default skin's animations)."}, {"level": "info", "text": "3 other skin(s) will be re-pointed to the original default."}, {"level": "warn", "text": "Skins in your ID list with no complete Blueprints in the folder: 304. Extract their _ChildBP/_ShowBP/_LikeBP too, or they will inherit the swapped default and can crash the lobby."}]}
+{"id": 26, "ok": true, "result": [{"level": "info", "text": "3 other skin(s) will be re-pointed to the original default."}, {"level": "warn", "text": "Skins in your ID list with no complete Blueprints in the folder: 304. Extract their _ChildBP/_ShowBP/_LikeBP too, or they will inherit the swapped default and can crash the lobby."}]}
 {"id": 27, "ok": true, "result": [{"level": "info", "text": "Team-up primary-fire sounds will come from skin 501 (1014501_GAS_SoundTable)."}, {"level": "info", "text": "2 other skin(s) will be re-pointed to the original default."}]}
+{"id": 19, "ok": false}
 {"id": 28, "ok": true, "result": [{"level": "error", "text": "No Blueprints for hero 1234 were found in the folder."}]}
 {"event": "log", "id": 29, "line": "Building 9999: default <- skin 302 (sounds: same) -> 9999_302_9999999_P"}
 {"event": "log", "id": 29, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
@@ -41,7 +41,7 @@
 {"event": "log", "id": 29, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 29, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
 {"event": "log", "id": 29, "line": "check: 17 files, 12 cross-references into the mod resolved - no problems"}
-{"id": 29, "ok": true, "result": {"name": "9999_302_9999999_P", "ok": true, "out": "$O/9999_302_9999999_P"}}
+{"id": 29, "ok": true, "result": {"animTag": "302", "name": "9999_302_9999999_P", "ok": true, "out": "$O/9999_302_9999999_P"}}
 {"event": "log", "id": 30, "line": "Building 9999: default <- skin 302 (sounds: same) -> my mod"}
 {"event": "log", "id": 30, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
 {"event": "log", "id": 30, "line": "BQ  copies of the original default Child/Show/Like"}
@@ -57,7 +57,7 @@
 {"event": "log", "id": 30, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 30, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
 {"event": "log", "id": 30, "line": "check: 17 files, 12 cross-references into the mod resolved - no problems"}
-{"id": 30, "ok": true, "result": {"name": "my mod", "ok": true, "out": "$O/my mod"}}
+{"id": 30, "ok": true, "result": {"animTag": "302", "name": "my mod", "ok": true, "out": "$O/my mod"}}
 {"event": "log", "id": 31, "line": "Building 9999: default <- skin 302 (sounds: same) -> my_mod_"}
 {"event": "log", "id": 31, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
 {"event": "log", "id": 31, "line": "BQ  copies of the original default Child/Show/Like"}
@@ -73,7 +73,7 @@
 {"event": "log", "id": 31, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 31, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
 {"event": "log", "id": 31, "line": "check: 17 files, 12 cross-references into the mod resolved - no problems"}
-{"id": 31, "ok": true, "result": {"name": "my_mod_", "ok": true, "out": "$O/my_mod_"}}
+{"id": 31, "ok": true, "result": {"animTag": "302", "name": "my_mod_", "ok": true, "out": "$O/my_mod_"}}
 {"event": "log", "id": 32, "line": "Building 9999: default <- skin 302 (sounds: same) -> a_b_c_d_e_f"}
 {"event": "log", "id": 32, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
 {"event": "log", "id": 32, "line": "BQ  copies of the original default Child/Show/Like"}
@@ -89,7 +89,7 @@
 {"event": "log", "id": 32, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 32, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
 {"event": "log", "id": 32, "line": "check: 17 files, 12 cross-references into the mod resolved - no problems"}
-{"id": 32, "ok": true, "result": {"name": "a_b_c_d_e_f", "ok": true, "out": "$O/a_b_c_d_e_f"}}
+{"id": 32, "ok": true, "result": {"animTag": "302", "name": "a_b_c_d_e_f", "ok": true, "out": "$O/a_b_c_d_e_f"}}
 {"event": "log", "id": 33, "line": "Building 9999: default <- skin 302 (sounds: 301) -> 9999_302_9999999_P_2"}
 {"event": "log", "id": 33, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
 {"event": "log", "id": 33, "line": "BQ  copies of the original default Child/Show/Like"}
@@ -107,7 +107,7 @@
 {"event": "log", "id": 33, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 33, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
 {"event": "log", "id": 33, "line": "check: 17 files, 12 cross-references into the mod resolved - no problems"}
-{"id": 33, "ok": true, "result": {"name": "9999_302_9999999_P_2", "ok": true, "out": "$O/9999_302_9999999_P_2"}}
+{"id": 33, "ok": true, "result": {"animTag": "301", "name": "9999_302_9999999_P_2", "ok": true, "out": "$O/9999_302_9999999_P_2"}}
 {"event": "log", "id": 34, "line": "Building 9999: default <- skin 302 (sounds: default) -> 9999_302_9999999_P_3"}
 {"event": "log", "id": 34, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
 {"event": "log", "id": 34, "line": "BQ  copies of the original default Child/Show/Like"}
@@ -120,7 +120,7 @@
 {"event": "log", "id": 34, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 34, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
 {"event": "log", "id": 34, "line": "check: 15 files, 12 cross-references into the mod resolved - no problems"}
-{"id": 34, "ok": true, "result": {"name": "9999_302_9999999_P_3", "ok": true, "out": "$O/9999_302_9999999_P_3"}}
+{"id": 34, "ok": true, "result": {"animTag": "", "name": "9999_302_9999999_P_3", "ok": true, "out": "$O/9999_302_9999999_P_3"}}
 {"event": "log", "id": 35, "line": "Building 9999: skin 302 <- skin 303 (sounds: same) -> 9999_303_on_302_9999999_P"}
 {"event": "log", "id": 35, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
 {"event": "log", "id": 35, "line": "BP  replacing skin 302 in place - the default and every other skin stay untouched"}
@@ -132,7 +132,7 @@
 {"event": "log", "id": 35, "line": "chain LikeBP           9999302_LikeBP -> 9999001_LikeBP"}
 {"event": "log", "id": 35, "line": "chain ShowBP           9999302_ShowBP -> 9999001_ShowBP"}
 {"event": "log", "id": 35, "line": "check: 3 files, 0 cross-references into the mod resolved - no problems"}
-{"id": 35, "ok": true, "result": {"name": "9999_303_on_302_9999999_P", "ok": true, "out": "$O/9999_303_on_302_9999999_P"}}
+{"id": 35, "ok": true, "result": {"animTag": "", "name": "9999_303_on_302_9999999_P", "ok": true, "out": "$O/9999_303_on_302_9999999_P"}}
 {"event": "log", "id": 36, "line": "Building 9999: default <- skin 302 (sounds: same) -> 9999_302_9999999_P_4"}
 {"event": "log", "id": 36, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
 {"event": "log", "id": 36, "line": "BQ  copies of the original default Child/Show/Like"}
@@ -148,7 +148,7 @@
 {"event": "log", "id": 36, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 36, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
 {"event": "log", "id": 36, "line": "check: 8 files, 3 cross-references into the mod resolved - no problems"}
-{"id": 36, "ok": true, "result": {"name": "9999_302_9999999_P_4", "ok": true, "out": "$O/9999_302_9999999_P_4"}}
+{"id": 36, "ok": true, "result": {"animTag": "302", "name": "9999_302_9999999_P_4", "ok": true, "out": "$O/9999_302_9999999_P_4"}}
 {"event": "log", "id": 37, "line": "Building 9999: default <- skin 302 (sounds: same) -> 9999_302_9999999_P_5"}
 {"event": "log", "id": 37, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
 {"event": "log", "id": 37, "line": "BQ  copies of the original default Child/Show/Like"}
@@ -164,7 +164,7 @@
 {"event": "log", "id": 37, "line": "chain Like  default Like Blueprint not in the mod (vanilla file is used)"}
 {"event": "log", "id": 37, "line": "chain ChildBP          9999001_ChildBP -> 9999001_ChildBQ -> Engine"}
 {"event": "log", "id": 37, "line": "check: 15 files, 10 cross-references into the mod resolved - no problems"}
-{"id": 37, "ok": true, "result": {"name": "9999_302_9999999_P_5", "ok": true, "out": "$O/9999_302_9999999_P_5"}}
+{"id": 37, "ok": true, "result": {"animTag": "302", "name": "9999_302_9999999_P_5", "ok": true, "out": "$O/9999_302_9999999_P_5"}}
 {"event": "log", "id": 38, "line": "Building 9999: default <- skin 302 (sounds: same) -> 9999_302_9999999_P_6"}
 {"event": "log", "id": 38, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
 {"event": "log", "id": 38, "line": "BQ  copies of the original default Child/Show/Like"}
@@ -179,7 +179,7 @@
 {"event": "log", "id": 38, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 38, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
 {"event": "log", "id": 38, "line": "check: 16 files, 12 cross-references into the mod resolved - no problems"}
-{"id": 38, "ok": true, "result": {"name": "9999_302_9999999_P_6", "ok": true, "out": "$O/9999_302_9999999_P_6"}}
+{"id": 38, "ok": true, "result": {"animTag": "302", "name": "9999_302_9999999_P_6", "ok": true, "out": "$O/9999_302_9999999_P_6"}}
 {"event": "log", "id": 39, "line": "Building 9999: default <- skin 302 (sounds: 301) -> 9999_302_9999999_P_7"}
 {"event": "log", "id": 39, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
 {"event": "log", "id": 39, "line": "BQ  copies of the original default Child/Show/Like"}
@@ -192,7 +192,7 @@
 {"event": "log", "id": 39, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 39, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
 {"event": "log", "id": 39, "line": "check: 16 files, 12 cross-references into the mod resolved - no problems"}
-{"id": 39, "ok": true, "result": {"name": "9999_302_9999999_P_7", "ok": true, "out": "$O/9999_302_9999999_P_7"}}
+{"id": 39, "ok": true, "result": {"animTag": "", "name": "9999_302_9999999_P_7", "ok": true, "out": "$O/9999_302_9999999_P_7"}}
 {"event": "log", "id": 40, "line": "Building 9999: default <- skin 302 (sounds: 301) -> 9999_302_9999999_P_8"}
 {"event": "log", "id": 40, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
 {"event": "log", "id": 40, "line": "BQ  copies of the original default Child/Show/Like"}
@@ -204,7 +204,7 @@
 {"event": "log", "id": 40, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 40, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
 {"event": "log", "id": 40, "line": "check: 15 files, 12 cross-references into the mod resolved - no problems"}
-{"id": 40, "ok": true, "result": {"name": "9999_302_9999999_P_8", "ok": true, "out": "$O/9999_302_9999999_P_8"}}
+{"id": 40, "ok": true, "result": {"animTag": "", "name": "9999_302_9999999_P_8", "ok": true, "out": "$O/9999_302_9999999_P_8"}}
 {"event": "log", "id": 41, "line": "Building 9999: default <- skin 302 (sounds: same) -> 9999_302_9999999_P_9"}
 {"event": "log", "id": 41, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
 {"event": "log", "id": 41, "line": "BQ  copies of the original default Child/Show/Like"}
@@ -220,7 +220,7 @@
 {"event": "log", "id": 41, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 41, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
 {"event": "log", "id": 41, "line": "check: 8 files, 3 cross-references into the mod resolved - no problems"}
-{"id": 41, "ok": true, "result": {"name": "9999_302_9999999_P_9", "ok": true, "out": "$O/9999_302_9999999_P_9"}}
+{"id": 41, "ok": true, "result": {"animTag": "302", "name": "9999_302_9999999_P_9", "ok": true, "out": "$O/9999_302_9999999_P_9"}}
 {"event": "log", "id": 42, "line": "Building 9999: default <- skin 302 (sounds: same) -> 9999_302_9999999_P_10"}
 {"event": "log", "id": 42, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
 {"event": "log", "id": 42, "line": "BQ  copies of the original default Child/Show/Like"}
@@ -238,7 +238,7 @@
 {"event": "log", "id": 42, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 42, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
 {"event": "log", "id": 42, "line": "check: 17 files, 12 cross-references into the mod resolved - no problems"}
-{"id": 42, "ok": true, "result": {"name": "9999_302_9999999_P_10", "ok": true, "out": "$O/9999_302_9999999_P_10"}}
+{"id": 42, "ok": true, "result": {"animTag": "302", "name": "9999_302_9999999_P_10", "ok": true, "out": "$O/9999_302_9999999_P_10"}}
 {"event": "log", "id": 43, "line": "Building 1014: default <- skin 300 (sounds: same) -> 1014_300_9999999_P"}
 {"event": "log", "id": 43, "line": "hero 1014: skins with Blueprints found: 001, 300, 501"}
 {"event": "log", "id": 43, "line": "BQ  copies of the original default Child/Show/Like"}
@@ -258,7 +258,7 @@
 {"event": "log", "id": 43, "line": "chain LikeBP           1014001_LikeBP -> 1014001_LikeBQ -> Engine"}
 {"event": "log", "id": 43, "line": "chain ShowBP           1014001_ShowBP -> 1014001_ShowBQ -> Engine"}
 {"event": "log", "id": 43, "line": "check: 15 files, 9 cross-references into the mod resolved - no problems"}
-{"id": 43, "ok": true, "result": {"name": "1014_300_9999999_P", "ok": true, "out": "$O/1014_300_9999999_P"}}
+{"id": 43, "ok": true, "result": {"animTag": "300", "name": "1014_300_9999999_P", "ok": true, "out": "$O/1014_300_9999999_P"}}
 {"event": "log", "id": 44, "line": "Building 1014: default <- skin 300 (sounds: same) -> 1014_300_9999999_P_2"}
 {"event": "log", "id": 44, "line": "hero 1014: skins with Blueprints found: 001, 300, 501"}
 {"event": "log", "id": 44, "line": "BQ  copies of the original default Child/Show/Like"}
@@ -275,7 +275,7 @@
 {"event": "log", "id": 44, "line": "chain LikeBP           1014001_LikeBP -> 1014001_LikeBQ -> Engine"}
 {"event": "log", "id": 44, "line": "chain ShowBP           1014001_ShowBP -> 1014001_ShowBQ -> Engine"}
 {"event": "log", "id": 44, "line": "check: 14 files, 9 cross-references into the mod resolved - no problems"}
-{"id": 44, "ok": true, "result": {"name": "1014_300_9999999_P_2", "ok": true, "out": "$O/1014_300_9999999_P_2"}}
+{"id": 44, "ok": true, "result": {"animTag": "300", "name": "1014_300_9999999_P_2", "ok": true, "out": "$O/1014_300_9999999_P_2"}}
 {"event": "log", "id": 45, "line": "Building 1014: default <- skin 300 (sounds: 501) -> 1014_300_9999999_P_3"}
 {"event": "log", "id": 45, "line": "hero 1014: skins with Blueprints found: 001, 300, 501"}
 {"event": "log", "id": 45, "line": "BQ  copies of the original default Child/Show/Like"}
@@ -290,7 +290,7 @@
 {"event": "log", "id": 45, "line": "chain LikeBP           1014001_LikeBP -> 1014001_LikeBQ -> Engine"}
 {"event": "log", "id": 45, "line": "chain ShowBP           1014001_ShowBP -> 1014001_ShowBQ -> Engine"}
 {"event": "log", "id": 45, "line": "check: 13 files, 9 cross-references into the mod resolved - no problems"}
-{"id": 45, "ok": true, "result": {"name": "1014_300_9999999_P_3", "ok": true, "out": "$O/1014_300_9999999_P_3"}}
+{"id": 45, "ok": true, "result": {"animTag": "", "name": "1014_300_9999999_P_3", "ok": true, "out": "$O/1014_300_9999999_P_3"}}
 {"event": "log", "id": 46, "line": "Building 1014: skin 501 <- skin 300 (sounds: 501) -> 1014_300_on_501_9999999_P"}
 {"event": "log", "id": 46, "line": "hero 1014: skins with Blueprints found: 001, 300, 501"}
 {"event": "log", "id": 46, "line": "BP  replacing skin 501 in place - the default and every other skin stay untouched"}
@@ -305,7 +305,7 @@
 {"event": "log", "id": 46, "line": "chain LikeBP           1014501_LikeBP -> 1014001_LikeBP"}
 {"event": "log", "id": 46, "line": "chain ShowBP           1014501_ShowBP -> 1014001_ShowBP"}
 {"event": "log", "id": 46, "line": "check: 4 files, 0 cross-references into the mod resolved - no problems"}
-{"id": 46, "ok": true, "result": {"name": "1014_300_on_501_9999999_P", "ok": true, "out": "$O/1014_300_on_501_9999999_P"}}
+{"id": 46, "ok": true, "result": {"animTag": "501", "name": "1014_300_on_501_9999999_P", "ok": true, "out": "$O/1014_300_on_501_9999999_P"}}
 {"event": "log", "id": 47, "line": "Building 1014: default <- skin 501 (sounds: same) -> 1014_501_9999999_P"}
 {"event": "log", "id": 47, "line": "hero 1014: skins with Blueprints found: 001, 300, 501"}
 {"event": "log", "id": 47, "line": "BQ  copies of the original default Child/Show/Like"}
@@ -322,12 +322,12 @@
 {"event": "log", "id": 47, "line": "chain LikeBP           1014001_LikeBP -> 1014001_LikeBQ -> Engine"}
 {"event": "log", "id": 47, "line": "chain ShowBP           1014001_ShowBP -> 1014001_ShowBQ -> Engine"}
 {"event": "log", "id": 47, "line": "check: 14 files, 9 cross-references into the mod resolved - no problems"}
-{"id": 47, "ok": true, "result": {"name": "1014_501_9999999_P", "ok": true, "out": "$O/1014_501_9999999_P"}}
+{"id": 47, "ok": true, "result": {"animTag": "", "name": "1014_501_9999999_P", "ok": true, "out": "$O/1014_501_9999999_P"}}
 {"event": "log", "id": 48, "line": "Building 9999: default <- skin 999 (sounds: same) -> 9999_999_9999999_P"}
 {"event": "log", "id": 48, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
+{"id": 48, "ok": false}
 {"event": "log", "id": 49, "line": "Building 9999: skin 302 <- skin 302 (sounds: same) -> 9999_302_on_302_9999999_P"}
 {"id": 49, "ok": false}
-{"id": 48, "ok": false}
 {"id": 50, "ok": false}
 {"event": "log", "id": 51, "line": "Building 9999: default <- skin 302 (sounds: same) -> dup"}
 {"event": "log", "id": 51, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
@@ -344,7 +344,7 @@
 {"event": "log", "id": 51, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 51, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
 {"event": "log", "id": 51, "line": "check: 17 files, 12 cross-references into the mod resolved - no problems"}
-{"id": 51, "ok": true, "result": {"name": "dup", "ok": true, "out": "$O/dup"}}
+{"id": 51, "ok": true, "result": {"animTag": "302", "name": "dup", "ok": true, "out": "$O/dup"}}
 {"event": "log", "id": 52, "line": "Building 9999: default <- skin 302 (sounds: same) -> dup_2"}
 {"event": "log", "id": 52, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
 {"event": "log", "id": 52, "line": "BQ  copies of the original default Child/Show/Like"}
@@ -360,7 +360,7 @@
 {"event": "log", "id": 52, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
 {"event": "log", "id": 52, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
 {"event": "log", "id": 52, "line": "check: 17 files, 12 cross-references into the mod resolved - no problems"}
-{"id": 52, "ok": true, "result": {"name": "dup_2", "ok": true, "out": "$O/dup_2"}}
+{"id": 52, "ok": true, "result": {"animTag": "302", "name": "dup_2", "ok": true, "out": "$O/dup_2"}}
 {"id": 53, "ok": true, "result": {"edits": 1, "log": ["MVP skin 1011001 now plays the MVP scene of skin 1011304 (scene 1011304309, lv)"], "ok": true}}
 {"id": 54, "ok": true, "result": {"edits": 1, "log": ["MVP skin 1012001 now plays the MVP scene of skin 1012400 (scene 1012400305, lv)"], "ok": true}}
 {"id": 55, "ok": true, "result": {"edits": 1, "log": ["BG skin 1011001 now uses the Costumes-page background of skin 506 (skin_1011506, 10115060)"], "ok": true}}

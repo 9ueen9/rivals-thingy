@@ -69,7 +69,7 @@ impl Bridge {
             let parent = if light { String::new() } else { match self.eng.mvp_chain(&vanilla, &ch, &s) { Ok(c) if c.len() > 1 => c[1].clone(), _ => String::new() } };
             let n: i32 = s.parse().map_err(|_| format!("ValueError: invalid literal for int() with base 10: '{s}'"))?;
             skins.push(V::obj_of(vec![("id", V::s(&s)), ("name", V::s(info.skin_names.get(&format!("{ch}{s}")).map(|x| x.as_str()).unwrap_or(""))), ("complete", V::Bool(h.full.contains(&s))), ("sounds", V::Bool(ss.contains(&s))), ("soundTable", V::Bool(h.tables.contains(&s))),
-                ("animSounds", V::Int(anim_tag(&sinf.tags, n).and_then(|u| sinf.tags.get(&u).copied()).unwrap_or(0) as i64)), ("gas", V::Bool(gas.skins.contains_key(&s))), ("missingKinds", V::strs(&h.partial.iter().find(|p| p.0 == s).map(|p| p.1.clone()).unwrap_or_default())), ("parent", V::s(&parent))]));
+                ("animSounds", V::Int(anim_tag(&sinf, n).and_then(|u| sinf.tags.get(&u).copied()).unwrap_or(0) as i64)), ("gas", V::Bool(gas.skins.contains_key(&s))), ("missingKinds", V::strs(&h.partial.iter().find(|p| p.0 == s).map(|p| p.1.clone()).unwrap_or_default())), ("parent", V::s(&parent))]));
         }
         if light { self.eng.forget(&vanilla, &ch); }
         let rows = gas_rows_of(&ch);
@@ -112,11 +112,12 @@ impl Bridge {
                 let data = rewrite_asset(src, &f, None, &mut log)?.ok_or("TypeError: nothing to write")?;
                 write(&out, &ch, &d, &format!("{d}_SoundTable"), &data, src, "")?; log(&format!("SFX default SoundTable <- skin {sfx_eff} SoundTable")); } }
             let t: i32 = sfx_eff.parse().map_err(|_| format!("ValueError: invalid literal for int() with base 10: '{sfx_eff}'"))?;
-            if w_anim { if let Some(u) = anim_tag(&self.eng.sound_info(&vanilla, &ch).tags, t) { swap_animation_sounds(&args, &ch, &sfx_eff, u, &mut log)?; } }
+            if w_anim { if let Some(u) = anim_tag(&self.eng.sound_info(&vanilla, &ch), t) { swap_animation_sounds(&args, &ch, &sfx_eff, u, &mut log)?; } }
             if w_gas && gas_rows_of(&ch).is_some() { swap_gas_table(&mut self.eng, &args, &ch, &sfx_eff, &mut log)?; }
             ok = check_output(&out, &ch, &mut log, &target)? && ok;
         }
-        Ok(V::obj_of(vec![("ok", V::Bool(ok)), ("out", V::s(&out)), ("name", V::s(&base(&out)))]))
+        let at = if w_anim && sfx != "default" && sfx_eff.len() == 3 && sfx_eff.bytes().all(|c| c.is_ascii_digit()) { sfx_eff.parse::<i32>().ok().and_then(|t| anim_tag(&self.eng.sound_info(&vanilla, &ch), t)).map(|u| u.to_string()).unwrap_or_default() } else { String::new() };
+        Ok(V::obj_of(vec![("ok", V::Bool(ok)), ("out", V::s(&out)), ("name", V::s(&base(&out))), ("animTag", V::s(&at))]))
     }
 
     fn mvptable(&mut self, a: &V) -> Res<V> {
