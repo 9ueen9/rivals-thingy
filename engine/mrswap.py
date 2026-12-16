@@ -410,7 +410,9 @@ def swap_animation_sounds(a, char, sfx, log):
     for f in find_sound_assets(a.vanilla, char):
         if not any(n.startswith('AN_Ak') for n in parse(f)[1]['names']): continue
         data, pk, pr, notes, unres = retag_asset(f, tag, tgt_tag)
-        if unres: issues.append('%s: %d sound entries with an unreadable tag' % (os.path.basename(f), unres))
+        if unres:
+            ev = [n for n in parse(f)[1]['names'] if re.match(r'(?i)(vo|sfx|play|stop)_', n)]
+            issues.append('%s: %d sound entries with an unreadable tag (no skin tag = they play for every skin)%s' % (os.path.basename(f), unres, (' events: ' + ', '.join(ev[:6])) if ev else ''))
         issues += ['%s: %s' % (os.path.basename(f)[:-7], x) for x in notes]
         if not pr: continue
         norm = f.replace('\\', '/'); i = norm.rfind('/%s/%s/' % (char, D))

@@ -310,7 +310,10 @@ pub fn swap_animation_sounds(a: &Args, ch: &str, sfx: &str, used_tag: i32, log: 
     for f in find_sound_assets(&a.vanilla, ch) {
         if !Pkg::parse(Path::new(&f))?.names.iter().any(|n| n.starts_with("AN_Ak")) { continue; }
         let (data, pk, pr, notes, unres) = retag_asset(&f, tag, tgt_tag)?;
-        if unres > 0 { issues.push(format!("{}: {unres} sound entries with an unreadable tag", base(&f))); }
+        if unres > 0 {
+            let ev: Vec<String> = Pkg::parse(Path::new(&f))?.names.iter().filter(|n| { let l = n.to_lowercase(); ["vo_", "sfx_", "play_", "stop_"].iter().any(|p| l.starts_with(p)) }).take(6).cloned().collect();
+            issues.push(format!("{}: {unres} sound entries with an unreadable tag (no skin tag = they play for every skin){}", base(&f), if ev.is_empty() { String::new() } else { format!(" events: {}", ev.join(", ")) }));
+        }
         for x in notes { issues.push(format!("{}: {x}", base(&f)[..base(&f).len() - 7].to_string())); }
         if pr == 0 { continue; }
         let norm = f.replace('\\', "/"); let i = norm.rfind(&format!("/{ch}/{d}/")).ok_or("ValueError: substring not found")?;
