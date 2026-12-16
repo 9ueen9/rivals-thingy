@@ -1083,7 +1083,14 @@ def build_voice_table(out, tdir, records, log=print):
         if r.get('look'):
             src = next((row(r['char'], sk) for sk in (r.get('sources') or [r['skin']]) if row(r['char'], sk) and (row(r['char'], sk)['kawaii'] or row(r['char'], sk)['acc'] or row(r['char'], sk)['state'])), None)
             if src:
-                n0 = len(edits); put(d['kawaii'], src['kawaii']); put(d['acc'], src['acc']); put(d['state'], src['state'])
+                n0 = len(edits); put(d['kawaii'], src['kawaii']); put(d['acc'], src['acc'])
+                stt = src['state']
+                for sk in (r.get('sources') or [r['skin']]):                     # 00x skins keep their own walk / state animations under the 5xx number (Lady Loki 002 = 502)
+                    if sk.isdigit() and 0 < int(sk) < 100 and row(r['char'], sk) is src:
+                        al = row(r['char'], '%03d' % (int(sk) + 500))
+                        if al and al['state'] and al['state'][0] and (r['char'] + '%03d' % (int(sk) + 500)) in al['state'][0]: stt = al['state']
+                        break
+                put(d['state'], stt)
                 if len(edits) > n0: changed.append('hair/cloth collision, accessory sockets and state animations of skin %s' % r['skin'])
         if changed: log('VOICE skin %s now has the %s' % (D, ' and the '.join(changed))); done += 1
     if not done: return 0

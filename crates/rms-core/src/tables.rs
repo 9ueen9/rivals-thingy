@@ -215,8 +215,15 @@ pub fn build_voice_table(out: &str, dir: &str, records: &[Record], log: Log) -> 
         }
         if r.look {
             let sks: Vec<String> = match &r.sources { Some(s) if !s.is_empty() => s.clone(), _ => vec![r.skin.clone()] };
-            let src = sks.iter().filter_map(|sk| row(&r.ch, sk)).find(|s| s.kawaii.is_some() || s.acc.is_some() || s.state.is_some());
-            if let Some(src) = src { let n0 = edits.len(); put(&mut edits, &d.kawaii, &src.kawaii)?; put(&mut edits, &d.acc, &src.acc)?; put(&mut edits, &d.state, &src.state)?;
+            let found = sks.iter().filter_map(|sk| row(&r.ch, sk).map(|x| (sk.clone(), x))).find(|(_, s)| s.kawaii.is_some() || s.acc.is_some() || s.state.is_some());
+            let src = found.as_ref().map(|f| f.1.clone());
+            if let Some(src) = src { let n0 = edits.len(); put(&mut edits, &d.kawaii, &src.kawaii)?; put(&mut edits, &d.acc, &src.acc)?;
+                let mut stt = src.state.clone();
+                if let Some((sk, _)) = &found { if let Ok(n) = sk.parse::<i32>() { if n > 0 && n < 100 {
+                    let al = format!("{:03}", n + 500);
+                    if let Some(a) = row(&r.ch, &al) { if let Some(st) = &a.state { if !st.0.is_empty() && st.0.contains(&format!("{}{}", r.ch, al)) { stt = a.state.clone(); } } }
+                } } }
+                put(&mut edits, &d.state, &stt)?;
                 if edits.len() > n0 { changed.push(format!("hair/cloth collision, accessory sockets and state animations of skin {}", r.skin)); } }
         }
         if !changed.is_empty() { log(&format!("VOICE skin {d_id} now has the {}", changed.join(" and the "))); done += 1; }
