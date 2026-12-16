@@ -294,7 +294,7 @@ def anim_tag(tags, n):
 
 def sound_skins(vanilla, char, tabs):
     """3-digit skin numbers whose sounds can be used: a SoundTable and/or tagged sounds in the default's animations"""
-    return sorted({s for (c, s) in tabs if c == char and s != '001'} | {'%03d' % t for t in sound_info(vanilla, char)['tags']} | set(gas_info(vanilla, char)['skins']))
+    return sorted({s for (c, s) in tabs if c == char and s != '001'} | {'%03d' % t for t in sound_info(vanilla, char)['tags']} | {'%03d' % (t - 500) for t in sound_info(vanilla, char)['tags'] if 501 < t < 600} | set(gas_info(vanilla, char)['skins']))
 
 # ---------------------------------------------------------------- Punisher (1014): team-up audio lives in <skin>_GAS_SoundTable
 # Punisher's team-up primary-fire sounds are not in the normal SoundTable and not in the animations. They are two rows of

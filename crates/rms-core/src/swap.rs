@@ -175,7 +175,7 @@ impl Engine {
     /// 3-digit skin numbers whose sounds can be used: a SoundTable and/or tagged sounds in the default's animations
     pub fn sound_skins(&mut self, vanilla: &str, ch: &str, tabs: &[String]) -> Vec<String> {
         let mut s: BTreeSet<String> = tabs.iter().filter(|x| *x != "001").cloned().collect();
-        for t in self.sound_info(vanilla, ch).tags.keys() { s.insert(format!("{t:03}")); }
+        for t in self.sound_info(vanilla, ch).tags.keys() { s.insert(format!("{t:03}")); if *t > 501 && *t < 600 { s.insert(format!("{:03}", *t - 500)); } }
         for k in self.gas_info(vanilla, ch).skins.keys() { s.insert(k.clone()); }
         s.into_iter().collect()
     }
