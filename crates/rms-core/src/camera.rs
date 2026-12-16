@@ -153,13 +153,14 @@ pub fn all_zero(buf: &[u8], z: &Zeroed) -> bool {
 #[derive(Debug, Clone)]
 pub struct SoundRec { pub cls: String, pub tag: Option<i32>, pub pos: Option<usize> }
 fn valid_skin(v: i32) -> bool { v == 0 || v == 1 || v == 999 || (100..=899).contains(&v) }
+fn tag_ok(v: i32) -> bool { valid_skin(v) || (2..=99).contains(&v) }
 fn locate_tag(d: &[u8], k: usize) -> Option<(usize, i32)> {
     const HDR: [u8; 6] = [0x80, 0x03, 0x01, 0x80, 0x03, 0x01];
     let hp = find(d, &HDR, k)?; if hp > k + 90 { return None; }
     let rd = |p: usize| -> Option<i32> { d.get(p..p + 4).map(|b| i32::from_le_bytes([b[0], b[1], b[2], b[3]])) };
     let (a, b) = (rd(hp + 6)?, rd(hp + 10)?);
-    if valid_skin(a) && !(a == 1 && b != 0 && valid_skin(b)) { return Some((hp + 6, a)); }
-    if ((2..100).contains(&a) || (a == 1 && valid_skin(b))) && valid_skin(b) { return Some((hp + 10, b)); }
+    if valid_skin(a) && !(a == 1 && b != 0 && tag_ok(b)) { return Some((hp + 6, a)); }
+    if ((2..100).contains(&a) || (a == 1 && tag_ok(b))) && tag_ok(b) { return Some((hp + 10, b)); }
     None
 }
 /// a record per AN_Ak* sound notify of a montage: its class, the skin tag of the sound and where the tag sits in the .uexp

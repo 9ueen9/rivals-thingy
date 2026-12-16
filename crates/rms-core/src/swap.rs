@@ -11,18 +11,31 @@ pub const GAS_ROWS: [(&str, [&str; 2]); 1] = [("1014", ["10147005", "10147006"])
 pub fn gas_rows_of(c: &str) -> Option<[&'static str; 2]> { GAS_ROWS.iter().find(|(k, _)| *k == c).map(|(_, v)| *v) }
 
 fn valid_skin(v: i32) -> bool { v == 0 || v == 1 || v == 999 || (100..=899).contains(&v) }
+fn tag_ok(v: i32) -> bool { valid_skin(v) || (2..=99).contains(&v) }
 pub fn class_name(h: &Pkg, imps: &[Import], e: &Export) -> Res<String> {
     if e.cls < 0 { Ok(h.name(imps.get((-(e.cls as i64) - 1) as usize).ok_or("import index out of range")?.on.0)?.to_string()) } else { Ok("?".into()) }
 }
 fn imp(im: &[Import], v: i32) -> Res<&Import> { im.get((-(v as i64) - 1) as usize).ok_or_else(|| "import index out of range".to_string()) }
+
+/// 'AnimationDataAssets@1016001 x7, ...': which skin folders the animation assets a Blueprint refers to live in (for the build log)
+fn anim_refs(path: &str) -> Res<String> {
+    const KINDS: [(&str, &str); 4] = [("AnimationDataAssets", "/AnimationDataAssets/"), ("Animations", "/Animations/"), ("AnimBP", "AnimBP"), ("ResTable", "ResTable")];
+    let mut c: BTreeMap<(String, String), usize> = BTreeMap::new(); let names: BTreeSet<String> = Pkg::parse(Path::new(path))?.names.iter().cloned().collect();
+    for n in &names {
+        let p: Vec<&str> = n.split('/').collect();
+        if p.len() < 6 || p[..4] != ["", "Game", "Marvel", "Characters"] { continue; }
+        for (kind, key) in KINDS { if n.contains(key) { *c.entry((kind.to_string(), p[5].to_string())).or_insert(0) += 1; break; } }
+    }
+    Ok(if c.is_empty() { "none".to_string() } else { c.iter().map(|(k, v)| format!("{}@{} x{}", k.0, k.1, v)).collect::<Vec<_>>().join(", ") })
+}
 
 // ---------------------------------------------------------------- sounds that live in animation files
 /// (position, skin) of the skin-tag field of the notify record whose name FName sits at d[k]
 fn locate_tag(d: &[u8], k: usize) -> Res<Option<(usize, i32)>> {
     let Some(hp) = find(d, &HDR, k, k + 90) else { return Ok(None) };
     let (a, b) = (i32_at(d, hp + 6)?, i32_at(d, hp + 10)?);
-    if valid_skin(a) && !(a == 1 && b != 0 && valid_skin(b)) { return Ok(Some((hp + 6, a))); }
-    if (2..100).contains(&a) || (a == 1 && valid_skin(b)) { if valid_skin(b) { return Ok(Some((hp + 10, b))); } }
+    if valid_skin(a) && !(a == 1 && b != 0 && tag_ok(b)) { return Ok(Some((hp + 6, a))); }
+    if (2..100).contains(&a) || (a == 1 && tag_ok(b)) { if tag_ok(b) { return Ok(Some((hp + 10, b))); } }
     Ok(None)
 }
 pub struct AnimRec { pub cls: String, pub tag: Option<i32>, pub upos: Option<usize> }
@@ -164,7 +177,7 @@ impl Engine {
             for f in &files {
                 let mut run = || -> Res<()> {
                     if !Pkg::parse(Path::new(f))?.names.iter().any(|n| n.starts_with("AN_Ak")) { return Ok(()); }
-                    for r in anim_records(f)?.1 { if let Some(t) = r.tag { if (100..=899).contains(&t) { *tags.entry(t).or_insert(0) += 1; } } }
+                    for r in anim_records(f)?.1 { if let Some(t) = r.tag { if (2..=899).contains(&t) { *tags.entry(t).or_insert(0) += 1; } } }
                     Ok(())
                 }; let _ = run();
             }
@@ -438,6 +451,7 @@ pub fn scratch_build(eng: &mut Engine, a: &Args, log: Log) -> Res<bool> {
         let Some(nbp) = rewrite_asset(src, &f, Some(&f), lg)? else { lg(&format!("BP  {sd}: skin {}'s Blueprint has nothing to rename ({}) - default left unchanged", a.new_skin, src.replace('\\', "/").rsplit("/Characters/").next().unwrap())); continue };
         write(&a.out, ch, &d, &format!("{d}_{sd}"), &nbp, src, &dsub)?;
         lg(&if is_default { format!("BP  {sd} <- vanilla skin {}", a.new_skin) } else { format!("BP  {d}_{sd} <- vanilla skin {}", a.new_skin) });
+        if is_default { lg(&format!("ANIM {sd} of skin {} refers to: {}", a.new_skin, anim_refs(src)?)); }
     }
     let sfx = a.sfx_skin.clone().unwrap_or(a.new_skin.clone());
     if a.no_sfx || lc_in(&sfx, &["default", "d", "001"]) || sfx == tgt {

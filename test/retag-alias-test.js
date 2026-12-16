@@ -22,4 +22,14 @@ t('the default having more entries than the sound skin leaves the class alone', 
   const x = run([rec('AN_AkEvent', 1, 0), rec('AN_AkEvent', 1, 2), rec('AN_AkEvent', 502, 4)], 502);
   assert.deepStrictEqual(x.tags, [1, 1, 502]); assert.deepStrictEqual(x.r, { parked: 0, promoted: 0 });
 });
+const { locateTag } = require('../app/lib/montage-edit');
+const HDR = Buffer.from([0x80, 0x03, 0x01, 0x80, 0x03, 0x01]);
+const rec2 = (a, b) => { const x = Buffer.alloc(64); HDR.copy(x, 4); x.writeInt32LE(a, 10); x.writeInt32LE(b, 14); return x; };
+t('a 00x skin\'s own tag (002) after a track index is read, not "unreadable"', () => {
+  assert.deepStrictEqual(locateTag(rec2(7, 2), 0), [14, 2]); assert.deepStrictEqual(locateTag(rec2(1, 4), 0), [14, 4]);
+});
+t('the layouts seen before still read the same', () => {
+  assert.deepStrictEqual(locateTag(rec2(5, 1), 0), [14, 1]); assert.deepStrictEqual(locateTag(rec2(1, 0), 0), [10, 1]); assert.deepStrictEqual(locateTag(rec2(502, 0), 0), [10, 502]);
+  assert.strictEqual(locateTag(rec2(2, -1), 0), null);          // no skin tag at all
+});
 console.log('retag alias test passed: ' + n);

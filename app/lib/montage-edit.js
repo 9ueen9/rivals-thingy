@@ -96,11 +96,12 @@ function zeroCameraCurves(uasset, uexp, opts = {}) {
 
 /** [{cls, tag, pos}] of every AN_Ak* sound notify; tag = skin tag (1 = default skin, 3 digits = that skin) */
 const validSkin = v => v === 0 || v === 1 || v === 999 || (v >= 100 && v <= 899);
+const tagOk = v => validSkin(v) || (v >= 2 && v <= 99);          // a tag that follows a track index: also the 00x skins' own numbers
 function locateTag(d, k) {
   const hp = d.indexOf(HDR, k); if (hp < 0 || hp > k + 90) return null;
   const a = d.readInt32LE(hp + 6), b = d.readInt32LE(hp + 10);
-  if (validSkin(a) && !(a === 1 && b !== 0 && validSkin(b))) return [hp + 6, a];
-  if ((a >= 2 && a < 100) || (a === 1 && validSkin(b))) { if (validSkin(b)) return [hp + 10, b]; }
+  if (validSkin(a) && !(a === 1 && b !== 0 && tagOk(b))) return [hp + 6, a];
+  if ((a >= 2 && a < 100) || (a === 1 && tagOk(b))) { if (tagOk(b)) return [hp + 10, b]; }
   return null;
 }
 function soundRecords(uasset, uexp) {
@@ -151,4 +152,4 @@ function inspectCameraCurves(uasset, uexp) {
   const names = parse(uasset).names.filter(n => /Camera(?:Location|Rotation)Offset[XYZ]$/.test(n) && mine(n)).map(lab);
   return { kind: names.length ? 'sequence' : 'none', curves: [], names };
 }
-module.exports = { inspectCameraCurves, renameCameraCurves, parse, allZero, zeroCameraCurves, isHold, isMove, soundRecords, validSkin };
+module.exports = { inspectCameraCurves, renameCameraCurves, parse, allZero, zeroCameraCurves, isHold, isMove, soundRecords, validSkin, locateTag };

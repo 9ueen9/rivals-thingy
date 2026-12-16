@@ -80,6 +80,17 @@ def imports(b, h):
         out.append(dict(cn=cn, on=on))
     return out
 
+_ANIM_KINDS = (('AnimationDataAssets', '/AnimationDataAssets/'), ('Animations', '/Animations/'), ('AnimBP', 'AnimBP'), ('ResTable', 'ResTable'))
+def anim_refs(path):
+    """'AnimationDataAssets@1016001 x7, ...': which skin folders the animation assets a Blueprint refers to live in (for the build log)"""
+    c = {}
+    for n in set(parse(path)[1]['names']):
+        p = n.split('/')
+        if p[:4] != ['', 'Game', 'Marvel', 'Characters'] or len(p) < 6: continue
+        for kind, key in _ANIM_KINDS:
+            if key in n: c[(kind, p[5])] = c.get((kind, p[5]), 0) + 1; break
+    return ', '.join('%s@%s x%d' % (k[0], k[1], v) for k, v in sorted(c.items())) or 'none'
+
 # ---------------------------------------------------------------- BP swap (author's technique)
 def make_default_bp(src_path, srcid):
     """vanilla 1048<srcid>_<Kind>BP.uasset -> replacement for 1048001_<Kind>BP.uasset"""
@@ -231,15 +242,16 @@ def rewrite_asset(src_path, name_fn, pkg_fn=None):
 # 1 = the default skin, 3 digits (e.g. 304) = that skin. The game plays the notifies whose tag matches the equipped skin.
 # To make the default play skin X's sounds: park the default's notifies (1 -> 999) and promote X's (X -> 1).
 def valid_skin(v): return v in (0, 1, 999) or 100 <= v <= 899
+def tag_ok(v): return valid_skin(v) or 2 <= v <= 99                # a tag that follows a track index: also the 00x skins' own numbers (002 has sounds of its own)
 
 def locate_tag(d, k, span=90):
     """(position, skin) of the skin-tag field of the notify record whose name FName sits at d[k]"""
     hp = d.find(HDR, k, k + span)
     if hp < 0: return None
     a, b = struct.unpack_from('<ii', d, hp + 6)
-    if valid_skin(a) and not (a == 1 and b != 0 and valid_skin(b)): return hp + 6, a      # layout without track index
-    if 2 <= a < 100 or (a == 1 and valid_skin(b)):
-        if valid_skin(b): return hp + 10, b                                                # layout with track index
+    if valid_skin(a) and not (a == 1 and b != 0 and tag_ok(b)): return hp + 6, a      # layout without track index
+    if 2 <= a < 100 or (a == 1 and tag_ok(b)):
+        if tag_ok(b): return hp + 10, b                                                # layout with track index
     return None
 
 def anim_records(uasset):
@@ -280,7 +292,7 @@ def sound_info(vanilla, char):
             try:
                 if not any(n.startswith('AN_Ak') for n in parse(f)[1]['names']): continue
                 for r in anim_records(f)[1]:
-                    if r['tag'] is not None and 100 <= r['tag'] <= 899: tags[r['tag']] = tags.get(r['tag'], 0) + 1
+                    if r['tag'] is not None and (2 <= r['tag'] <= 899): tags[r['tag']] = tags.get(r['tag'], 0) + 1
             except Exception: continue
         tabs = set(); trx = re.compile(r'^%s(\d{3})_SoundTable\.uasset$' % re.escape(char))
         for dp, _, fs in os.walk(vanilla):
@@ -703,6 +715,7 @@ def scratch_build(a, log=print):
         if nbp is None: log('BP  %s: skin %s\'s Blueprint has nothing to rename (%s) - default left unchanged' % (sd, a.new_skin, src.replace('\\', '/').split('/Characters/')[-1])); continue
         write(a.out, char, D, '%s_%s' % (D, sd), nbp, src, dsub)
         log('BP  %s <- vanilla skin %s' % (sd, a.new_skin) if is_default else 'BP  %s_%s <- vanilla skin %s' % (D, sd, a.new_skin))
+        if is_default: log('ANIM %s of skin %s refers to: %s' % (sd, a.new_skin, anim_refs(src)))
     # swap_common_assets(a, char, D, S, log)   # not used: a mod known to work does not need the per-skin Transformation cues
     # 4) sounds - from --sfx-skin (default: the new skin). Two places can hold them: the skin's SoundTable and the
     #    skin-tagged sound notifies inside the default skin's animation files. Both are swapped when present.
