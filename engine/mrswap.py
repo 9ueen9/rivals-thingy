@@ -694,6 +694,13 @@ def scratch_build(a, log=print):
         if len(s_d) != len(s_n): continue
         ren_pkg['/Game/Marvel/Characters/%s/%s/%s%s_%s' % (char, S, sub_of(s_src), S, s_n)] = '/Game/Marvel/Characters/%s/%s/%s%s_%s' % (char, D, sub_of(bps[(char, tgt, k)]), D, s_d)
         ren_cls.append((re.compile(r'^(Default__)?%s_%s_C$' % (S, re.escape(s_n))), '%s_%s_C' % (D, s_d)))
+    parents = []                                                     # build log only: the skins the new skin's Blueprints derive from (004 -> 002), each with the skin it derives from
+    if is_default:
+        c_ = a.new_skin
+        while len(parents) < 4:
+            p_ = skin_parent(a.vanilla, char, c_)
+            if not p_ or p_ == tgt or p_ == a.new_skin or any(p_ == x[1] for x in parents): break
+            parents.append((c_, p_)); c_ = p_
     for k in list(KINDS) + extras:
         if k.split('_')[0].lower() not in parts: log('BP  %s: default left unchanged (--replace)' % k); continue
         src = bps[(char, a.new_skin, k)]; sd, sn = stem_of(bps[(char, tgt, k)]), stem_of(src)
@@ -715,7 +722,10 @@ def scratch_build(a, log=print):
         if nbp is None: log('BP  %s: skin %s\'s Blueprint has nothing to rename (%s) - default left unchanged' % (sd, a.new_skin, src.replace('\\', '/').split('/Characters/')[-1])); continue
         write(a.out, char, D, '%s_%s' % (D, sd), nbp, src, dsub)
         log('BP  %s <- vanilla skin %s' % (sd, a.new_skin) if is_default else 'BP  %s_%s <- vanilla skin %s' % (D, sd, a.new_skin))
-        if is_default: log('ANIM %s of skin %s refers to: %s' % (sd, a.new_skin, anim_refs(src)))
+        if is_default:
+            log('ANIM %s of skin %s refers to: %s' % (sd, a.new_skin, anim_refs(src)))
+            for ch_, p_ in parents + [(None, tgt)]:                 # the Blueprints it derives from may name the animation assets instead (the last one is the original default)
+                if (char, p_, k) in bps: log('ANIM %s of skin %s (%s) refers to: %s' % (stem_of(bps[(char, p_, k)]), p_, 'the original default' if ch_ is None else 'parent of skin ' + ch_, anim_refs(bps[(char, p_, k)])))
     # swap_common_assets(a, char, D, S, log)   # not used: a mod known to work does not need the per-skin Transformation cues
     # 4) sounds - from --sfx-skin (default: the new skin). Two places can hold them: the skin's SoundTable and the
     #    skin-tagged sound notifies inside the default skin's animation files. Both are swapped when present.

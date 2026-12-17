@@ -391,7 +391,7 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
     if r_ok && want_install && installed && res_ok {   // this hero's MVP scene choice goes into the one shared MVP table mod
         let had = mvp_records(app).iter().any(|x| sget(x, "char") == ch && or_def(sget(x, "target"), "001") == target);
         set_mvp_record(app, match &mvp_chain {
-            Some(chain) => MvpRec::Set(V::obj_of(vec![("char", V::s(&ch)), ("skin", V::s(&new_skin)), ("target", V::s(&target)), ("chain", V::strs(chain)), ("name", V::s(&res_name)), ("mvp", V::Bool(want_mvp)), ("bg", V::Bool(want_bg)), ("pt", V::Bool(want_pt)), ("look", V::Bool(want_look)), ("lookState", V::Bool(!off("lookState"))), ("lookRes", V::Bool(!off("lookRes"))), ("lookFiles", V::Bool(matches!(parts.get("lookFiles"), Some(V::Bool(true))))),
+            Some(chain) => MvpRec::Set(V::obj_of(vec![("char", V::s(&ch)), ("skin", V::s(&new_skin)), ("target", V::s(&target)), ("chain", V::strs(chain)), ("name", V::s(&res_name)), ("mvp", V::Bool(want_mvp)), ("bg", V::Bool(want_bg)), ("pt", V::Bool(want_pt)), ("look", V::Bool(want_look)), ("lookState", V::Bool(!off("lookState"))), ("lookRes", V::Bool(!off("lookRes"))), ("lookFiles", V::Bool(!off("lookFiles"))),
                 ("voice", V::s(if d3(&want_voice) && want_voice != target { &want_voice } else { "" })), ("have", V::Arr(vec![]))])),
             None => MvpRec::Clear { ch: ch.clone(), target: target.clone(), name: res_name.clone() },
         });

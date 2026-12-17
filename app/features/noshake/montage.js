@@ -78,6 +78,35 @@ const filterOf = p => { const n = norm(p); const m = /\/(Characters\/.*|AbilityS
  * -> { ok, used, none, skipped:[{name, why}], keys:[], src, byHero:{hero:n}, sfx:{packages, entries}, sfxSig, cancelled, cleanup() }
  */
 const ME = require('../../lib/montage-edit');
+/** a wanted montage that lies in another skin's folder than the default's: a copy made for Skin Swap (the montages its abilities play come from that skin) */
+const isSkinCopy = p => { const m = new RegExp('/Characters/' + p.hero + '/' + p.hero + '(\\d{3})/').exec(norm(p.path)); return !!m && m[1] !== '001'; };
+/**
+ * The skins whose montages the swapped abilities play: for each Skin Swap record that replaces the default with the skin's "look" (ability animations or animation data files on),
+ * the skin itself, the skins its Blueprints derive from (chain) and the skin its sounds come from. records = swap-mvp.json entries, swapSfx = swap-sfx.json entries.
+ * -> Map hero -> Set of 3-digit skins (never the default's 001)
+ */
+function skinsByHero(records, swapSfx) {
+  const out = new Map(), add = (h, sk) => { sk = String(sk || ''); if (!/^\d{3}$/.test(sk) || sk === '001') return; if (!out.has(h)) out.set(h, new Set()); out.get(h).add(sk); };
+  for (const r of records || []) {
+    if (!r || String(r.target || '001') !== '001' || !r.look || (r.lookRes === false && !r.lookFiles)) continue;
+    const h = String(r.char); for (const sk of [r.skin, ...(Array.isArray(r.chain) ? r.chain : [])]) add(h, sk);
+    for (const e of swapSfx || []) if (String(e.char) === h && String(e.target || '001') === '001') add(h, e.sfx);
+  }
+  return out;
+}
+/**
+ * The montages of the default skin that are wanted, plus the same montages in the folder of each skin Skin Swap's abilities now come from (skinsByHero: Map hero -> Set of 3-digit skins).
+ * They are found by the same name filters, so nothing more is extracted; a skin without such a montage is skipped without a note.
+ */
+function withSkinCopies(wanted, skinsByHero) {
+  const out = wanted.slice(), seen = new Set(wanted.map(w => w.path.toLowerCase()));
+  for (const w of wanted) for (const sk of (skinsByHero && skinsByHero.get(w.hero)) || []) {
+    const re = new RegExp('/' + w.hero + '001/'); if (!re.test(norm(w.path))) continue;
+    const path_ = norm(w.path).replace(re, '/' + w.hero + sk + '/'), k = path_.toLowerCase(); if (seen.has(k)) continue; seen.add(k);
+    out.push({ ...w, key: k, path: path_ });
+  }
+  return out;
+}
 async function prepareMontages(ctx) {
   const { cli, emit, cancelled } = ctx; const log = (line, level = '') => emit({ type: 'log', line, level });
   const R = { ok: false, used: 0, none: 0, skipped: [], keys: [], byHero: {}, src: path.join(ctx.workDir, 'src'), sfx: { packages: 0, entries: [] }, sfxSig: sigOf([]), empty: false, cleanup: () => fs.rmSync(ctx.workDir, { recursive: true, force: true }) };
@@ -104,7 +133,8 @@ async function prepareMontages(ctx) {
   const used = new Set();
   for (const p of pkgs) {
     const ua = at(p.path, 'uasset'), ue = at(p.path, 'uexp');
-    if (!ua || !ue) { R.skipped.push({ name: p.name, why: 'not found in the game (moved or removed)' }); continue; }
+    const copy = isSkinCopy(p);                                              // another skin's montage (see withSkinCopies): no swapped sound in it, and silent when it does not exist
+    if (!ua || !ue) { if (!copy) R.skipped.push({ name: p.name, why: 'not found in the game (moved or removed)' }); continue; }
     let z;
     try { z = ME.zeroCameraCurves(fs.readFileSync(ua), fs.readFileSync(ue), { keepMoves: !!ctx.keepMoves && !(ctx.keepMovesOff || []).includes(p.hero) && !WEAPON_MT.test(p.name) }); }
     catch (e) { R.skipped.push({ name: p.name, why: 'layout not recognised: ' + (e && e.message || e) }); continue; }
@@ -120,6 +150,7 @@ async function prepareMontages(ctx) {
     }
     if (z.skipped.length) { R.skipped.push({ name: p.name, why: 'camera curve layout not recognised (' + z.skipped.length + ' curve(s))' }); continue; }
     const uaBuf = fs.readFileSync(ua), ueBuf = fs.readFileSync(ue);
+    if (ctx.soundOnly && copy) continue;                                    // a sound fix leaves another skin's montage as it is
     if (ctx.soundOnly) {                                                   // sound fix / reset: only a montage that has tagged sounds can carry (or still carry) a swapped one - the rest is left in the mod untouched
       let tagged = 0; try { tagged = ME.soundRecords(uaBuf, ueBuf).filter(r => r.tag !== null).length; } catch { tagged = 1; }       // unreadable: make it again rather than leave a swapped sound in it
       if (!tagged) { R.noSound = (R.noSound || 0) + 1; continue; }
@@ -127,7 +158,7 @@ async function prepareMontages(ctx) {
       if (!z.curves.length) { R.none++; continue; }                        // a montage without camera curves: nothing to do
       if (!z.changed) { R.none++; continue; }                              // already zero in the game
     }
-    const buf = z.buf; const sw = swap.get(p.hero);
+    const buf = z.buf; const sw = copy ? null : swap.get(p.hero);
     if (sw) {
       try {
         const sounds = ME.soundRecords(uaBuf, ueBuf).filter(r => r.tag !== null).map(r => ({ cls: r.cls, tag: r.tag, pos: r.pos }));
@@ -175,4 +206,4 @@ async function inspectGame(ctx) {
   } finally { fs.rmSync(ctx.workDir, { recursive: true, force: true }); }
 }
 const isCameraAnim = p => (MONTAGE_NAME.test(String(p).split("/").pop().replace(/\.uasset$/i, "")) || ABILITY_ANIM.test(String(p).replace(/\.uasset$/i, ""))) && /\/(?:Characters|AbilitySystem)\//i.test(p);
-module.exports = { isCameraAnim, inspectGame, discoverEntries, prepareMontages, installSeparate, readSwapSfx, retagBytes, sigOf, filterOf, keyOfPath };
+module.exports = { isCameraAnim, inspectGame, discoverEntries, withSkinCopies, skinsByHero, isSkinCopy, prepareMontages, installSeparate, readSwapSfx, retagBytes, sigOf, filterOf, keyOfPath };

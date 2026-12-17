@@ -4,6 +4,7 @@ use crate::camera;
 use crate::cli::Cli;
 use crate::extract::{self as x, Event};
 use crate::install;
+use crate::json::V;
 use crate::ns_util::{walk_files, SwapSfx};
 use std::collections::{HashMap, HashSet};
 use std::fs;
@@ -15,6 +16,41 @@ pub type Cancelled<'a> = &'a (dyn Fn() -> bool + Sync);
 /// a montage to read: key = lower-case path without extension, path = without extension
 #[derive(Debug, Clone)]
 pub struct Wanted { pub key: String, pub path: String, pub name: String, pub hero: String }
+/// a wanted montage that lies in another skin's folder than the default's: a copy made for Skin Swap (the montages its abilities play come from that skin)
+pub fn is_skin_copy(p: &Wanted) -> bool {
+    let n = p.path.replace('\\', "/"); let pre = format!("/Characters/{0}/{0}", p.hero);
+    n.find(&pre).map_or(false, |i| { let r = &n[i + pre.len()..]; r.len() >= 4 && r.as_bytes()[..3].iter().all(|c| c.is_ascii_digit()) && r.as_bytes()[3] == b'/' && &r[..3] != "001" })
+}
+/// The skins whose montages the swapped abilities play: for each Skin Swap record that replaces the default with the skin's "look" (ability animations or animation data files on), the skin itself,
+/// the skins its Blueprints derive from (chain) and the skin its sounds come from. records = swap-mvp.json entries. -> hero -> skins in the order found (never the default's 001)
+pub fn skins_by_hero(records: &[V], swap_sfx: &[SwapSfx]) -> Vec<(String, Vec<String>)> {
+    let mut out: Vec<(String, Vec<String>)> = vec![];
+    let mut add = |h: &str, sk: &str| { if sk.len() != 3 || !sk.bytes().all(|b| b.is_ascii_digit()) || sk == "001" { return; }
+        match out.iter_mut().find(|x| x.0 == h) { Some(e) => { if !e.1.iter().any(|x| x == sk) { e.1.push(sk.to_string()); } } None => out.push((h.to_string(), vec![sk.to_string()])) } };
+    let sg = |r: &V, k: &str| match r.get(k) { Some(V::Str(x)) => x.clone(), Some(V::Int(i)) => i.to_string(), _ => String::new() };
+    for r in records {
+        let target = sg(r, "target"); if !(target.is_empty() || target == "001") { continue; }
+        if !r.get("look").map_or(false, |x| x.truthy()) || (matches!(r.get("lookRes"), Some(V::Bool(false))) && !r.get("lookFiles").map_or(false, |x| x.truthy())) { continue; }
+        let h = sg(r, "char"); add(&h, &sg(r, "skin"));
+        if let Some(c) = r.get("chain") { for x in c.arr() { if let Some(sk) = x.str() { add(&h, sk); } } }
+        for e in swap_sfx { if e.ch == h && (e.target.is_empty() || e.target == "001") { add(&h, &e.sfx); } }
+    }
+    out
+}
+/// The montages of the default skin that are wanted, plus the same montages in the folder of each skin of skins_by_hero. They are found by the same name filters, so nothing more is extracted;
+/// a skin without such a montage is skipped without a note.
+pub fn with_skin_copies(wanted: &[Wanted], skins: &[(String, Vec<String>)]) -> Vec<Wanted> {
+    let mut out: Vec<Wanted> = wanted.to_vec(); let mut seen: HashSet<String> = wanted.iter().map(|w| w.path.to_lowercase()).collect();
+    for w in wanted {
+        let Some((_, sks)) = skins.iter().find(|x| x.0 == w.hero) else { continue };
+        for sk in sks {
+            let n = w.path.replace('\\', "/"); let from = format!("/{}001/", w.hero); if !n.contains(&from) { continue; }
+            let p = n.replacen(&from, &format!("/{}{}/", w.hero, sk), 1); let k = p.to_lowercase(); if !seen.insert(k.clone()) { continue; }
+            out.push(Wanted { key: k, path: p, name: w.name.clone(), hero: w.hero.clone() });
+        }
+    }
+    out
+}
 /// weapon fire / reload / switch montages: their camera kick is recoil, never an ability's camera move
 fn weapon_mt(name: &str) -> bool { let l = name.to_ascii_lowercase(); ["fire", "reload", "switch", "shoot", "primary", "attack", "combo", "pistol", "rifle", "shotgun", "gatling"].iter().any(|w| l.contains(w)) }
 
@@ -59,7 +95,8 @@ pub fn prepare(o: &Opts) -> Result<Prep, String> {
     let mut used: HashSet<String> = HashSet::new();
     for p in &o.wanted {
         let pl = p.path.replace('\\', "/").to_lowercase();
-        let (Some(ua), Some(ue)) = (found.get(&format!("{pl}.uasset")), found.get(&format!("{pl}.uexp"))) else { r.skipped.push((p.name.clone(), "not found in the game (moved or removed)".into())); continue };
+        let copy = is_skin_copy(p);                                                // another skin's montage (see with_skin_copies): no swapped sound in it, and silent when it does not exist
+        let (Some(ua), Some(ue)) = (found.get(&format!("{pl}.uasset")), found.get(&format!("{pl}.uexp"))) else { if !copy { r.skipped.push((p.name.clone(), "not found in the game (moved or removed)".into())); } continue };
         let (Ok(ua_b), Ok(ue_b)) = (fs::read(ua), fs::read(ue)) else { r.skipped.push((p.name.clone(), "could not be read".into())); continue };
         let keep = o.keep_moves && !o.keep_moves_off.contains(&p.hero) && !weapon_mt(&p.name);
         let z = match camera::zero_camera_curves(&ua_b, &ue_b, keep) { Ok(z) => z, Err(e) => { r.skipped.push((p.name.clone(), format!("layout not recognised: {e}"))); continue } };
@@ -76,12 +113,13 @@ pub fn prepare(o: &Opts) -> Result<Prep, String> {
             }
         }
         if !z.skipped.is_empty() { r.skipped.push((p.name.clone(), format!("camera curve layout not recognised ({} curve(s))", z.skipped.len()))); continue; }
+        if o.sound_only && copy { continue; }                                      // a sound fix leaves another skin's montage as it is
         if o.sound_only {                                                          // only a montage that has tagged sounds can carry (or still carry) a swapped one
             let tagged = camera::sound_records(&ua_b, &ue_b).map(|s| s.iter().filter(|x| x.tag.is_some()).count()).unwrap_or(1);
             if tagged == 0 { r.no_sound += 1; continue; }
         } else if z.curves.is_empty() || z.changed == 0 { r.none += 1; continue; }
         let mut buf = z.buf.clone();
-        if let Some(sw) = swap.get(p.hero.as_str()) {
+        if let Some(sw) = swap.get(p.hero.as_str()).filter(|_| !copy) {
             match camera::sound_records(&ua_b, &ue_b) {
                 Ok(all) => { let sounds: Vec<camera::SoundRec> = all.into_iter().filter(|x| x.tag.is_some()).collect();
                     if !sounds.is_empty() { let sfx: i32 = sw.sfx.parse().unwrap_or(0); let tgt: i32 = if sw.target == "001" { 1 } else { sw.target.parse().unwrap_or(0) };
@@ -129,4 +167,24 @@ pub fn inspect_game(cli: &Cli, game_root: &str, path: &str, work_dir: &Path, job
         camera::inspect_camera_curves(&fs::read(ua).map_err(|e| e.to_string())?, &fs::read(ue).map_err(|e| e.to_string())?)
     })();
     let _ = fs::remove_dir_all(work_dir); res
+}
+
+#[cfg(test)]
+mod skin_copy_tests {
+    use super::*;
+    fn v(s: &str) -> V { crate::json::parse(s).unwrap() }
+    #[test]
+    fn no_shake_also_zeroes_the_montages_of_the_skins_the_abilities_come_from() {                       // the same cases as test/animdata-test.js
+        let recs = vec![v(r#"{"char":"1016","skin":"004","target":"001","chain":["004","002"],"look":true,"lookRes":true}"#), v(r#"{"char":"1020","skin":"301","target":"001","chain":["301"],"look":true,"lookRes":false,"lookFiles":false}"#),
+            v(r#"{"char":"1030","skin":"302","target":"301","chain":["302"],"look":true}"#), v(r#"{"char":"1040","skin":"303","target":"001","chain":["303"],"look":false}"#)];
+        let sfx = vec![SwapSfx { ch: "1016".into(), sfx: "502".into(), target: "001".into(), name: String::new(), detected: false }, SwapSfx { ch: "1020".into(), sfx: "301".into(), target: "001".into(), name: String::new(), detected: false }];
+        let sk = skins_by_hero(&recs, &sfx);
+        assert_eq!(sk.len(), 1); assert_eq!(sk[0].0, "1016"); let mut s = sk[0].1.clone(); s.sort(); assert_eq!(s, vec!["002", "004", "502"]);
+        let w = |p: &str, n: &str| Wanted { key: p.to_lowercase(), path: p.into(), name: n.into(), hero: "1016".into() };
+        let wanted = vec![w("Marvel/Content/Marvel/Characters/1016/1016001/Animations/101621_powerbomb_mt", "101621_powerbomb_mt"), w("Marvel/Plugins/MarvelGAS/Content/Marvel/Characters/1016/1016001/x/102_MT", "102_MT"), w("Marvel/Content/Marvel/AbilitySystem/Skills/1016/z_mt", "z_mt")];
+        let all = with_skin_copies(&wanted, &sk); assert_eq!(all.len(), 3 + 3 * 2);
+        let mut copies: Vec<String> = all.iter().filter(|x| is_skin_copy(x)).map(|x| x.path.split("/Characters/").nth(1).unwrap().to_string()).collect(); copies.sort();
+        assert_eq!(copies, vec!["1016/1016002/Animations/101621_powerbomb_mt", "1016/1016002/x/102_MT", "1016/1016004/Animations/101621_powerbomb_mt", "1016/1016004/x/102_MT", "1016/1016502/Animations/101621_powerbomb_mt", "1016/1016502/x/102_MT"]);
+        assert_eq!(with_skin_copies(&wanted, &[]).len(), 3);
+    }
 }

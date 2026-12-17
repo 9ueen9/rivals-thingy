@@ -131,6 +131,8 @@ let autoSfxRef = null;
 const emitDefault = evt => emit(evt);
 const dur = EDIT.dur;
 const swapSfxFile = () => path.join(U(), 'swap-sfx.json');
+/** the skins whose montages the swapped abilities play (Skin Swap's skin-table records): No Shake zeroes their camera curves too */
+const swapSkins = swapSfx => { let recs = []; try { recs = (readJson(path.join(U(), 'swap-mvp.json'), {}) || {}).entries || []; } catch { /* none recorded */ } return M.skinsByHero(recs, swapSfx); };
 /** Skin Swap's sound choice for the heroes in scope (what the montages must carry) */
 const currentSwapSfx = () => { const act = new Set(P.activeHeroes(P.DEFAULT_HEROES)); return M.readSwapSfx(swapSfxFile()).filter(e => act.has(e.char)); };
 /** the recorded sound choice plus Skin Swap mods found by name for heroes that have none. Detected ones are recorded, so later steps agree. */
@@ -175,7 +177,7 @@ async function runBuild({ dryRun = false, auto = false } = {}) {
     const swapSfx = await effectiveSwapSfx(cli, emit);
     const common = { cli, jobs: C.jobLimit(s.speed), keepBackup: s.keepBackup, backupDir: s.backupDir || path.join(U(), 'backups'), verify: s.verify, dryRun, emit, cancelled: () => cancelled };
     const sweepArgs = { ...common, sweeps, modName: s.nsModName, obfuscate: s.obfuscate };
-    if (wanted.length) prep = await M.prepareMontages({ cli, jobs: C.jobLimit(s.speed), gameRoot: env().gameRoot, wanted, workDir: path.join(U(), 'ns-montage-work'), labelOf: e => `${HEROES[e.char] || e.char} <- ${SK.skinLabel(skinNames(), e.char, e.sfx)}`, swapSfx, keepMoves: s.nsInterp === false, keepMovesOff: [...(s.nsInterpHeroZero || [])], emit, cancelled: () => cancelled });
+    if (wanted.length) prep = await M.prepareMontages({ cli, jobs: C.jobLimit(s.speed), gameRoot: env().gameRoot, wanted: M.withSkinCopies(wanted, swapSkins(swapSfx)), workDir: path.join(U(), 'ns-montage-work'), labelOf: e => `${HEROES[e.char] || e.char} <- ${SK.skinLabel(skinNames(), e.char, e.sfx)}`, swapSfx, keepMoves: s.nsInterp === false, keepMovesOff: [...(s.nsInterpHeroZero || [])], emit, cancelled: () => cancelled });
     let res;
     if (prep && prep.cancelled) { emit({ type: 'log', line: 'Cancelled. Nothing was installed.', level: 'warn' }); res = { ok: false, cancelled: true, installed: false, failed: [], violations: [], keys: [], perAbility: {} }; }
     else {

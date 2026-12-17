@@ -433,6 +433,15 @@ pub fn scratch_build(eng: &mut Engine, a: &Args, log: Log) -> Res<bool> {
         ren_pkg.insert(format!("/Game/Marvel/Characters/{ch}/{s_id}/{}{s_id}_{s_n}", sub_of(s_src)), format!("/Game/Marvel/Characters/{ch}/{d}/{}{d}_{s_d}", sub_of(&bps[&key(&tgt, k)])));
         ren_cls.push((Regex::new(&format!(r"^(Default__)?{s_id}_{}_C$", rx::escape(&s_n))), format!("{d}_{s_d}_C")));
     }
+    let mut parents: Vec<(String, String)> = vec![];                      // build log only: the skins the new skin's Blueprints derive from (004 -> 002), each with the skin it derives from
+    if is_default {
+        let mut c_ = a.new_skin.clone();
+        while parents.len() < 4 {
+            let p_ = crate::tables::skin_parent(&a.vanilla, ch, &c_)?;
+            if p_.is_empty() || p_ == tgt || p_ == a.new_skin || parents.iter().any(|x| x.1 == p_) { break; }
+            parents.push((c_.clone(), p_.clone())); c_ = p_;
+        }
+    }
     for k in &all_kinds {
         if !parts.contains(&part_of(k)) { lg(&format!("BP  {k}: default left unchanged (--replace)")); continue; }
         let src = &bps[&key(&a.new_skin, k)]; let (sd, sn) = (stem_of(&bps[&key(&tgt, k)]), stem_of(src));
@@ -451,7 +460,13 @@ pub fn scratch_build(eng: &mut Engine, a: &Args, log: Log) -> Res<bool> {
         let Some(nbp) = rewrite_asset(src, &f, Some(&f), lg)? else { lg(&format!("BP  {sd}: skin {}'s Blueprint has nothing to rename ({}) - default left unchanged", a.new_skin, src.replace('\\', "/").rsplit("/Characters/").next().unwrap())); continue };
         write(&a.out, ch, &d, &format!("{d}_{sd}"), &nbp, src, &dsub)?;
         lg(&if is_default { format!("BP  {sd} <- vanilla skin {}", a.new_skin) } else { format!("BP  {d}_{sd} <- vanilla skin {}", a.new_skin) });
-        if is_default { lg(&format!("ANIM {sd} of skin {} refers to: {}", a.new_skin, anim_refs(src)?)); }
+        if is_default {
+            lg(&format!("ANIM {sd} of skin {} refers to: {}", a.new_skin, anim_refs(src)?));
+            let mut chain: Vec<(Option<String>, String)> = parents.iter().map(|(c, p)| (Some(c.clone()), p.clone())).collect(); chain.push((None, tgt.clone()));
+            for (c_, p_) in chain {                                           // the Blueprints it derives from may name the animation assets instead (the last one is the original default)
+                if let Some(bp) = bps.get(&key(&p_, k)) { lg(&format!("ANIM {} of skin {p_} ({}) refers to: {}", stem_of(bp), match &c_ { None => "the original default".to_string(), Some(c) => format!("parent of skin {c}") }, anim_refs(bp)?)); }
+            }
+        }
     }
     let sfx = a.sfx_skin.clone().unwrap_or(a.new_skin.clone());
     if a.no_sfx || lc_in(&sfx, &["default", "d", "001"]) || sfx == tgt {

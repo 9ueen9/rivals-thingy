@@ -290,7 +290,9 @@ fn run_build_inner(app: &App, cli: &Cli, dry_run: bool, auto: bool, prep_out: &m
     let (bd, keep_backup, verify, obfuscate) = (backup_dir(app, &s), flag(&s, "keepBackup"), flag(&s, "verify"), flag(&s, "obfuscate"));
     let sn = skin_names(app); let label = |e: &SwapSfx| sfx_label(&hs, &sn, e); let mod_name = sget(&s, "nsModName"); let usmap = cli.usmap.lock().unwrap().clone();
     if !wanted.is_empty() {
-        *prep_out = Some(nm::prepare(&nm::Opts { cli, game_root: sget(&app.env(), "gameRoot"), wanted: wanted.clone(), work_dir: user_file(app, "ns-montage-work"), swap_sfx: swap_sfx.clone(), keep_moves: !interp_on(&s),
+        let mvp = app.read_json(&user_file(app, "swap-mvp.json")); let recs: Vec<V> = mvp.get("entries").map(|e| e.arr().to_vec()).unwrap_or_default();       // Skin Swap's skin-table records: the montages its abilities play get their camera curves zeroed too
+        let wanted_all = nm::with_skin_copies(&wanted, &nm::skins_by_hero(&recs, &swap_sfx));
+        *prep_out = Some(nm::prepare(&nm::Opts { cli, game_root: sget(&app.env(), "gameRoot"), wanted: wanted_all, work_dir: user_file(app, "ns-montage-work"), swap_sfx: swap_sfx.clone(), keep_moves: !interp_on(&s),
             keep_moves_off: strs_of(s.get("nsInterpHeroZero")), sound_only: false, label_of: &label, emit: &emit, cancelled: &cancelled, jobs: app.jobs() })?);
     }
     let prep = prep_out.as_ref();

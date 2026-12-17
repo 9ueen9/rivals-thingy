@@ -357,7 +357,7 @@ function register(h) {
       }
       if (r.ok && wantInstall && res.installed && res.ok) {   // this hero's MVP scene choice goes into the one shared MVP table mod
         const had = mvpRecords().some(x => x.char === String(a.char) && String(x.target || '001') === String(a.target || '001'));
-        setMvpRecord(mvpChain ? { char: String(a.char), skin: String(a.newSkin), target: String(a.target || '001'), chain: mvpChain, name: res.name, mvp: wantMvp, bg: wantBg, pt: wantPt, look: wantLook, lookState: !(a.parts && a.parts.lookState === false), lookRes: !(a.parts && a.parts.lookRes === false), lookFiles: !!(a.parts && a.parts.lookFiles), voice: /^\d{3}$/.test(wantVoice) && wantVoice !== String(a.target || '001') ? wantVoice : '', have: ptHave } : { char: String(a.char), target: String(a.target || '001'), name: res.name, clear: true });
+        setMvpRecord(mvpChain ? { char: String(a.char), skin: String(a.newSkin), target: String(a.target || '001'), chain: mvpChain, name: res.name, mvp: wantMvp, bg: wantBg, pt: wantPt, look: wantLook, lookState: !(a.parts && a.parts.lookState === false), lookRes: !(a.parts && a.parts.lookRes === false), lookFiles: !(a.parts && a.parts.lookFiles === false), voice: /^\d{3}$/.test(wantVoice) && wantVoice !== String(a.target || '001') ? wantVoice : '', have: ptHave } : { char: String(a.char), target: String(a.target || '001'), name: res.name, clear: true });
         if (mvpChain || had) { try { await syncMvpTable(C.makeCli(F), () => cancelled, { hero: a.char }); } catch (e) { log('MVP: could not update the MVP table mod (' + (e.message || e) + ')', 'warn'); } }
       }
       if (r.ok && (res.installed || !wantInstall)) {   // remember the sound choice: No Shake's montages must carry it too
