@@ -11,6 +11,7 @@ pub fn table_line_hero(l: &str) -> Option<String> {
         Some(s[..4].to_string())
     };
     for p in ["MVP skin ", "BG skin ", "VOICE skin "] { if let Some(r) = l.strip_prefix(p) { return four(r, 3, Some(' ')); } }
+    if let Some(r) = l.strip_prefix("VOICE state animations (walk, jump...) of skin ") { return four(r, 3, Some(':')); }
     for p in ["PORTRAIT skin ", "PORTRAIT hero "] { if let Some(r) = l.strip_prefix(p) { return four(r, 0, None); } }
     l.strip_prefix("PORTRAIT (names of img_skin_").and_then(|r| four(r, 0, None))
 }
@@ -24,7 +25,7 @@ mod tests {
             ("VOICE skin 1041001 already speaks with skin 1041301's voice - nothing to change", Some("1041")), ("VOICE skin 1043001 now has the voice of skin 301 (1043301_HeroVoice) and the hair/cloth collision", Some("1043")),
             ("PORTRAIT (names of img_skin_1036002 are not in the item table; renaming the default portrait entry)", Some("1036")), ("PORTRAIT hero 1036: the default skin's lobby portrait is now the picture of skin 002 (img_skin_1036002)", Some("1036")),
             ("PORTRAIT skin 1035300 has no picture of its own (img_skin_1035300) - lobby portrait left unchanged", Some("1035")), ("PORTRAIT hero 1045 lobby portrait is now the picture of skin 800 (img_skin_1045800)", Some("1045")),
-            ("PORTRAIT item table: 13486 names, 1646 of them img_skin pictures", None), ("Tables in the mod: MarvelHeroSkinTable", None), ("MVP: using the saved game tables (the game has not changed)", None), ("MVP scene mod zMvpScenes_9999999_P updated in place (53 hero(es), 0.4s)", None)] {
+            ("VOICE state animations (walk, jump...) of skin 1036001: 1036002_HeroStateAnimData", Some("1036")), ("PORTRAIT item table: 13486 names, 1646 of them img_skin pictures", None), ("Tables in the mod: MarvelHeroSkinTable", None), ("MVP: using the saved game tables (the game has not changed)", None), ("MVP scene mod zMvpScenes_9999999_P updated in place (53 hero(es), 0.4s)", None)] {
             assert_eq!(table_line_hero(l).as_deref(), h, "{l}");
         }
         assert!(quiet_line("     skin 003 LikeBP does not reference the default - not needed") && quiet_line("     skin 500 ShowBP does not reference the default - not needed"));

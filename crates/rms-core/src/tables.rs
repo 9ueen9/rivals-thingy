@@ -192,6 +192,21 @@ fn voice_specs(v: &V, out: &mut Vec<(String, Spec)>) {
         _ => {}
     }
 }
+/// per skin of the chain: itself, then the costume its voice belongs to (Loki 004 speaks with 1016502_HeroVoice = Lady Loki)
+fn costumes(row: &dyn Fn(&str, &str) -> Option<Spec>, ch: &str, sks: &[String]) -> Vec<String> {
+    let mut cands: Vec<String> = vec![];
+    for sk in sks {
+        cands.push(sk.clone());
+        let Some(v) = row(ch, sk).and_then(|x| x.voice) else { continue };
+        let leaf = v.0.as_str(); let mut from = 0;                      // the first "<hero><3 digits>_HeroVoice" in the voice table's path
+        while let Some(p) = leaf[from..].find(ch) {
+            let i = from + p; let rest = &leaf[i + ch.len()..];
+            if rest.len() >= 3 && rest.as_bytes()[..3].iter().all(|c| c.is_ascii_digit()) && rest[3..].starts_with("_HeroVoice") { let c = &rest[..3]; if c != "001" && c != sk { cands.push(c.to_string()); } break; }
+            from = i + 1;
+        }
+    }
+    cands
+}
 pub fn build_voice_table(out: &str, dir: &str, records: &[Record], log: Log) -> Res<usize> {
     let ua = tdir_find(dir, "MarvelHeroSkinTable.uasset"); let js = Path::new(dir).join("MarvelHeroSkinTable.json");
     let Some(ua) = ua.filter(|_| js.exists()) else { log("VOICE the game's hero skin table could not be read - voice / physics left unchanged"); return Ok(0) };
@@ -229,17 +244,7 @@ pub fn build_voice_table(out: &str, dir: &str, records: &[Record], log: Log) -> 
             if let Some(src) = src { let n0 = edits.len(); put(&mut edits, &d.kawaii, &src.kawaii)?; put(&mut edits, &d.acc, &src.acc)?;
                 let mut stt = src.state.clone();
                 let own_state = |sk: &str| -> Soft { row(&r.ch, sk).and_then(|x| x.state).filter(|st| !st.0.is_empty() && st.0.contains(&format!("{}{}", r.ch, sk))) };
-                let mut cands: Vec<String> = vec![];                          // per skin of the chain: itself, then the costume its voice belongs to (Loki 004 speaks with 1016502_HeroVoice = Lady Loki)
-                for sk in &sks {
-                    cands.push(sk.clone());
-                    if let Some(v) = row(&r.ch, sk).and_then(|x| x.voice) {
-                        let key = format!("{}", r.ch); let pat = format!("{key}"); let leaf = v.0.as_str();
-                        if let Some(i) = leaf.find(&format!("{pat}")).and_then(|_| leaf.rfind(&pat)) {
-                            let rest = &leaf[i + pat.len()..];
-                            if rest.len() >= 3 && rest.as_bytes()[..3].iter().all(|c| c.is_ascii_digit()) && rest[3..].starts_with("_HeroVoice") { let c = &rest[..3]; if c != "001" && c != sk { cands.push(c.to_string()); } }
-                        }
-                    }
-                }
+                let cands = costumes(&row, &r.ch, &sks);
                 if let Some(st) = cands.iter().find_map(|c| own_state(c)) { stt = Some(st); }
                 let own_res = |sk: &str| -> Soft { row(&r.ch, sk).and_then(|x| x.res).filter(|st| !st.0.is_empty() && st.0.contains(&format!("{}{}", r.ch, sk))) };
                 let res = cands.iter().find_map(|c| own_res(c)).or_else(|| src.res.clone());
@@ -252,6 +257,74 @@ pub fn build_voice_table(out: &str, dir: &str, records: &[Record], log: Log) -> 
     }
     if done == 0 { return Ok(0); }
     t.save(out, "Marvel/Content/Marvel/Data/DataTable/MarvelHeroSkinTable", &edits, false, false)?;
+    Ok(done)
+}
+
+// ---------------------------------------------------------------- animation data files the game finds by the skin's id
+/// {(root, name with the skin id written as '{S}'): path}: <skin>/AnimationDataAssets/*, <skin>_AbilityResTable and the MarvelGAS plugin's <skin>_GAS_AbilityResTable
+fn anim_data_files(vanilla: &str, ch: &str, skin: &str) -> BTreeMap<(usize, String), String> {
+    let s = format!("{ch}{skin}"); let mut out = BTreeMap::new(); let marker = format!("/{s}/AnimationDataAssets/");
+    let roots: [Vec<&str>; 2] = [vec!["Marvel", "Content", "Marvel", "Characters"], crate::swap::GAS_ROOT_PARTS.to_vec()];
+    for (ri, root) in roots.iter().enumerate() {
+        let mut top = Path::new(vanilla).to_path_buf(); for x in root { top = top.join(x); } top = top.join(ch);
+        for (dp, fs_) in walk(&top) {
+            for f in fs_ {
+                if !f.ends_with(".uasset") || !dp.join(format!("{}.uexp", &f[..f.len() - 7])).exists() { continue; }
+                let p = dp.join(&f); let q = fwd(&p);
+                let rest = q.find(&marker).and_then(|i| q.get(i + marker.len()..q.len() - 7)).filter(|r| !r.is_empty());
+                if let Some(rest) = rest { out.insert((ri, format!("AnimationDataAssets/{}", rest.replace(&s, "{S}"))), p.to_string_lossy().to_string()); }
+                else if f == format!("{s}_AbilityResTable.uasset") || f == format!("{s}_GAS_AbilityResTable.uasset") { out.insert((ri, f[..f.len() - 7].replace(&s, "{S}")), p.to_string_lossy().to_string()); }
+            }
+        }
+    }
+    out
+}
+/// For a record with look + lookFiles: the default's animation data files are written again with the content of the chosen skin's - or, when it has none of its own, its costume's
+/// (the skin its voice belongs to: Loki 004 -> 502) - under the default's names, so whatever the game finds by the default's id is the costume's. What these files point at stays where it is.
+pub fn build_anim_files(out: &str, dir: &str, vanilla: &str, records: &[Record], log: Log) -> Res<usize> {
+    let recs: Vec<&Record> = records.iter().filter(|r| r.look && r.look_files).collect();
+    if recs.is_empty() || vanilla.is_empty() { return Ok(0); }
+    let js = Path::new(dir).join("MarvelHeroSkinTable.json");
+    if !js.exists() { log("VOICE the game's hero skin table could not be read - animation data files left unchanged"); return Ok(0); }
+    let doc = json::parse(&String::from_utf8(rd(&js)?).map_err(|e| e.to_string())?)?; let mut specs: Vec<(String, Spec)> = vec![]; voice_specs(ex0(&doc)?, &mut specs);
+    let spec = |k: &str| specs.iter().find(|x| x.0 == k).map(|x| x.1.clone());
+    let row = |c: &str, sk: &str| spec(&format!("{c}{sk}")).or_else(|| spec(&format!("ps{c}{sk}")));
+    let mut done = 0;
+    for r in recs {
+        let t_id = format!("{}{}", r.ch, r.target); let dflt = anim_data_files(vanilla, &r.ch, &r.target);
+        if dflt.is_empty() { log(&format!("VOICE skin {t_id} has no animation data files in your folder - they could not be replaced (press Rescan in Skin Swap)")); continue; }
+        let sks: Vec<String> = match &r.sources { Some(s) if !s.is_empty() => s.clone(), _ => vec![r.skin.clone()] };
+        let mut seen: Vec<String> = vec![]; let mut src: Option<(String, BTreeMap<(usize, String), String>)> = None;
+        for c in costumes(&row, &r.ch, &sks) {
+            if seen.contains(&c) { continue; } seen.push(c.clone());
+            if c == r.target { continue; }
+            let f = anim_data_files(vanilla, &r.ch, &c); if !f.is_empty() { src = Some((c, f)); break; }
+        }
+        let Some((c, cf)) = src else { log(&format!("VOICE skin {t_id}: neither skin {}{} nor its costume has animation data files of its own in your folder - nothing replaced", r.ch, r.skin)); continue };
+        let s_id = format!("{}{}", r.ch, c); let (mut wrote, mut skipped): (Vec<String>, Vec<String>) = (vec![], vec![]);
+        for (key, sp) in &cf {
+            let short = |n: &str| n.replacen(&format!("{s_id}_"), "", 1);
+            let leaf = base(sp)[..base(sp).len() - 7].to_string();
+            let Some(dp) = dflt.get(key) else { skipped.push(short(&leaf)); continue };
+            let res: Res<bool> = (|| {
+                let dh = Pkg::parse(Path::new(dp))?; let sh = Pkg::parse(Path::new(sp))?; let (opk, npk) = (sh.pkgname.clone(), dh.pkgname.clone());
+                let (ob, nb) = (leaf.clone(), base(dp)[..base(dp).len() - 7].to_string());
+                let f = |n: &str| -> String {
+                    if n == opk { return npk.clone(); }
+                    if n == ob || n == format!("{ob}_C") { return format!("{nb}{}", &n[ob.len()..]); }
+                    if n == format!("Default__{ob}_C") { format!("Default__{nb}_C") } else { n.to_string() }
+                };
+                let Some(data) = rewrite_asset(sp, &f, Some(&f), &mut *log)? else { return Ok(false) };
+                let rel = Path::new(dp).strip_prefix(vanilla).map_err(|e| e.to_string())?; let dest = Path::new(out).join(rel);
+                if let Some(d) = dest.parent() { mkdirs(d)?; }
+                wr(&dest, &data)?; cp(&with_ext(sp, ".uexp"), &with_ext(&dest.to_string_lossy(), ".uexp"))?; Ok(true)
+            })();
+            match res { Ok(true) => wrote.push(short(&leaf)), Ok(false) => skipped.push(short(&leaf)), Err(e) => skipped.push(format!("{} ({})", short(&leaf), e.chars().take(60).collect::<String>())) }
+        }
+        if !wrote.is_empty() {
+            log(&format!("VOICE skin {t_id} now has the animation data files of skin {s_id} ({}){}", wrote.join(", "), if skipped.is_empty() { String::new() } else { format!("; not in the default skin, left out: {}", skipped.join(", ")) })); done += 1;
+        } else { log(&format!("VOICE skin {t_id}: none of skin {s_id}'s animation data files could be written under the default's names ({})", if skipped.is_empty() { "none found".to_string() } else { skipped.join(", ") })); }
+    }
     Ok(done)
 }
 

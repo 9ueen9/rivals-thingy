@@ -13,7 +13,7 @@ fn tree(root: &Path) -> Vec<String> {
 fn list(x: &str) -> Option<Vec<String>> { if x == "-" { None } else if x == "~" { Some(vec![]) } else { Some(x.split('+').map(String::from).collect()) } }
 fn rec(s: &str) -> Record {
     let f: Vec<&str> = s.split(',').collect();
-    Record { ch: f[0].into(), skin: f[1].into(), target: f[2].into(), sources: if f[3] == "-" { None } else { list(f[3]) }, voice: if f[4] == "-" { None } else { Some(f[4].into()) }, look: f[5] == "1", look_state: !f.get(7).map_or(false, |x| x.contains("nostate")), look_res: !f.get(7).map_or(false, |x| x.contains("nores")), have: if f[6] == "-" { None } else { list(f[6]) } }
+    Record { ch: f[0].into(), skin: f[1].into(), target: f[2].into(), sources: if f[3] == "-" { None } else { list(f[3]) }, voice: if f[4] == "-" { None } else { Some(f[4].into()) }, look: f[5] == "1", look_state: !f.get(7).map_or(false, |x| x.contains("nostate")), look_res: !f.get(7).map_or(false, |x| x.contains("nores")), look_files: f.get(7).map_or(false, |x| x.contains("files")), have: if f[6] == "-" { None } else { list(f[6]) } }
 }
 
 #[test]
@@ -28,7 +28,7 @@ fn matches_the_python_engine() {
         let recs: Vec<Record> = rs.split(';').map(rec).collect(); n += 1; let o = tmp.join(format!("o{n}")); let os = o.to_string_lossy().to_string();
         let mut logs: Vec<String> = vec![];
         let r = { let lg = &mut |m: &str| logs.push(m.to_string());
-            match b { "mvp" => build_mvp_table(&os, &d, &recs, lg), "skin" => build_skin_table(&os, &d, &recs, lg), "voice" => build_voice_table(&os, &d, &recs, lg), "hero" => build_hero_table(&os, &d, &recs, lg), "item" => build_item_table(&os, &d, &recs, lg), _ => panic!() } };
+            match b { "mvp" => build_mvp_table(&os, &d, &recs, lg), "skin" => build_skin_table(&os, &d, &recs, lg), "voice" => build_voice_table(&os, &d, &recs, lg), "files" => build_anim_files(&os, &d, &dir.join("vfiles").to_string_lossy(), &recs, lg), "hero" => build_hero_table(&os, &d, &recs, lg), "item" => build_item_table(&os, &d, &recs, lg), _ => panic!() } };
         out.push(l.to_string()); out.push(match &r { Ok(k) => format!("R\t{k}\t"), Err(e) => { eprintln!("error in {l}: {e}"); "R\t-1\t?".into() } });
         for x in logs.join("\n").split('\n') { if !x.is_empty() { out.push(format!("L\t{x}")); } }
         if o.is_dir() { out.extend(tree(&o)); }

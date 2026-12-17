@@ -41,6 +41,7 @@ w = run_fixture('skin_table_test.py'); keep(w, 't', 'skin')
 bad = os.path.join(OUT, 'skin-bad'); shutil.copytree(os.path.join(OUT, 'skin'), bad); u = open(os.path.join(bad, 'UISkinTable.uexp'), 'rb').read(); open(os.path.join(bad, 'UISkinTable.uexp'), 'wb').write(u[:-3])
 nj = os.path.join(OUT, 'skin-nojson'); shutil.copytree(os.path.join(OUT, 'skin'), nj); os.remove(os.path.join(nj, 'UISkinTable.json'))
 w = run_fixture('voice_table_test.py'); keep(w, 't', 'voice'); keep(w, 't2', 'voice2'); keep(w, 't3', 'voice3')
+w = run_fixture('anim_files_test.py'); keep(w, 't', 'files'); keep(w, 'van', 'vfiles')
 w = run_fixture('hero_table_test.py'); keep(w, 't', 'hero'); keep(w, 'ti', 'item'); keep(w, 'ti2', 'item2')
 bad = os.path.join(OUT, 'voice-bad'); shutil.copytree(os.path.join(OUT, 'voice'), bad); u = open(os.path.join(bad, 'MarvelHeroSkinTable.uexp'), 'rb').read(); open(os.path.join(bad, 'MarvelHeroSkinTable.uexp'), 'wb').write(u[:-5])
 # an item table where the default portrait's name pair is in the data twice
@@ -65,6 +66,7 @@ def rec(s):
     if len(f) > 7:
         if 'nostate' in f[7]: d['lookState'] = False
         if 'nores' in f[7]: d['lookRes'] = False
+        if 'files' in f[7]: d['lookFiles'] = True
     return d
 SC = [
  ('mvp', 'mvp', ['1011,304,001,-,-,0,-', '1011,304,001,-,-,0,-;1012,400,001,-,-,0,-', '1011,399,001,-,-,0,-', '1011,399,001,399+305,-,0,-', '1011,305,001,-,-,0,-', '1011,304,999,-,-,0,-', '1011,304,001,399+304,-,0,-',
@@ -75,6 +77,9 @@ SC = [
  ('voice', 'voice', ['1016,502,001,-,502,0,-', '1016,504,502,-,504,0,-', '1016,999,001,-,999,0,-', '1016,502,001,-,502,1,-', '1016,502,001,-,-,1,-', '1016,502,001,-,-,0,-', '1016,504,001,504+502,504,0,-', '1016,502,502,-,502,0,-', '1016,502,001,-,504,0,-', '1017,502,001,-,502,0,-', '1016,502,001,502,502,1,-', '1016,505,001,505+502,502,1,-']),
  ('voice', 'voice2', ['1020,302,001,-,-,1,-', '1020,302,001,-,-,0,-', '1020,302,001,-,302,1,-', '1020,302,001,-,-,1,-;1020,302,001,-,-,1,-', '1020,999,001,-,-,1,-', '1020,302,001,302,-,1,-']),
  ('voice', 'voice3', ['1016,004,001,004+002,-,1,-', '1016,004,001,004+002,-,1,-,nores', '1016,004,001,004+002,-,1,-,nostate', '1016,004,001,004+002,-,1,-,nostate+nores', '1016,002,001,-,-,1,-', '1016,004,001,-,-,1,-', '1016,502,001,-,-,1,-']),
+ ('files', 'files', ['1016,004,001,004+002,-,1,-,files', '1016,004,001,004+002,-,1,-', '1016,002,001,-,-,1,-,files', '1016,502,001,-,-,1,-,files', '1016,502,001,-,-,0,-,files', '1016,001,001,-,-,1,-,files', '1016,502,502,-,-,1,-,files',
+                     '1016,999,001,-,-,1,-,files', '1016,004,001,004+002,-,1,-,files;1016,502,001,-,-,1,-,files', '1016,004,001,004+002,-,1,-,nostate+files', '1016,004,001,~,-,1,-,files']),
+ ('files', 'empty', ['1016,004,001,004+002,-,1,-,files']),
  ('voice', 'empty', ['1020,302,001,-,-,1,-']), ('voice', 'voice-bad', ['1016,502,001,-,502,0,-']),
  ('hero', 'hero', ['1048,306,001,-,-,0,306', '1048,399,001,-,-,0,306', '1048,399,001,399+306,-,0,306', '1099,306,001,-,-,0,306', '1057,502,001,-,-,0,502', '1025,004,001,-,-,0,004', '1048,306,001,-,-,0,-', '1048,306,001,-,-,0,~', '1011,306,001,-,-,0,306',
                     '1048,306,001,-,-,0,306;1057,502,001,-,-,0,502;1025,004,001,-,-,0,004', '1048,306,001,-,-,0,306;1048,306,001,-,-,0,306']),
@@ -83,7 +88,7 @@ SC = [
  ('item', 'item2', ['1025,004,001,-,-,0,-', '1025,005,001,-,-,0,005', '1025,004,001,-,-,0,004', '1048,306,001,-,-,0,-']),
  ('item', 'item3', ['1048,306,001,-,-,0,-', '1048,399,001,-,-,0,-']), ('item', 'empty', ['1048,306,001,-,-,0,-']),
 ]
-FN = dict(mvp=mr.build_mvp_table, skin=mr.build_skin_table, voice=mr.build_voice_table, hero=mr.build_hero_table, item=mr.build_item_table)
+FN = dict(files=lambda o, d, r, lg: mr.build_anim_files(o, d, os.path.join(OUT, 'vfiles'), r, lg), mvp=mr.build_mvp_table, skin=mr.build_skin_table, voice=mr.build_voice_table, hero=mr.build_hero_table, item=mr.build_item_table)
 def tree(root):
     out = []
     for dp, _, fs in os.walk(root):

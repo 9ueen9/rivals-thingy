@@ -241,6 +241,33 @@ async function ensureCues(ctx) {
   log(`Weapon cues read: ${n} file(s)`, 'dim');
   const st2 = cache.readStamp() || st; st2.cues = CUES_VERSION; cache.writeStamp(st2);
 }
+/**
+ * The data files the game finds by a skin's id - <skin>/AnimationDataAssets/*, <skin>_AbilityResTable and the MarvelGAS plugin's <skin>_GAS_AbilityResTable - of every skin of every hero
+ * (a few thousand small files, read once). Only read when Skin Swap's "Animation data files" switch is used.
+ */
+const ANIMDATA_VERSION = 1;
+const animDataWanted = rel => /^Marvel\/Content\/Marvel\/Characters\/\d{4}\/\d{7}\/AnimationDataAssets\/.+\.(uasset|uexp)$/i.test(rel)
+  || /^Marvel\/(?:Content|Plugins\/[^/]+\/Content)\/Marvel\/Characters\/\d{4}\/(?:[^/]+\/)*\d{7}_(?:GAS_)?AbilityResTable\.(uasset|uexp)$/i.test(rel);
+async function ensureAnimData(ctx) {
+  const { cli, gameRoot, cache, emit, cancelled } = ctx; const st = cache.readStamp(); if (!st || !st.base) return 0;
+  const log = (line, level = '') => emit({ type: 'log', line, level });
+  if (st.animdata === ANIMDATA_VERSION) return 0;
+  const containers = listContainers(gameRoot); if (signature(containers) !== st.sig) { log('Animation data files: not read - the game files changed since the last scan (press Rescan in Skin Swap)', 'warn'); return 0; }
+  log('Reading the animation data files of every skin (walk / hit / aim sets, ability animation tables) from the game...');
+  const stage = path.join(path.dirname(cache.dir), 'stagea'); fs.rmSync(stage, { recursive: true, force: true });
+  const r = await extractPass({ cli, containers, out: stage, filters: ['/AnimationDataAssets/', '_AbilityResTable'], emit, cancelled, label: 'Animation data', jobs: ctx.jobs });
+  if (r.cancelled) { fs.rmSync(stage, { recursive: true, force: true }); throw new Error('Cancelled.'); }
+  let n = 0;
+  for (const f of walkFiles(stage)) {
+    const rel = path.relative(stage, f).replace(/\\/g, '/');
+    if (!animDataWanted(rel)) continue;
+    const dest = path.join(cache.dir, rel); fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.renameSync(f, dest); if (/\.uasset$/i.test(rel)) n++;
+  }
+  fs.rmSync(stage, { recursive: true, force: true });
+  log(`Animation data files read: ${n} asset(s)`, 'dim');
+  const st2 = cache.readStamp() || st; st2.animdata = ANIMDATA_VERSION; cache.writeStamp(st2);
+  return n;
+}
 async function ensureHeroAnims(ctx, char) {
   const { cli, gameRoot, cache, emit, cancelled } = ctx; const log = (line, level = '') => emit({ type: 'log', line, level });
   const st = cache.readStamp(); if (!st || !st.base) throw new Error('Scan the game first.');
@@ -273,4 +300,4 @@ function expectedSkins(listEntries) {
   return keys.size;
 }
 
-module.exports = { EXTRACT_VERSION, BASE_FILTERS, heroFilters, paksDir, naturalCompare, listContainers, signature, GameCache, extractPass, pool, ensureBase, ensureHero, ensureCues, expectedSkins, isFresh, keepOnlySoundAssets, pruneAnimationFolders };
+module.exports = { EXTRACT_VERSION, BASE_FILTERS, heroFilters, paksDir, naturalCompare, listContainers, signature, GameCache, extractPass, pool, ensureBase, ensureHero, ensureCues, ensureAnimData, animDataWanted, expectedSkins, isFresh, keepOnlySoundAssets, pruneAnimationFolders };

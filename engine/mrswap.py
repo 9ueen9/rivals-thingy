@@ -1082,6 +1082,14 @@ def _voice_specs(doc):
             for x in v: walk(x)
     walk(doc); return out
 
+def _costumes(row, char, chain):
+    """per skin of the chain: itself, then the costume its voice belongs to (Loki 004 speaks with 1016502_HeroVoice = Lady Loki)"""
+    cands = []
+    for sk in chain:
+        cands.append(sk); v = (row(char, sk) or {}).get('voice'); m = re.search(r'%s(\d{3})_HeroVoice' % char, (v[0] if v else '') or '')
+        if m and m.group(1) not in ('001', sk): cands.append(m.group(1))
+    return cands
+
 def build_voice_table(out, tdir, records, log=print):
     """Writes the game's MarvelHeroSkinTable to `out`. A skin's row also holds what makes its model work in battle; the replaced skin's row takes the chosen skin's:
       voice   VoiceTable, VoiceItem, BreathItem - its spoken lines (hero voice, breathing), e.g. Loki's female voice;
@@ -1123,10 +1131,7 @@ def build_voice_table(out, tdir, records, log=print):
                 def own_state(sk):                                           # the row's state animation data when it lives in that skin's own folder
                     st = (row(r['char'], sk) or {}).get('state')
                     return st if st and st[0] and (r['char'] + sk) in st[0] else None
-                cands = []                                                   # per skin of the chain: itself, then the costume its voice belongs to (Loki 004 speaks with 1016502_HeroVoice = Lady Loki)
-                for sk in (r.get('sources') or [r['skin']]):
-                    cands.append(sk); v = (row(r['char'], sk) or {}).get('voice'); m = re.search(r'%s(\d{3})_HeroVoice' % r['char'], (v[0] if v else '') or '')
-                    if m and m.group(1) not in ('001', sk): cands.append(m.group(1))
+                cands = _costumes(row, r['char'], r.get('sources') or [r['skin']])
                 stt = next((own_state(c) for c in cands if own_state(c)), stt)
                 def own_res(sk):                                             # the row's AbilityResTable (the animations / resources of the abilities) when it is that skin's own
                     rs = (row(r['char'], sk) or {}).get('res')
@@ -1146,6 +1151,61 @@ def build_voice_table(out, tdir, records, log=print):
         struct.pack_into('<q', nb, h['expoff'] + 28, ex[0]['size'] + delta); struct.pack_into('<q', nb, bulk_pos, hdr + len(nu) - 4)
     dp = os.path.join(out, 'Marvel/Content/Marvel/Data/DataTable/MarvelHeroSkinTable'); os.makedirs(os.path.dirname(dp), exist_ok=True)
     open(dp + '.uasset', 'wb').write(bytes(nb)); open(dp + '.uexp', 'wb').write(nu)
+    return done
+
+# ---------------------------------------------------------------- animation data files the game finds by the skin's id
+_ANIM_ROOTS = (('Marvel', 'Content', 'Marvel', 'Characters'), GAS_ROOT)
+
+def anim_data_files(vanilla, char, skin):
+    """{key: path} of the data assets named after a skin's id: <skin>/AnimationDataAssets/* (walk / hit / aim sets), <skin>_AbilityResTable and the MarvelGAS plugin's
+    <skin>_GAS_AbilityResTable. key = (root, name with the skin id written as '{S}'), so a costume's file finds the default's counterpart."""
+    S = char + skin; out = {}
+    for ri, root in enumerate(_ANIM_ROOTS):
+        for dp, dn, fs in os.walk(os.path.join(vanilla, *root, char)):
+            dn.sort()
+            for f in sorted(fs):
+                if not f.endswith('.uasset') or not os.path.exists(os.path.join(dp, f[:-7] + '.uexp')): continue
+                p = os.path.join(dp, f); q = p.replace('\\', '/'); m = re.search(r'/%s/AnimationDataAssets/(.+)\.uasset$' % S, q)
+                if m: out[(ri, 'AnimationDataAssets/' + m.group(1).replace(S, '{S}'))] = p
+                elif f in (S + '_AbilityResTable.uasset', S + '_GAS_AbilityResTable.uasset'): out[(ri, f[:-7].replace(S, '{S}'))] = p
+    return out
+
+def build_anim_files(out, tdir, vanilla, records, log=print):
+    """For a record with look + lookFiles: the default's animation data files (see anim_data_files) are written again with the content of the chosen skin's - or, when it has none of its own,
+    its costume's (the skin its voice belongs to: Loki 004 -> 502) - under the default's names, so whatever the game finds by the default's id is the costume's. Anything these files point at
+    (the animations themselves) stays where it is. A file the default has no counterpart of is skipped. Returns the number of records that got files."""
+    js = os.path.join(tdir, 'MarvelHeroSkinTable.json'); recs = [r for r in records if r.get('look') and r.get('lookFiles')]
+    if not recs or not vanilla: return 0
+    if not os.path.exists(js): log('VOICE the game\'s hero skin table could not be read - animation data files left unchanged'); return 0
+    spec = _voice_specs(json.load(open(js, encoding='utf8'))['exports'][0]); done = 0
+    def row(c, sk): return spec.get(c + sk) or spec.get('ps' + c + sk)
+    for r in recs:
+        char = r['char']; T = char + r['target']; dflt = anim_data_files(vanilla, char, r['target'])
+        if not dflt: log('VOICE skin %s has no animation data files in your folder - they could not be replaced (press Rescan in Skin Swap)' % T); continue
+        src = None
+        for c in dict.fromkeys(_costumes(row, char, r.get('sources') or [r['skin']])):
+            if c == r['target']: continue
+            f = anim_data_files(vanilla, char, c)
+            if f: src = (c, f); break
+        if not src: log('VOICE skin %s: neither skin %s nor its costume has animation data files of its own in your folder - nothing replaced' % (T, char + r['skin'])); continue
+        C, cf = src; S = char + C; wrote, skipped = [], []
+        for key in sorted(cf):
+            if key not in dflt: skipped.append(os.path.basename(cf[key])[:-7].replace(S + '_', '')); continue
+            sp, dp = cf[key], dflt[key]
+            try:
+                dh = parse(dp)[1]; sh = parse(sp)[1]; opk, npk = sh['pkgname'], dh['pkgname']; ob, nb = os.path.basename(sp)[:-7], os.path.basename(dp)[:-7]
+                def f(n, opk=opk, npk=npk, ob=ob, nb=nb):
+                    if n == opk: return npk
+                    if n in (ob, ob + '_C'): return nb + n[len(ob):]
+                    return 'Default__' + nb + '_C' if n == 'Default__' + ob + '_C' else n
+                data = rewrite_asset(sp, f, f)
+                if data is None: skipped.append(ob.replace(S + '_', '')); continue
+                dest = os.path.join(out, os.path.relpath(dp, vanilla)); os.makedirs(os.path.dirname(dest), exist_ok=True)
+                open(dest, 'wb').write(data); shutil.copyfile(sp[:-7] + '.uexp', dest[:-7] + '.uexp'); wrote.append(ob.replace(S + '_', ''))
+            except Exception as e: skipped.append('%s (%s)' % (os.path.basename(sp)[:-7].replace(S + '_', ''), str(e)[:60]))
+        if wrote:
+            log('VOICE skin %s now has the animation data files of skin %s (%s)%s' % (T, S, ', '.join(wrote), '; not in the default skin, left out: ' + ', '.join(skipped) if skipped else '')); done += 1
+        else: log('VOICE skin %s: none of skin %s\'s animation data files could be written under the default\'s names (%s)' % (T, S, ', '.join(skipped) or 'none found'))
     return done
 
 def _portrait_name(names, c):

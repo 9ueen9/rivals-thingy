@@ -25,7 +25,7 @@ const LOG_DEFAULT = 188;
 const shown = h => !!h.name && !/^galacta$/i.test(h.name);
 const S = {
   cfg: {}, env: {}, heroes: [], heroData: {}, open: new Set(), hero: null, skin: null, target: '001', sfx: 'same',
-  parts: { child: true, show: true, like: true, soundTable: true, gas: true, anim: true, mvp: true, bg: true, lookState: true, lookRes: true },
+  parts: { child: true, show: true, like: true, soundTable: true, gas: true, anim: true, mvp: true, bg: true, lookState: true, lookRes: true, lookFiles: false },
   checks: [], busy: false, lastResult: null, log: [], buildProblems: [], view: 'plan', pyOk: false, pyError: '',
   nameTouched: false, showUnnamed: false, scanning: false, scanErr: '', logH: LOG_DEFAULT, logTall: false, prevLogH: LOG_DEFAULT
 };
@@ -256,6 +256,7 @@ function planRows() {
   if (gameMode() && S.parts.child) {           // the skin table's animation settings: switch them one by one to find which one changes a skin's walk / abilities in the game
     rows.push({ key: 'lookState', title: 'Walk and jump animations', desc: 'Skin table: state animation data', src: 'MarvelHeroSkinTable/HeroStateAnimData', on: S.parts.lookState !== false, avail: true });
     rows.push({ key: 'lookRes', title: 'Ability animations', desc: 'Skin table: AbilityResTable', src: 'MarvelHeroSkinTable/ResTable', on: S.parts.lookRes !== false, avail: true });
+    rows.push({ key: 'lookFiles', title: 'Animation data files', desc: 'Replaces the default\'s walk / hit / aim sets and ability animation tables with this skin\'s (test)', src: 'AnimationDataAssets, AbilityResTable, GAS_AbilityResTable', on: !!S.parts.lookFiles, avail: true });
   }
   // the 'other skins' step is always on and not changeable, so it is not shown
   return rows;
@@ -593,7 +594,7 @@ async function build() {
   }
   const hd = S.heroData[S.hero], e = sfxSkin(), ei = e ? skinInfo(S.hero, e) : null, ti = isDefaultTarget() ? null : skinInfo(S.hero, S.target);
   const avail = { soundTable: !!ei?.soundTable, gas: !!(hd.hasGasRows && ei?.gas && (isDefaultTarget() || ti?.gas)), anim: !!(hd.animAssets > 0 && ei?.animSounds > 0) };
-  const parts = { child: S.parts.child, show: S.parts.show, like: S.parts.like, mvp: !!S.parts.mvp && gameMode(), bg: !!S.parts.bg && gameMode(), pt: gameMode(), lookState: S.parts.lookState !== false, lookRes: S.parts.lookRes !== false };
+  const parts = { child: S.parts.child, show: S.parts.show, like: S.parts.like, mvp: !!S.parts.mvp && gameMode(), bg: !!S.parts.bg && gameMode(), pt: gameMode(), lookState: S.parts.lookState !== false, lookRes: S.parts.lookRes !== false, lookFiles: !!S.parts.lookFiles };
   ['soundTable', 'gas', 'anim'].forEach(k => parts[k] = avail[k] ? S.parts[k] : true);   // unavailable parts must not force the custom path
   S.lastResult = null; clearLog(true); switchTab('log'); setBusy(true); showStop(true);
   save({ hero: S.hero, skin: S.skin, target: S.target, sfx: S.sfx, outDir: S.cfg.outDir });

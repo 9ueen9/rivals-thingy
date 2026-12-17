@@ -170,6 +170,7 @@ def cmd_mvptable(a):
     if bg: n += mrswap.build_skin_table(a['out'], a['mvpDir'], bg, lines.append)
     vo = [r for r in recs if r.get('voice') or r.get('look')]
     if vo: n += mrswap.build_voice_table(a['out'], a['mvpDir'], vo, lines.append)
+    if vo and a.get('vanilla'): n += mrswap.build_anim_files(a['out'], a['mvpDir'], a['vanilla'], vo, lines.append)       # the default's animation data files, replaced (needs the extracted game files)
     pt = [r for r in recs if r.get('portrait')]
     if pt: n += mrswap.build_item_table(a['out'], a['mvpDir'], pt, lines.append) + mrswap.build_hero_table(a['out'], a['mvpDir'], pt, lines.append)
     return {'ok': n > 0, 'edits': n, 'log': lines}

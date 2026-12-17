@@ -269,6 +269,37 @@ pub fn ensure_cues(ctx: &Ctx) -> R<()> {
     let mut st2 = cache.read_stamp().unwrap_or(st); set(&mut st2, "cues", V::Int(CUES_VERSION)); cache.write_stamp(&st2);
     Ok(())
 }
+/// The data files the game finds by a skin's id - <skin>/AnimationDataAssets/*, <skin>_AbilityResTable and the MarvelGAS plugin's <skin>_GAS_AbilityResTable - of every skin of every hero
+/// (a few thousand small files, read once). Only read when Skin Swap's "Animation data files" switch is used.
+const ANIMDATA_VERSION: i64 = 1;
+pub fn anim_data_wanted(rel: &str) -> bool {
+    let segs: Vec<&str> = rel.split('/').collect(); if !is_ext(rel, &["uasset", "uexp"]) { return false; }
+    let digits = |s: &str, n: usize| s.len() == n && s.bytes().all(|c| c.is_ascii_digit());
+    // Marvel/Content/Marvel/Characters/<4>/<7>/AnimationDataAssets/<anything>
+    if segs.len() >= 8 && segs[0] == "Marvel" && segs[1] == "Content" && segs[2] == "Marvel" && segs[3] == "Characters" && digits(segs[4], 4) && digits(segs[5], 7) && segs[6].eq_ignore_ascii_case("AnimationDataAssets") { return true; }
+    // Marvel/(Content | Plugins/<x>/Content)/Marvel/Characters/<4>/.../<7>_(GAS_)?AbilityResTable.(uasset|uexp)
+    let head = if segs.len() > 2 && segs[1] == "Content" { 2 } else if segs.len() > 4 && segs[1] == "Plugins" && segs[3] == "Content" { 4 } else { return false };
+    if segs[0] != "Marvel" || segs.len() < head + 4 || segs[head] != "Marvel" || segs[head + 1] != "Characters" || !digits(segs[head + 2], 4) { return false; }
+    let leaf = segs[segs.len() - 1]; let stem = leaf.rsplit_once('.').map_or(leaf, |x| x.0);
+    stem.len() > 7 && digits(&stem[..7], 7) && (stem[7..].eq_ignore_ascii_case("_AbilityResTable") || stem[7..].eq_ignore_ascii_case("_GAS_AbilityResTable"))
+}
+pub fn ensure_anim_data(ctx: &Ctx) -> R<usize> {
+    let (cache, emit) = (ctx.cache, ctx.emit);
+    let st = match cache.read_stamp() { Some(s) if s.get("base").map_or(false, |b| b.truthy()) => s, _ => return Ok(0) };
+    if matches!(st.get("animdata"), Some(V::Int(i)) if *i == ANIMDATA_VERSION) { return Ok(0); }
+    let containers = list_containers(&ctx.game_root, false);
+    if Some(signature(&containers).as_str()) != st.get("sig").and_then(|x| x.str()) { log(emit, "Animation data files: not read - the game files changed since the last scan (press Rescan in Skin Swap)", "warn"); return Ok(0); }
+    log(emit, "Reading the animation data files of every skin (walk / hit / aim sets, ability animation tables) from the game...", "");
+    let stage = cache.dir.parent().unwrap_or(Path::new(".")).join("stagea"); let _ = fs::remove_dir_all(&stage);
+    let r = extract_pass(ctx.cli, &containers, &stage, &["/AnimationDataAssets/", "_AbilityResTable"], emit, ctx.cancelled, "Animation data", ctx.jobs);
+    if r.cancelled { let _ = fs::remove_dir_all(&stage); return Err("Cancelled.".into()); }
+    let mut fl = vec![]; walk_files(&stage, &mut fl); let mut n = 0;
+    for f in fl { let rel = norm(&f.strip_prefix(&stage).unwrap().to_string_lossy()); if !anim_data_wanted(&rel) { continue; } let dest = cache.dir.join(&rel); if let Some(d) = dest.parent() { let _ = fs::create_dir_all(d); } if fs::rename(&f, &dest).is_ok() && rel.to_ascii_lowercase().ends_with(".uasset") { n += 1; } }
+    let _ = fs::remove_dir_all(&stage);
+    log(emit, &format!("Animation data files read: {n} asset(s)"), "dim");
+    let mut st2 = cache.read_stamp().unwrap_or(st); set(&mut st2, "animdata", V::Int(ANIMDATA_VERSION)); cache.write_stamp(&st2);
+    Ok(n)
+}
 pub fn ensure_hero_anims(ctx: &Ctx, ch: &str) -> R<bool> {
     let (cache, emit) = (ctx.cache, ctx.emit);
     let mut st = match cache.read_stamp() { Some(s) if s.get("base").map_or(false, |b| b.truthy()) => s, _ => return Err("Scan the game first.".into()) };
@@ -290,4 +321,16 @@ pub fn ensure_hero_anims(ctx: &Ctx, ch: &str) -> R<bool> {
     log(emit, &format!("Hero {ch}: {} animation/weapon file(s) read in {}s - kept the {} with sounds ({} MB not stored)", r.extracted, to_fixed(t0.elapsed().as_millis() as f64 / 1000.0, 1), k.0, to_fixed(k.2 as f64 / 1048576.0, 0)), if r.extracted > 0 { "ok" } else { "warn" });
     let mut h = st.get("heroes").cloned().unwrap_or(V::Obj(vec![])); set(&mut h, ch, V::Bool(true)); set(&mut st, "heroes", h); cache.write_stamp(&st);
     Ok(true)
+}
+
+#[cfg(test)]
+mod anim_data_tests {
+    use super::anim_data_wanted;
+    #[test]
+    fn animation_data_files_are_picked_like_the_js_side() {
+        for r in ["Marvel/Content/Marvel/Characters/1016/1016502/AnimationDataAssets/1016502_HeroStateAnimData.uasset", "Marvel/Content/Marvel/Characters/1016/1016502/AnimationDataAssets/1016502_HeroStateAnimData.uexp",
+            "Marvel/Content/Marvel/Characters/1016/1016502/1016502_AbilityResTable.uasset", "Marvel/Plugins/MarvelGAS/Content/Marvel/Characters/1016/1016001/1016502_GAS_AbilityResTable.uexp", "Marvel/Plugins/MarvelGAS/Content/Marvel/Characters/1016/1016502/1016502_GAS_AbilityResTable.uasset"] { assert!(anim_data_wanted(r), "{r}"); }
+        for r in ["Marvel/Content/Marvel/Characters/1016/1016502/Animations/1016502_AS_Walk.uasset", "Marvel/Content/Marvel/Characters/Common/AnimationDataAssets/x.uasset", "Marvel/Content/Marvel/Characters/1016/1016502/1016502_AbilityResTable.ubulk",
+            "Marvel/Content/Marvel/Characters/1016/1016502/1016502_AbilityResTableX.uasset", "Marvel/Content/Marvel/Data/DataTable/MarvelHeroSkinTable.uasset", "Marvel/Plugins/MarvelGAS/Content/Marvel/Characters/1016/1016502/1016502_GAS_SoundTable.uasset"] { assert!(!anim_data_wanted(r), "{r}"); }
+    }
 }

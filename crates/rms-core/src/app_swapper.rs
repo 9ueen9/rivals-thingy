@@ -207,8 +207,17 @@ fn sync_mvp_table(app: &App, cli: &Cli, cancelled: &(dyn Fn() -> bool + Sync), f
             if !sig.is_empty() { let _ = fs::remove_dir_all(&cdir); if copy_tree(&tdir, &cdir.join("t")).is_ok() { app.write_json(&cdir.join("stamp.json"), &V::obj_of(vec![("sig", V::s(&sig))])); } }   // the cache is only a speed-up
         }
         let recs: Vec<V> = keep.iter().map(|r| V::obj_of(vec![("char", V::s(&sget(r, "char"))), ("skin", V::s(&sget(r, "skin"))), ("target", V::s(&sget(r, "target"))), ("sources", r.get("chain").cloned().unwrap_or(V::Null)),
-            ("mvp", V::Bool(!matches!(r.get("mvp"), Some(V::Bool(false))))), ("bg", V::Bool(flag(r, "bg"))), ("portrait", V::Bool(flag(r, "pt"))), ("voice", V::s(&sget(r, "voice"))), ("look", V::Bool(flag(r, "look"))), ("lookState", V::Bool(!matches!(r.get("lookState"), Some(V::Bool(false))))), ("lookRes", V::Bool(!matches!(r.get("lookRes"), Some(V::Bool(false))))), ("have", r.get("have").cloned().unwrap_or(V::Arr(vec![])))])).collect();
-        let res = request(app, "mvptable", &V::obj_of(vec![("out", V::s(&out.to_string_lossy())), ("mvpDir", V::s(&tdir.to_string_lossy())), ("records", V::Arr(recs))]))?;
+            ("mvp", V::Bool(!matches!(r.get("mvp"), Some(V::Bool(false))))), ("bg", V::Bool(flag(r, "bg"))), ("portrait", V::Bool(flag(r, "pt"))), ("voice", V::s(&sget(r, "voice"))), ("look", V::Bool(flag(r, "look"))), ("lookState", V::Bool(!matches!(r.get("lookState"), Some(V::Bool(false))))), ("lookRes", V::Bool(!matches!(r.get("lookRes"), Some(V::Bool(false))))), ("lookFiles", V::Bool(flag(r, "lookFiles"))), ("have", r.get("have").cloned().unwrap_or(V::Arr(vec![])))])).collect();
+        let mut vanilla = String::new();                  // the game files the animation data switch reads (read once, only when a swap uses it)
+        if keep.iter().any(|r| flag(r, "look") && flag(r, "lookFiles")) {
+            let c = cache(app);
+            match app.require_game().and_then(|e| app.serial(|| x::ensure_anim_data(&x::Ctx { cli, game_root: sget(&e, "gameRoot"), cache: &c, emit: &emit_ev(app), cancelled, force: false, jobs: app.jobs() }))) {
+                Ok(_) => vanilla = c.dir.to_string_lossy().to_string(),
+                Err(e) if e.contains("Cancelled") => return Err(e),
+                Err(e) => log(app, &format!("Animation data files: could not be read from the game ({e})"), "warn"),
+            }
+        }
+        let res = request(app, "mvptable", &V::obj_of(vec![("out", V::s(&out.to_string_lossy())), ("mvpDir", V::s(&tdir.to_string_lossy())), ("vanilla", V::s(&vanilla)), ("records", V::Arr(recs))]))?;
         let mut others: std::collections::BTreeSet<String> = Default::default();
         for l in res.get("log").map(|l| l.arr().to_vec()).unwrap_or_default() {
             let l = l.str().unwrap_or("").to_string(); let lv = if l.contains("left unchanged") { "warn" } else { "dim" };
@@ -382,7 +391,7 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
     if r_ok && want_install && installed && res_ok {   // this hero's MVP scene choice goes into the one shared MVP table mod
         let had = mvp_records(app).iter().any(|x| sget(x, "char") == ch && or_def(sget(x, "target"), "001") == target);
         set_mvp_record(app, match &mvp_chain {
-            Some(chain) => MvpRec::Set(V::obj_of(vec![("char", V::s(&ch)), ("skin", V::s(&new_skin)), ("target", V::s(&target)), ("chain", V::strs(chain)), ("name", V::s(&res_name)), ("mvp", V::Bool(want_mvp)), ("bg", V::Bool(want_bg)), ("pt", V::Bool(want_pt)), ("look", V::Bool(want_look)), ("lookState", V::Bool(!off("lookState"))), ("lookRes", V::Bool(!off("lookRes"))),
+            Some(chain) => MvpRec::Set(V::obj_of(vec![("char", V::s(&ch)), ("skin", V::s(&new_skin)), ("target", V::s(&target)), ("chain", V::strs(chain)), ("name", V::s(&res_name)), ("mvp", V::Bool(want_mvp)), ("bg", V::Bool(want_bg)), ("pt", V::Bool(want_pt)), ("look", V::Bool(want_look)), ("lookState", V::Bool(!off("lookState"))), ("lookRes", V::Bool(!off("lookRes"))), ("lookFiles", V::Bool(matches!(parts.get("lookFiles"), Some(V::Bool(true))))),
                 ("voice", V::s(if d3(&want_voice) && want_voice != target { &want_voice } else { "" })), ("have", V::Arr(vec![]))])),
             None => MvpRec::Clear { ch: ch.clone(), target: target.clone(), name: res_name.clone() },
         });
