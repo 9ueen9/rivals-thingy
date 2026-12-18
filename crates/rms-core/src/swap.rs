@@ -361,12 +361,26 @@ fn tag_counts(files: &[String]) -> (BTreeMap<i32, usize>, usize, usize) {
 }
 fn pyrepr_tags(t: &BTreeMap<i32, usize>) -> String { format!("{{{}}}", t.iter().map(|(k, v)| format!("{k}: {v}")).collect::<Vec<_>>().join(", ")) }
 
+/// what the log needs to show where a hero's breathing comes from: per skin folder, the sound events with 'breath' in their name that its animation assets refer to
+fn breath_report(vanilla: &str, ch: &str, folders: &[String], log: Log) {
+    for f3 in folders {
+        let mut hits: Vec<String> = vec![];
+        for f in find_skin_sound_assets(vanilla, ch, f3) {
+            let Ok(h) = Pkg::parse(Path::new(&f)) else { continue };
+            let mut nm: Vec<&String> = h.names.iter().filter(|n| n.to_lowercase().contains("breath") && !n.starts_with('/') && !n.starts_with("AN_")).collect(); nm.sort();
+            if !nm.is_empty() { hits.push(format!("{}: {}", &base(&f)[..base(&f).len() - 7], nm.iter().take(4).map(|x| x.as_str()).collect::<Vec<_>>().join(", "))); }
+        }
+        if !hits.is_empty() { log(&format!("SFX breath events in the animations of skin {ch}{f3}: {}{}", hits.iter().take(6).cloned().collect::<Vec<_>>().join("; "), if hits.len() > 6 { format!("; +{} more file(s)", hits.len() - 6) } else { String::new() })); }
+    }
+}
+
 /// The skin whose sounds are used can have animations of its own (Lady Loki's costume, 1016502: her melee, walk... - the animation data files of the swap make the default play them). Their sound notifies
 /// carry skin tags just like the default's: the default's own (male) ones are tagged 1, the costume's 5xx / 00x. So they get the same treatment as the default's animations: tag 1 parked, the costume's made 1.
 /// Written under the costume's own folder. `used_tag` = what anim_tag found for the skin. -> number of files written
 pub fn swap_costume_sounds(a: &Args, ch: &str, sfx: &str, used_tag: i32, log: Log) -> Res<usize> {
     let tag: i32 = sfx.parse().map_err(|_| format!("ValueError: invalid literal for int() with base 10: '{sfx}'"))?;
     let tgt = a.tgt(); let tgt_tag = if tgt == "001" { 1 } else { tgt.parse().map_err(|_| "ValueError".to_string())? };
+    { let mut bf: Vec<String> = vec!["001".to_string()]; for x in [format!("{tag:03}"), format!("{used_tag:03}")] { if !bf.contains(&x) { bf.push(x); } } breath_report(&a.vanilla, ch, &bf, log); }
     let mut written = 0; let mut folders: Vec<String> = vec![format!("{tag:03}")]; let u3 = format!("{used_tag:03}"); if !folders.contains(&u3) { folders.push(u3); }
     for f3 in folders {
         if f3 == tgt { continue; }

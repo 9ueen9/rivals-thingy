@@ -17,12 +17,13 @@ def asset(root, pkg_root, skin, folder, leaf, folder_in_pkg=None):
 for sk in ('001', '502'):
     for leaf in ('HeroStateAnimData', 'HitAnimData'): asset(G, '/Game/Marvel/Characters', sk, 'AnimationDataAssets', leaf)
     asset(G, '/Game/Marvel/Characters', sk, '', 'AbilityResTable'); asset(P, GPK, sk, '', 'GAS_AbilityResTable')
+asset(P, GPK, '506', '', 'GAS_AbilityResTable')                                                       # 506 (a skin made on Lady Loki's costume) has just this one of its own
 asset(G, '/Game/Marvel/Characters', '502', 'AnimationDataAssets', 'AimOffsetAnimData_101641')           # the default has no counterpart of this one
 
 def skin(item, voice):
     return {'kind': 'struct', 'name': 'Spec', 'fields': [{'name': 'SkinItemID', 'value': {'kind': 'str', 'value': item}, 'span': [0, 0]},
             {'name': 'VoiceTable', 'value': {'kind': 'soft_object', 'path': '/G/%s_HeroVoice.%s_HeroVoice' % (voice, voice)}, 'span': [0, 20]}]}
-row = {'name': CH, 'fields': [{'name': 'SkinSpecs', 'value': {'kind': 'array', 'items': [skin('1016001', '1016001'), skin('1016002', '1016502'), skin('1016004', '1016502'), skin('1016502', '1016502')]}, 'span': [0, 0]}]}
+row = {'name': CH, 'fields': [{'name': 'SkinSpecs', 'value': {'kind': 'array', 'items': [skin('1016001', '1016001'), skin('1016002', '1016502'), skin('1016004', '1016502'), skin('1016502', '1016502'), skin('1016504', '1016502'), skin('1016506', '1016502')]}, 'span': [0, 0]}]}
 json.dump({'names': [], 'exports': [{'serial_offset': 0, 'serial_size': 0, 'data_table': {'rows': [row]}}]}, open(os.path.join(d, 'MarvelHeroSkinTable.json'), 'w'))
 
 def run(tag, rec):
@@ -44,6 +45,11 @@ o, n, lg = run('o2', dict(base, lookFiles=False)); assert n == 0 and not os.path
 o, n, lg = run('o3', dict(base, look=False)); assert n == 0 and not os.path.exists(o)
 o, n, lg = run('o4', dict(base, skin='002', sources=None)); assert n == 1 and any('skin 1016502' in x for x in lg), lg      # 002's own folder has none: its voice's costume (502) has
 o, n, lg = run('o5', dict(base, skin='502', sources=None)); assert n == 1, lg
+o, n, lg = run('o8', dict(base, skin='506', sources=['506', '504']))                                                      # file by file: its own GAS table, the costume's (502) for the rest
+assert n == 1 and lg == ['VOICE skin 1016001 now has the animation data files of skin 1016506 (GAS_AbilityResTable) and of skin 1016502 (HeroStateAnimData, HitAnimData, AbilityResTable); not in the default skin, left out: AimOffsetAnimData_101641'], lg
+bg, hg = M.parse(os.path.join(o, *P, CH, CH + '001', CH + '001_GAS_AbilityResTable.uasset')); assert '1016506_GAS_AbilityResTable' not in set(hg['names']) and '1016001_GAS_AbilityResTable' in set(hg['names'])
+assert open(os.path.join(o, *P, CH, CH + '001', CH + '001_GAS_AbilityResTable.uexp'), 'rb').read() == open(os.path.join(van, *P, CH, CH + '506', CH + '506_GAS_AbilityResTable.uexp'), 'rb').read(), 'the GAS table is 506\'s'
+assert os.path.exists(os.path.join(o, *G, CH, CH + '001', CH + '001_AbilityResTable.uasset')), 'the rest is the costume\'s'
 o, n, lg = run('o6', dict(base, skin='001', sources=None)); assert n == 0 and any('neither' in x for x in lg), lg
 o, n, lg = run('o7', dict(base, char='1020')); assert n == 0 and any('no animation data files' in x for x in lg), lg
 print('anim files ok')

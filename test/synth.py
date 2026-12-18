@@ -59,10 +59,10 @@ def snd_table(char, skin):
     names = [pkg, S + '_SoundTable', 'sfx_%s_hit' % S, 'sfx_%s_fire' % S]
     return build_uasset(pkg, names, [], [dict(cls=0, name=1)], seed=int(S) % 7919), b'UEXPSND' + S.encode() + b'\0' * 16
 
-def anim_asset(char, name, tags):
+def anim_asset(char, name, tags, extra=()):
     """default-skin animation asset holding sound notifies tagged with the given skin numbers"""
     pkg = '/Game/Marvel/Characters/%s/%s001/Animations/%s' % (char, char, name)
-    names = [pkg, name, '/Script/CoreUObject', 'Package', 'Class', 'AN_AkEvent', '/Script/Wwise']
+    names = [pkg, name, '/Script/CoreUObject', 'Package', 'Class', 'AN_AkEvent', '/Script/Wwise'] + list(extra)
     imps = [dict(cp=2, cn=3, outer=0, on=6), dict(cp=2, cn=4, outer=-1, on=5)]
     exps = [dict(cls=-2, name=1)] + [dict(cls=-2, name=5, sup=0, outer=0) for _ in tags]
     # all notifies share the class import -2; give each export its own object id via name index 5 (AN_AkEvent)

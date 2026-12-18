@@ -460,6 +460,16 @@ def tag_counts(files):
             else: tags[r['tag']] = tags.get(r['tag'], 0) + 1
     return tags, unres, held
 
+def breath_report(vanilla, char, folders, log):
+    """what the log needs to show where a hero's breathing comes from: per skin folder, the sound events with 'breath' in their name that its animation assets refer to (a male and a female one in the same file = both are played unless their tags tell them apart)"""
+    for F in folders:
+        hits = []
+        for f in find_sound_assets(vanilla, char, F):
+            try: nm = sorted(n for n in parse(f)[1]['names'] if re.search('(?i)breath', n) and not n.startswith('/') and not n.startswith('AN_'))
+            except Exception: continue
+            if nm: hits.append('%s: %s' % (os.path.basename(f)[:-7], ', '.join(nm[:4])))
+        if hits: log('SFX breath events in the animations of skin %s%s: %s%s' % (char, F, '; '.join(hits[:6]), '; +%d more file(s)' % (len(hits) - 6) if len(hits) > 6 else ''))
+
 def swap_costume_sounds(a, char, sfx, log):
     """The skin whose sounds are used can have animations of its own (Lady Loki's costume, 1016502: her melee, walk... - the animation data files of the swap make the default play them). Their sound notifies
     carry skin tags just like the default's: the default's own (male) ones are tagged 1, the costume's 5xx / 00x. So they get the same treatment as the default's animations: tag 1 parked, the costume's made 1.
@@ -467,6 +477,7 @@ def swap_costume_sounds(a, char, sfx, log):
     tag = int(sfx); tgt = getattr(a, 'target', None) or '001'; tgt_tag = 1 if tgt == '001' else int(tgt)
     use = anim_tag(sound_info(a.vanilla, char), tag) or tag
     written = 0
+    breath_report(a.vanilla, char, list(dict.fromkeys(['001', '%03d' % tag, '%03d' % use])), log)
     for F in dict.fromkeys(['%03d' % tag, '%03d' % use]):
         if F == tgt: continue
         files = find_sound_assets(a.vanilla, char, F)
@@ -1229,7 +1240,7 @@ def anim_data_files(vanilla, char, skin):
 
 def build_anim_files(out, tdir, vanilla, records, log=print):
     """For a record with look + lookFiles: the default's animation data files (see anim_data_files) are written again with the content of the chosen skin's - or, when it has none of its own,
-    its costume's (the skin its voice belongs to: Loki 004 -> 502) - under the default's names, so whatever the game finds by the default's id is the costume's. Anything these files point at
+    its costume's (the skin its voice belongs to: Loki 004 -> 502), file by file: the chosen skin's own where it has one (506 has just a GAS table), else the costume's - under the default's names, so whatever the game finds by the default's id is the costume's. Anything these files point at
     (the animations themselves) stays where it is. A file the default has no counterpart of is skipped. Returns the number of records that got files."""
     js = os.path.join(tdir, 'MarvelHeroSkinTable.json'); recs = [r for r in records if r.get('look') and r.get('lookFiles')]
     if not recs or not vanilla: return 0
@@ -1239,16 +1250,19 @@ def build_anim_files(out, tdir, vanilla, records, log=print):
     for r in recs:
         char = r['char']; T = char + r['target']; dflt = anim_data_files(vanilla, char, r['target'])
         if not dflt: log('VOICE skin %s has no animation data files in your folder - they could not be replaced (press Rescan in Skin Swap)' % T); continue
-        src = None
+        srcs = []
         for c in dict.fromkeys(_costumes(row, char, r.get('sources') or [r['skin']])):
             if c == r['target']: continue
             f = anim_data_files(vanilla, char, c)
-            if f: src = (c, f); break
-        if not src: log('VOICE skin %s: neither skin %s nor its costume has animation data files of its own in your folder - nothing replaced' % (T, char + r['skin'])); continue
-        C, cf = src; S = char + C; wrote, skipped = [], []
-        for key in sorted(cf):
-            if key not in dflt: skipped.append(os.path.basename(cf[key])[:-7].replace(S + '_', '')); continue
-            sp, dp = cf[key], dflt[key]
+            if f: srcs.append((c, f))
+        if not srcs: log('VOICE skin %s: neither skin %s nor its costume has animation data files of its own in your folder - nothing replaced' % (T, char + r['skin'])); continue
+        pick = {}                                                                                  # per file: the first skin that has it - the chosen skin's own (Loki 506: just its GAS table), else its costume's (502: the rest)
+        for c, f in srcs:
+            for key, pth in f.items(): pick.setdefault(key, (c, pth))
+        wrote, skipped = {}, []
+        for key in sorted(pick):
+            C, sp = pick[key]; S = char + C; dp = dflt.get(key)
+            if dp is None: skipped.append(os.path.basename(sp)[:-7].replace(S + '_', '')); continue
             try:
                 dh = parse(dp)[1]; sh = parse(sp)[1]; opk, npk = sh['pkgname'], dh['pkgname']; ob, nb = os.path.basename(sp)[:-7], os.path.basename(dp)[:-7]
                 def f(n, opk=opk, npk=npk, ob=ob, nb=nb):
@@ -1258,11 +1272,13 @@ def build_anim_files(out, tdir, vanilla, records, log=print):
                 data = rewrite_asset(sp, f, f)
                 if data is None: skipped.append(ob.replace(S + '_', '')); continue
                 dest = os.path.join(out, os.path.relpath(dp, vanilla)); os.makedirs(os.path.dirname(dest), exist_ok=True)
-                open(dest, 'wb').write(data); shutil.copyfile(sp[:-7] + '.uexp', dest[:-7] + '.uexp'); wrote.append(ob.replace(S + '_', ''))
+                open(dest, 'wb').write(data); shutil.copyfile(sp[:-7] + '.uexp', dest[:-7] + '.uexp'); wrote.setdefault(C, []).append(ob.replace(S + '_', ''))
             except Exception as e: skipped.append('%s (%s)' % (os.path.basename(sp)[:-7].replace(S + '_', ''), str(e)[:60]))
         if wrote:
-            log('VOICE skin %s now has the animation data files of skin %s (%s)%s' % (T, S, ', '.join(wrote), '; not in the default skin, left out: ' + ', '.join(skipped) if skipped else '')); done += 1
-        else: log('VOICE skin %s: none of skin %s\'s animation data files could be written under the default\'s names (%s)' % (T, S, ', '.join(skipped) or 'none found'))
+            groups = [(c, wrote[c]) for c, _ in srcs if c in wrote]
+            log('VOICE skin %s now has the animation data files of skin %s (%s)%s%s' % (T, char + groups[0][0], ', '.join(groups[0][1]), ''.join(' and of skin %s (%s)' % (char + c, ', '.join(w)) for c, w in groups[1:]),
+                '; not in the default skin, left out: ' + ', '.join(skipped) if skipped else '')); done += 1
+        else: log('VOICE skin %s: none of skin %s\'s animation data files could be written under the default\'s names (%s)' % (T, char + srcs[0][0], ', '.join(skipped) or 'none found'))
     return done
 
 def _portrait_name(names, c):

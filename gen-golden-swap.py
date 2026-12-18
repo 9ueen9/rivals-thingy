@@ -96,15 +96,15 @@ def build_variants():
     V['v8'] = d
     # 00x skins WITH a SoundTable: their sounds inside the animations are tagged with the same costume's 5xx number (002 = Lady Loki = 502); 004 has none, so it never borrows 504's
     d = mk('v9'); synth.make_vanilla(d, char='9996', skins=('002', '502', '301', '004', '504'), snd=('002',), anims=False)
-    def anim3(name, tags):
-        ua, _ = synth.anim_asset('9996', name, [1] * len(tags)); u = b'\0' * 16
+    def anim3(name, tags, extra=()):
+        ua, _ = synth.anim_asset('9996', name, [1] * len(tags), extra); u = b'\0' * 16
         for i, a in enumerate(tags): u += struct.pack('<iii', 5, 0, i + 2) + b'\0' * 8 + b'\x80\x03\x01\x80\x03\x01' + (struct.pack('<ii', 7, a) if 1 < a < 100 else struct.pack('<ii', a, 0)) + b'\0' * 12
         return ua, u
     ua, ux = anim3('AS_Walk', [1, 1, 502, 502, 504, 504, 301, 301]); put(d, '9996', ['9996001', 'Animations', 'AS_Walk'], ua, ux)
-    ua, ux = anim3('AS_Melee', [1, 1, 1, 502]); put(d, '9996', ['9996001', 'Animations', 'AS_Melee'], ua, ux)          # default has more entries than the 502 skin: left unchanged
+    ua, ux = anim3('AS_Melee', [1, 1, 1, 502], ('vo_99960_breath_v_play', 'vo_99961_breath_v_play')); put(d, '9996', ['9996001', 'Animations', 'AS_Melee'], ua, ux)          # default has more entries than the 502 skin: left unchanged
     ua, ux = anim3('AS_Mixed', [1, 1, 2, 2, 502, 502]); put(d, '9996', ['9996001', 'Weapons', 'AS_Mixed'], ua, ux)       # a real tag 2 wins over the 5xx one
     # the costume (502) has animations of its own: its sound notifies are tagged 1 (the male default's) and 502 (hers) - they get the same treatment; 002's lobby animations too (tag 2)
-    ua, ux = anim3('AS_Melee', [1, 1, 502, 502]); put(d, '9996', ['9996502', 'Animations', 'AS_Melee'], ua, ux)
+    ua, ux = anim3('AS_Melee', [1, 1, 502, 502], ('vo_99961_breath_v_play',)); put(d, '9996', ['9996502', 'Animations', 'AS_Melee'], ua, ux)
     ua, ux = anim3('AS_Walk', [1, 502]); put(d, '9996', ['9996502', 'Animations', 'Sub', 'AS_Walk'], ua, ux)
     ua, ux = anim3('AS_Guard', [1, 1, 1, 502]); put(d, '9996', ['9996502', 'Weapons', 'AS_Guard'], ua, ux)               # more default entries than hers: left unchanged
     ua, ux = anim3('AS_Plain', [1, 1]); put(d, '9996', ['9996502', 'Animations', 'AS_Plain'], ua, ux)                       # nothing of hers in it: not written

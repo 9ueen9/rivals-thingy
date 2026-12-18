@@ -294,16 +294,19 @@ pub fn build_anim_files(out: &str, dir: &str, vanilla: &str, records: &[Record],
         let t_id = format!("{}{}", r.ch, r.target); let dflt = anim_data_files(vanilla, &r.ch, &r.target);
         if dflt.is_empty() { log(&format!("VOICE skin {t_id} has no animation data files in your folder - they could not be replaced (press Rescan in Skin Swap)")); continue; }
         let sks: Vec<String> = match &r.sources { Some(s) if !s.is_empty() => s.clone(), _ => vec![r.skin.clone()] };
-        let mut seen: Vec<String> = vec![]; let mut src: Option<(String, BTreeMap<(usize, String), String>)> = None;
+        let mut seen: Vec<String> = vec![]; let mut srcs: Vec<(String, BTreeMap<(usize, String), String>)> = vec![];
         for c in costumes(&row, &r.ch, &sks) {
             if seen.contains(&c) { continue; } seen.push(c.clone());
             if c == r.target { continue; }
-            let f = anim_data_files(vanilla, &r.ch, &c); if !f.is_empty() { src = Some((c, f)); break; }
+            let f = anim_data_files(vanilla, &r.ch, &c); if !f.is_empty() { srcs.push((c, f)); }
         }
-        let Some((c, cf)) = src else { log(&format!("VOICE skin {t_id}: neither skin {}{} nor its costume has animation data files of its own in your folder - nothing replaced", r.ch, r.skin)); continue };
-        let s_id = format!("{}{}", r.ch, c); let (mut wrote, mut skipped): (Vec<String>, Vec<String>) = (vec![], vec![]);
-        for (key, sp) in &cf {
-            let short = |n: &str| n.replacen(&format!("{s_id}_"), "", 1);
+        if srcs.is_empty() { log(&format!("VOICE skin {t_id}: neither skin {}{} nor its costume has animation data files of its own in your folder - nothing replaced", r.ch, r.skin)); continue; }
+        // per file: the first skin that has it - the chosen skin's own (Loki 506: just its GAS table), else its costume's (502: the rest)
+        let mut pick: BTreeMap<(usize, String), (String, String)> = BTreeMap::new();
+        for (c, f) in &srcs { for (key, pth) in f { pick.entry(key.clone()).or_insert((c.clone(), pth.clone())); } }
+        let mut wrote: Vec<(String, Vec<String>)> = vec![]; let mut skipped: Vec<String> = vec![];
+        for (key, (c, sp)) in &pick {
+            let s_id = format!("{}{}", r.ch, c); let short = |n: &str| n.replacen(&format!("{s_id}_"), "", 1);
             let leaf = base(sp)[..base(sp).len() - 7].to_string();
             let Some(dp) = dflt.get(key) else { skipped.push(short(&leaf)); continue };
             let res: Res<bool> = (|| {
@@ -319,11 +322,17 @@ pub fn build_anim_files(out: &str, dir: &str, vanilla: &str, records: &[Record],
                 if let Some(d) = dest.parent() { mkdirs(d)?; }
                 wr(&dest, &data)?; cp(&with_ext(sp, ".uexp"), &with_ext(&dest.to_string_lossy(), ".uexp"))?; Ok(true)
             })();
-            match res { Ok(true) => wrote.push(short(&leaf)), Ok(false) => skipped.push(short(&leaf)), Err(e) => skipped.push(format!("{} ({})", short(&leaf), e.chars().take(60).collect::<String>())) }
+            match res {
+                Ok(true) => { match wrote.iter_mut().find(|w| &w.0 == c) { Some(w) => w.1.push(short(&leaf)), None => wrote.push((c.clone(), vec![short(&leaf)])) } }
+                Ok(false) => skipped.push(short(&leaf)),
+                Err(e) => skipped.push(format!("{} ({})", short(&leaf), e.chars().take(60).collect::<String>())),
+            }
         }
         if !wrote.is_empty() {
-            log(&format!("VOICE skin {t_id} now has the animation data files of skin {s_id} ({}){}", wrote.join(", "), if skipped.is_empty() { String::new() } else { format!("; not in the default skin, left out: {}", skipped.join(", ")) })); done += 1;
-        } else { log(&format!("VOICE skin {t_id}: none of skin {s_id}'s animation data files could be written under the default's names ({})", if skipped.is_empty() { "none found".to_string() } else { skipped.join(", ") })); }
+            let groups: Vec<&(String, Vec<String>)> = srcs.iter().filter_map(|(c, _)| wrote.iter().find(|w| &w.0 == c)).collect();
+            let more: String = groups[1..].iter().map(|(c, w)| format!(" and of skin {}{c} ({})", r.ch, w.join(", "))).collect();
+            log(&format!("VOICE skin {t_id} now has the animation data files of skin {}{} ({}){more}{}", r.ch, groups[0].0, groups[0].1.join(", "), if skipped.is_empty() { String::new() } else { format!("; not in the default skin, left out: {}", skipped.join(", ")) })); done += 1;
+        } else { log(&format!("VOICE skin {t_id}: none of skin {}{}'s animation data files could be written under the default's names ({})", r.ch, srcs[0].0, if skipped.is_empty() { "none found".to_string() } else { skipped.join(", ") })); }
     }
     Ok(done)
 }
