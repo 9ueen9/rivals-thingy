@@ -251,6 +251,16 @@ fn prepare_hero(app: &App, ch: &str, cancelled: &(dyn Fn() -> bool + Sync)) -> R
     app.serial(|| x::ensure_hero(&x::Ctx { cli: &cli, game_root: sget(&e, "gameRoot"), cache: &c, emit: &emit, cancelled, force: false, jobs: app.jobs() }, ch)).map(|_| ())
 }
 
+/// the skin whose sounds the swap uses can have animations of its own (its number, and the 5xx number the costumes' sounds are filed under): read them too, the engine retags their sound notifies
+fn prepare_skin_anims(app: &App, ch: &str, skin: &str, cancelled: &(dyn Fn() -> bool + Sync)) -> Result<(), String> {
+    if sget(&app.load_settings(), "source") != "game" { return Ok(()); }
+    let n: i32 = match skin.parse() { Ok(n) => n, Err(_) => return Ok(()) };
+    let mut skins = vec![format!("{n:03}")]; if n > 0 && n < 100 { skins.push(format!("{:03}", n + 500)); }
+    let e = app.require_game()?; let cli = app.make_cli(F)?; let c = cache(app); let emit = emit_ev(app);
+    for sk in skins { app.serial(|| x::ensure_skin_anims(&x::Ctx { cli: &cli, game_root: sget(&e, "gameRoot"), cache: &c, emit: &emit, cancelled, force: false, jobs: app.jobs() }, ch, &sk))?; }
+    Ok(())
+}
+
 fn scan(app: &App, force: bool, fresh: bool) -> Result<V, String> {
     app.acquire(F, "scan")?; app.clear_cancel(F);
     let r = scan_inner(app, force, fresh);
@@ -354,6 +364,10 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
     let game = sget(&s, "source") == "game"; let sfx = or_def(sget(a, "sfx"), "same");
     // the skin whose spoken lines (hero voice, breathing) the swap takes
     let want_voice = if game && sfx != "default" && !off("anim") { if sfx == "same" { new_skin.clone() } else { sfx.clone() } } else { String::new() };
+    if game && sfx != "default" && !off("anim") {
+        let sk = if sfx == "same" { new_skin.clone() } else { sfx.clone() };
+        if d3(&sk) { if let Err(e) = prepare_skin_anims(app, &ch, &sk, &cancelled) { if e.contains("Cancelled") { return Err(e); } log(app, &format!("Skin {ch}{sk}'s own animations: could not be read from the game ({e})"), "warn"); } }
+    }
     let want_look = game && !off("child") && !flag(&parts, "test");   // the skin's hair/cloth collision shapes + accessory sockets (game skin table) follow its model
     let (want_mvp, want_bg, want_pt) = (flag(&parts, "mvp"), flag(&parts, "bg"), flag(&parts, "pt") && target == "001");
     let mut mvp_chain: Option<Vec<String>> = None;   // the MVP scene / Costumes background swap is written later, into the one shared table mod (sync_mvp_table)

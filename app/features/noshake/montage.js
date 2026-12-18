@@ -133,7 +133,7 @@ async function prepareMontages(ctx) {
   const used = new Set();
   for (const p of pkgs) {
     const ua = at(p.path, 'uasset'), ue = at(p.path, 'uexp');
-    const copy = isSkinCopy(p);                                              // another skin's montage (see withSkinCopies): no swapped sound in it, and silent when it does not exist
+    const copy = isSkinCopy(p);                                              // another skin's montage (see withSkinCopies): silent when it does not exist; it carries the swapped sound like the default's (a costume's own animations hold its sounds under the skin tags too)
     if (!ua || !ue) { if (!copy) R.skipped.push({ name: p.name, why: 'not found in the game (moved or removed)' }); continue; }
     let z;
     try { z = ME.zeroCameraCurves(fs.readFileSync(ua), fs.readFileSync(ue), { keepMoves: !!ctx.keepMoves && !(ctx.keepMovesOff || []).includes(p.hero) && !WEAPON_MT.test(p.name) }); }
@@ -150,7 +150,6 @@ async function prepareMontages(ctx) {
     }
     if (z.skipped.length) { R.skipped.push({ name: p.name, why: 'camera curve layout not recognised (' + z.skipped.length + ' curve(s))' }); continue; }
     const uaBuf = fs.readFileSync(ua), ueBuf = fs.readFileSync(ue);
-    if (ctx.soundOnly && copy) continue;                                    // a sound fix leaves another skin's montage as it is
     if (ctx.soundOnly) {                                                   // sound fix / reset: only a montage that has tagged sounds can carry (or still carry) a swapped one - the rest is left in the mod untouched
       let tagged = 0; try { tagged = ME.soundRecords(uaBuf, ueBuf).filter(r => r.tag !== null).length; } catch { tagged = 1; }       // unreadable: make it again rather than leave a swapped sound in it
       if (!tagged) { R.noSound = (R.noSound || 0) + 1; continue; }
@@ -158,7 +157,7 @@ async function prepareMontages(ctx) {
       if (!z.curves.length) { R.none++; continue; }                        // a montage without camera curves: nothing to do
       if (!z.changed) { R.none++; continue; }                              // already zero in the game
     }
-    const buf = z.buf; const sw = copy ? null : swap.get(p.hero);
+    const buf = z.buf; const sw = swap.get(p.hero);
     if (sw) {
       try {
         const sounds = ME.soundRecords(uaBuf, ueBuf).filter(r => r.tag !== null).map(r => ({ cls: r.cls, tag: r.tag, pos: r.pos }));

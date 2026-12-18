@@ -95,7 +95,7 @@ pub fn prepare(o: &Opts) -> Result<Prep, String> {
     let mut used: HashSet<String> = HashSet::new();
     for p in &o.wanted {
         let pl = p.path.replace('\\', "/").to_lowercase();
-        let copy = is_skin_copy(p);                                                // another skin's montage (see with_skin_copies): no swapped sound in it, and silent when it does not exist
+        let copy = is_skin_copy(p);                                                // another skin's montage (see with_skin_copies): silent when it does not exist; it carries the swapped sound like the default's (a costume's own animations hold its sounds under the skin tags too)
         let (Some(ua), Some(ue)) = (found.get(&format!("{pl}.uasset")), found.get(&format!("{pl}.uexp"))) else { if !copy { r.skipped.push((p.name.clone(), "not found in the game (moved or removed)".into())); } continue };
         let (Ok(ua_b), Ok(ue_b)) = (fs::read(ua), fs::read(ue)) else { r.skipped.push((p.name.clone(), "could not be read".into())); continue };
         let keep = o.keep_moves && !o.keep_moves_off.contains(&p.hero) && !weapon_mt(&p.name);
@@ -113,13 +113,12 @@ pub fn prepare(o: &Opts) -> Result<Prep, String> {
             }
         }
         if !z.skipped.is_empty() { r.skipped.push((p.name.clone(), format!("camera curve layout not recognised ({} curve(s))", z.skipped.len()))); continue; }
-        if o.sound_only && copy { continue; }                                      // a sound fix leaves another skin's montage as it is
         if o.sound_only {                                                          // only a montage that has tagged sounds can carry (or still carry) a swapped one
             let tagged = camera::sound_records(&ua_b, &ue_b).map(|s| s.iter().filter(|x| x.tag.is_some()).count()).unwrap_or(1);
             if tagged == 0 { r.no_sound += 1; continue; }
         } else if z.curves.is_empty() || z.changed == 0 { r.none += 1; continue; }
         let mut buf = z.buf.clone();
-        if let Some(sw) = swap.get(p.hero.as_str()).filter(|_| !copy) {
+        if let Some(sw) = swap.get(p.hero.as_str()) {
             match camera::sound_records(&ua_b, &ue_b) {
                 Ok(all) => { let sounds: Vec<camera::SoundRec> = all.into_iter().filter(|x| x.tag.is_some()).collect();
                     if !sounds.is_empty() { let sfx: i32 = sw.sfx.parse().unwrap_or(0); let tgt: i32 = if sw.target == "001" { 1 } else { sw.target.parse().unwrap_or(0) };

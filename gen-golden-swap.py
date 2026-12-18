@@ -103,6 +103,12 @@ def build_variants():
     ua, ux = anim3('AS_Walk', [1, 1, 502, 502, 504, 504, 301, 301]); put(d, '9996', ['9996001', 'Animations', 'AS_Walk'], ua, ux)
     ua, ux = anim3('AS_Melee', [1, 1, 1, 502]); put(d, '9996', ['9996001', 'Animations', 'AS_Melee'], ua, ux)          # default has more entries than the 502 skin: left unchanged
     ua, ux = anim3('AS_Mixed', [1, 1, 2, 2, 502, 502]); put(d, '9996', ['9996001', 'Weapons', 'AS_Mixed'], ua, ux)       # a real tag 2 wins over the 5xx one
+    # the costume (502) has animations of its own: its sound notifies are tagged 1 (the male default's) and 502 (hers) - they get the same treatment; 002's lobby animations too (tag 2)
+    ua, ux = anim3('AS_Melee', [1, 1, 502, 502]); put(d, '9996', ['9996502', 'Animations', 'AS_Melee'], ua, ux)
+    ua, ux = anim3('AS_Walk', [1, 502]); put(d, '9996', ['9996502', 'Animations', 'Sub', 'AS_Walk'], ua, ux)
+    ua, ux = anim3('AS_Guard', [1, 1, 1, 502]); put(d, '9996', ['9996502', 'Weapons', 'AS_Guard'], ua, ux)               # more default entries than hers: left unchanged
+    ua, ux = anim3('AS_Plain', [1, 1]); put(d, '9996', ['9996502', 'Animations', 'AS_Plain'], ua, ux)                       # nothing of hers in it: not written
+    ua, ux = anim3('AS_Show', [1, 2]); put(d, '9996', ['9996002', 'Animations', 'AS_Show'], ua, ux)
     for k in ('Child', 'Show', 'Like'):                                                                                  # 004 is a recolor of 002: its Blueprints derive from 002's (the build log names what both refer to)
         ua, ux = synth.bp_pair('9996', '004', k, parent_skin='002'); put(d, '9996', ['9996004', '9996004_%sBP' % k], ua, ux)
     V['v9'] = d

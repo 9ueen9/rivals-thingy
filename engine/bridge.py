@@ -152,6 +152,7 @@ def cmd_build(a, rid):
                 log("SFX default SoundTable <- skin %s SoundTable" % sfx_eff)
             if want['anim'] and mrswap.anim_tag(mrswap.sound_info(vanilla, char), int(sfx_eff)):
                 mrswap.swap_animation_sounds(ns, char, sfx_eff, log)
+                mrswap.swap_costume_sounds(ns, char, sfx_eff, log)
             if want['gas'] and char in mrswap.GAS_ROWS:
                 mrswap.swap_gas_table(ns, char, sfx_eff, log)
             ok = bool(mrswap.check_output(out, char, log, target)) and ok

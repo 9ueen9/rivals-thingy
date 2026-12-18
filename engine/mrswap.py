@@ -272,9 +272,9 @@ def anim_records(uasset):
         out.append(dict(cls=c, tag=loc[1] if loc else None, upos=loc[0] if loc else None))
     return u, out
 
-def find_sound_assets(vanilla, char):
-    """default skin assets that can hold skin-tagged sounds: everything under <char>001/Animations and <char>001/Weapons"""
-    rx = re.compile(r'(?:^|/)%s/%s001/(?:Animations|Weapons)(?:/|$)' % (char, char)); res = []
+def find_sound_assets(vanilla, char, skin='001'):
+    """assets of a skin (default: the default skin) that can hold skin-tagged sounds: everything under <char><skin>/Animations and <char><skin>/Weapons"""
+    rx = re.compile(r'(?:^|/)%s/%s%s/(?:Animations|Weapons)(?:/|$)' % (char, char, skin)); res = []
     for dp, _, fs in os.walk(vanilla):
         if not rx.search(dp.replace('\\', '/') + '/'): continue
         for f in sorted(fs):
@@ -445,6 +445,52 @@ def swap_animation_sounds(a, char, sfx, log):
     log('SFX %s sound entries parked: %d | skin %s entries made %s\'s: %d' % ('default' if tgt == '001' else 'skin ' + tgt, parked_t, sfx, 'the default' if tgt == '001' else 'skin ' + tgt, prom_t))
     for x in issues[:10]: log('     note: ' + x)
     return written
+
+def tag_counts(files):
+    """({tag: sound entries} over the readable tags, number of entries without a readable tag, files that hold sounds)"""
+    tags = {}; unres = 0; held = 0
+    for f in files:
+        try:
+            if not any(n.startswith('AN_Ak') for n in parse(f)[1]['names']): continue
+            recs = anim_records(f)[1]
+        except Exception: continue
+        held += 1
+        for r in recs:
+            if r['tag'] is None: unres += 1
+            else: tags[r['tag']] = tags.get(r['tag'], 0) + 1
+    return tags, unres, held
+
+def swap_costume_sounds(a, char, sfx, log):
+    """The skin whose sounds are used can have animations of its own (Lady Loki's costume, 1016502: her melee, walk... - the animation data files of the swap make the default play them). Their sound notifies
+    carry skin tags just like the default's: the default's own (male) ones are tagged 1, the costume's 5xx / 00x. So they get the same treatment as the default's animations: tag 1 parked, the costume's made 1.
+    Written under the costume's own folder. -> number of files written"""
+    tag = int(sfx); tgt = getattr(a, 'target', None) or '001'; tgt_tag = 1 if tgt == '001' else int(tgt)
+    use = anim_tag(sound_info(a.vanilla, char), tag) or tag
+    written = 0
+    for F in dict.fromkeys(['%03d' % tag, '%03d' % use]):
+        if F == tgt: continue
+        files = find_sound_assets(a.vanilla, char, F)
+        if not files: continue
+        tags, unres, held = tag_counts(files)
+        if not held: continue
+        log('SFX skin %s%s has animations of its own: %d file(s) with sounds, entries by tag %s%s' % (char, F, held, pyrepr_tags(tags), ', %d without a readable tag' % unres if unres else ''))
+        n = parked_t = prom_t = 0; byfolder = {}; issues = []
+        for f in files:
+            if not any(x.startswith('AN_Ak') for x in parse(f)[1]['names']): continue
+            data, pk, pr, notes, unres_f = retag_asset(f, tag, tgt_tag, use if use != tag else None)
+            issues += ['%s: %s' % (os.path.basename(f)[:-7], x) for x in notes]
+            if not pr: continue
+            norm = f.replace('\\', '/'); i = norm.rfind('/%s/%s%s/' % (char, char, F)); rel = norm[i + 1:].split('/')
+            dest = os.path.join(a.out, 'Marvel', 'Content', 'Marvel', 'Characters', *rel)
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            shutil.copyfile(f, dest); open(dest[:-7] + '.uexp', 'wb').write(data)
+            n += 1; parked_t += pk; prom_t += pr; key = '/'.join(rel[2:-1]) or '(top)'; byfolder[key] = byfolder.get(key, 0) + 1
+        log('SFX skin %s%s animations: %d file(s) changed %s | entries parked: %d, made %s: %d' % (char, F, n, dict(sorted(byfolder.items())), parked_t, 'the default\'s' if tgt == '001' else 'skin %s\'s' % tgt, prom_t))
+        for x in issues[:10]: log('     note: ' + x)
+        written += n
+    return written
+
+def pyrepr_tags(tags): return '{' + ', '.join('%d: %d' % kv for kv in sorted(tags.items())) + '}'
 
 # ---------------------------------------------------------------- from-scratch mode (no template mod needed)
 KINDS = ('Child', 'Show', 'Like')
@@ -749,6 +795,7 @@ def scratch_build(a, log=print):
                 log('SFX default SoundTable <- skin %s SoundTable (its sound events become the default skin\'s)' % sfx if is_default else 'SFX skin %s SoundTable <- skin %s SoundTable (its sound events become skin %s\'s)' % (tgt, sfx, tgt)); did = True
         if anim_tag(sound_info(a.vanilla, char), int(sfx)):
             swap_animation_sounds(a, char, sfx, log); did = True
+            swap_costume_sounds(a, char, sfx, log)
         if char in GAS_ROWS and swap_gas_table(a, char, sfx, log): did = True     # Punisher team-up primary fire
         if not did:
             have = sound_skins(a.vanilla, char, tabs)

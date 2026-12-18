@@ -300,6 +300,29 @@ pub fn ensure_anim_data(ctx: &Ctx) -> R<usize> {
     let mut st2 = cache.read_stamp().unwrap_or(st); set(&mut st2, "animdata", V::Int(ANIMDATA_VERSION)); cache.write_stamp(&st2);
     Ok(n)
 }
+/// Animations + Weapons (sound notifies) of another skin's own folder - the costume whose sounds a swap uses can have animations of its own (Lady Loki: 1016502). Idempotent, once per game version.
+pub fn skin_filters(c: &str, skin: &str) -> Vec<String> { vec![format!("/Characters/{c}/{c}{skin}/Animations/"), format!("/Characters/{c}/{c}{skin}/Weapons/")] }
+pub fn ensure_skin_anims(ctx: &Ctx, ch: &str, skin: &str) -> R<bool> {
+    let (cache, emit) = (ctx.cache, ctx.emit); let key = format!("{ch}{skin}");
+    let mut st = match cache.read_stamp() { Some(s) if s.get("base").map_or(false, |b| b.truthy()) => s, _ => return Ok(false) };
+    if st.get("skinanims").and_then(|h| h.get(&key)).map_or(false, |x| x.truthy()) { return Ok(false); }
+    let containers = list_containers(&ctx.game_root, false);
+    if Some(signature(&containers).as_str()) != st.get("sig").and_then(|x| x.str()) { return Err("The game files changed since the last scan. Press Rescan.".into()); }
+    log(emit, &format!("Reading the animations of skin {key} (its own sound data) from the game..."), "");
+    let t0 = std::time::Instant::now();
+    let stage = cache.dir.parent().unwrap_or(Path::new(".")).join(format!("stage-{key}")); let _ = fs::remove_dir_all(&stage);
+    let hf = skin_filters(ch, skin); let hr: Vec<&str> = hf.iter().map(|s| s.as_str()).collect();
+    let r = extract_pass(ctx.cli, &containers, &stage, &hr, emit, ctx.cancelled, &format!("Skin {key}"), ctx.jobs);
+    if r.cancelled { let _ = fs::remove_dir_all(&stage); return Err("Cancelled.".into()); }
+    if r.failed.len() == containers.len() { return Err(format!("rivals-cli could not read any game container: {}", r.failed[0].1)); }
+    let k = keep_only_sound_assets(&stage);
+    let mut fl = vec![]; walk_files(&stage, &mut fl);
+    for f in fl { let dest = cache.dir.join(f.strip_prefix(&stage).unwrap()); if let Some(d) = dest.parent() { let _ = fs::create_dir_all(d); } let _ = fs::rename(&f, &dest); }
+    let _ = fs::remove_dir_all(&stage);
+    log(emit, &format!("Skin {key}: {} animation/weapon file(s) read in {}s - kept the {} with sounds", r.extracted, to_fixed(t0.elapsed().as_millis() as f64 / 1000.0, 1), k.0), "dim");
+    let mut h = st.get("skinanims").cloned().unwrap_or(V::Obj(vec![])); set(&mut h, &key, V::Bool(true)); set(&mut st, "skinanims", h); cache.write_stamp(&st);
+    Ok(true)
+}
 pub fn ensure_hero_anims(ctx: &Ctx, ch: &str) -> R<bool> {
     let (cache, emit) = (ctx.cache, ctx.emit);
     let mut st = match cache.read_stamp() { Some(s) if s.get("base").map_or(false, |b| b.truthy()) => s, _ => return Err("Scan the game first.".into()) };
