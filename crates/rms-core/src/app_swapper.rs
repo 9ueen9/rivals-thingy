@@ -231,13 +231,13 @@ fn sync_mvp_table(app: &App, cli: &Cli, cancelled: &(dyn Fn() -> bool + Sync), f
         let tab_key = names.join("|"); let prev = mvp_json(app); let edits = res.get("edits").and_then(|x| x.int()).unwrap_or(0);
         if has(&mvp_mod) && sget(&prev, "mod") == mvp_mod && sget(&prev, "tables") == tab_key {      // same tables as before: put the new ones straight into the installed mod (the pack step reads it back before replacing)
             let pk = cli.run(&["mods", "pack", &out.to_string_lossy(), "--into", &mvp_mod], false);
-            if pk.error.is_empty() { mvp_set(app, vec![("mod", V::s(&mvp_mod)), ("tables", V::s(&tab_key))]); log(app, &format!("MVP scene mod {mvp_mod} updated in place ({edits} hero(es), {:.1}s)", t0.elapsed().as_secs_f64()), "ok"); info.ok = true; return Ok(()); }
+            if pk.error.is_empty() { mvp_set(app, vec![("mod", V::s(&mvp_mod)), ("tables", V::s(&tab_key)), ("gameSig", V::s(&sig))]); log(app, &format!("MVP scene mod {mvp_mod} updated in place ({edits} hero(es), {:.1}s)", t0.elapsed().as_secs_f64()), "ok"); info.ok = true; return Ok(()); }
             log(app, &format!("MVP: could not update the mod in place ({}) - rebuilding it", pk.error), "warn");
         }
         let emit = emit_ev(app); let usmap = cli.usmap.lock().unwrap().clone();      // (a guard inside the struct literal would stay locked while the install runs the CLI)
         let inst = install::install_mod(&install::Ctx { cli, src_dir: out.clone(), mod_name: mvp_mod.clone(), keep_backup: false, backup_dir: backup_dir(app, &s), verify: flag(&s, "verify"), usmap, emit: &emit, cancelled, waive_check: false })?;
         info.ok = inst.installed;
-        if inst.installed { mvp_set(app, vec![("mod", V::s(&mvp_mod)), ("tables", V::s(&tab_key))]); }
+        if inst.installed { mvp_set(app, vec![("mod", V::s(&mvp_mod)), ("tables", V::s(&tab_key)), ("gameSig", V::s(&sig))]); }
         if inst.installed { log(app, &format!("MVP scene mod {mvp_mod} installed ({edits} hero(es), {:.1}s)", t0.elapsed().as_secs_f64()), "ok"); } else { log(app, "MVP: the MVP table mod could not be installed", "warn"); }
         Ok(())
     })();
@@ -400,7 +400,7 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
         let cli = cli.as_ref().unwrap(); let emit = emit_ev(app); let usmap = cli.usmap.lock().unwrap().clone();
         let inst = install::install_mod(&install::Ctx { cli, src_dir: PathBuf::from(&r_out), mod_name: name.clone(), keep_backup: flag(&s, "keepBackup"), backup_dir: backup_dir(app, &s), verify: flag(&s, "verify"), usmap, emit: &emit, cancelled: &cancelled, waive_check: false })?;
         installed = inst.installed; res_name = inst.name.clone(); res_ok = inst.ok; verified = inst.to_v().get("verified").cloned().unwrap_or(V::Null); was_cancelled = inst.cancelled;
-        if inst.installed && inst.ok { remember_mod(app, &inst.name, true); }
+        if inst.installed && inst.ok { remember_mod(app, &inst.name, true); stamp_swap(app, &inst.name, &ch); }
     }
     if r_ok && want_install && installed && res_ok {   // this hero's MVP scene choice goes into the one shared MVP table mod
         let had = mvp_records(app).iter().any(|x| sget(x, "char") == ch && or_def(sget(x, "target"), "001") == target);
@@ -432,6 +432,64 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
     let res = V::obj_of(res);
     app.task_emit(F, V::obj_of(vec![("type", V::s("done")), ("result", res.clone())]));
     Ok(res)
+}
+
+// ---------------------------------------------------------------------------------------------------- what a mod was built from (Find broken)
+// `mods check` only proves a mod reads back and its imports resolve - it cannot see that the game was updated after the mod was built (a new skin, a changed Blueprint) and the mod now
+// replaces files with an older layout, which is what crashes the game. So every build records the game files it was built from; Find broken compares them with the game now.
+fn stamps_file(app: &App) -> PathBuf { app.user_dir().join("swap-stamps.json") }
+fn game_sig(app: &App) -> String { app.require_game().ok().map(|e| x::signature(&x::list_containers(&sget(&e, "gameRoot"), true))).unwrap_or_default() }
+/// the hero's files in the saved game extraction: every path and size, and the whole header (names, imports, exports) of every .uasset - a new skin adds files, an update changes headers
+fn hero_digest(app: &App, ch: &str) -> String {
+    let c = cache(app); let mut files: Vec<PathBuf> = vec![];
+    for root in [vec!["Marvel", "Content", "Marvel", "Characters"], crate::swap::GAS_ROOT_PARTS.to_vec()] {
+        let mut d = c.dir.clone(); for x in root { d = d.join(x); } x::walk_files(&d.join(ch), &mut files);
+    }
+    if files.is_empty() { return String::new(); }
+    files.sort(); let mut h = String::new();
+    for f in files { let rel = f.strip_prefix(&c.dir).unwrap_or(&f).to_string_lossy().replace('\\', "/"); let size = fs::metadata(&f).map(|m| m.len()).unwrap_or(0);
+        let part = if rel.ends_with(".uasset") { crate::sha1::sha1_hex(&fs::read(&f).unwrap_or_default()) } else { String::new() }; h.push_str(&format!("{rel}|{size}|{part}\n")); }
+    crate::sha1::sha1_hex(h.as_bytes())
+}
+/// the saved extraction is the game as the app last read it: only then does its digest say anything about the game now
+fn cache_is_current(app: &App, sig: &str) -> bool { !sig.is_empty() && cache(app).read_stamp().map_or(false, |s| sget(&s, "sig") == sig) }
+fn stamp_swap(app: &App, name: &str, ch: &str) {
+    let mut j = app.read_json(&stamps_file(app)); if !matches!(j, V::Obj(_)) { j = V::Obj(vec![]); }
+    let mut mods = j.get("mods").cloned().unwrap_or(V::Obj(vec![]));
+    let digest = if cache_is_current(app, &game_sig(app)) { hero_digest(app, ch) } else { String::new() };
+    set_key(&mut mods, &name.to_lowercase(), V::obj_of(vec![("sig", V::s(&game_sig(app))), ("digest", V::s(&digest)), ("hero", V::s(ch)), ("at", V::Int(now_ms()))]));
+    set_key(&mut j, "mods", mods); app.write_json(&stamps_file(app), &j);
+}
+fn unstamp_swap(app: &App, name: &str) {
+    let mut j = app.read_json(&stamps_file(app)); let Some(V::Obj(m)) = j.get("mods").cloned() else { return };
+    let kept: Vec<(String, V)> = m.into_iter().filter(|(k, _)| *k != name.to_lowercase()).collect(); set_key(&mut j, "mods", V::Obj(kept)); app.write_json(&stamps_file(app), &j);
+}
+fn set_key(v: &mut V, k: &str, val: V) { if let V::Obj(m) = v { if let Some(e) = m.iter_mut().find(|e| e.0 == k) { e.1 = val; } else { m.push((k.to_string(), val)); } } }
+/// the newest modification time among the mod's files, and among the game's own containers (a patch adds or replaces them)
+fn mtime_ms(p: &Path) -> i64 { fs::metadata(p).and_then(|m| m.modified()).ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis() as i64) }
+fn game_newest_ms(app: &App) -> i64 { app.require_game().ok().map_or(0, |e| x::list_containers(&sget(&e, "gameRoot"), true).iter().map(|c| mtime_ms(Path::new(&c.utoc))).max().unwrap_or(0)) }
+/// Why a mod made earlier no longer fits the game, None when it does (or when nothing can be told).
+/// `stamp`: (game signature, hero digest) it was built with; `now_sig`/`now_digest`: the game now (digest only when the saved extraction is current); mod_ms / game_ms: file times, used when there is no stamp
+fn stale_reason(stamp: Option<(&str, &str)>, now_sig: &str, now_digest: Option<&str>, mod_ms: i64, game_ms: i64, what: &str) -> Option<String> {
+    if now_sig.is_empty() { return None; }
+    match stamp {
+        Some((sig, digest)) => {
+            if !digest.is_empty() { if let Some(d) = now_digest { return if d != digest { Some(format!("the game's files of this hero changed after it was built (game update) - {what}")) } else { None }; } }
+            if sig != now_sig { Some(format!("the game was updated after it was built - {what}")) } else { None }
+        }
+        None => if mod_ms > 0 && game_ms > mod_ms { Some(format!("built before the game's last update (this mod has no record of the files it was built from) - {what}")) } else { None },
+    }
+}
+fn mod_newest_ms(app: &App, name: &str) -> i64 { mod_files(app).get(&name.to_ascii_lowercase()).map_or(0, |l| l.iter().map(|f| mtime_ms(&f.0)).max().unwrap_or(0)) }
+fn swap_stale(app: &App, name: &str, hero: &str, now_sig: &str, current: bool, game_ms: i64) -> Option<String> {
+    let st = app.read_json(&stamps_file(app)).get("mods").and_then(|m| m.get(&name.to_lowercase()).cloned());
+    let now_digest = if current && !hero.is_empty() { Some(hero_digest(app, hero)) } else { None }; let now_digest = now_digest.filter(|d| !d.is_empty());
+    stale_reason(st.as_ref().map(|s| (sget(s, "sig"), sget(s, "digest"))).as_ref().map(|(a, b)| (a.as_str(), b.as_str())), now_sig, now_digest.as_deref(), mod_newest_ms(app, name), game_ms, "rebuild it")
+}
+/// the shared table mod (skin / MVP / portrait tables) is a copy of the game's tables: an update that adds a skin leaves it without that skin's rows
+fn table_stale(app: &App, mod_name: &str, now_sig: &str, game_ms: i64) -> Option<String> {
+    let rec = sget(&mvp_json(app), "gameSig");
+    stale_reason(if rec.is_empty() { None } else { Some((rec.as_str(), "")) }, now_sig, None, mod_newest_ms(app, mod_name), game_ms, "it is built again from the saved records")
 }
 
 // ---------------------------------------------------------------------------------------------------- installed Skin Swap mods
@@ -480,14 +538,27 @@ fn check_fail(cli: &Cli, name: &str) -> Option<String> {
 fn mods_broken(app: &App, cli: &Cli, list: &[String]) -> V {
     let names: Vec<&String> = list.iter().take(200).collect(); let n = names.len(); let jobs = app.jobs();
     let why: std::sync::Mutex<Vec<Option<String>>> = std::sync::Mutex::new(vec![None; n]); let done = std::sync::atomic::AtomicUsize::new(0);
-    log(app, &format!("Checking {n} swap mod(s) with rivals-cli (mods check{})...", if jobs > 1 && n > 1 { format!(", {} at a time", jobs.min(n)) } else { String::new() }), "dim");
+    let hero_of: HashMap<String, String> = installed_swaps(app, cli).map(|a| a.arr().iter().map(|m| (sget(m, "name"), sget(m, "hero"))).collect()).unwrap_or_default();
+    let now_sig = game_sig(app); let current = cache_is_current(app, &now_sig); let game_ms = game_newest_ms(app);
+    log(app, &format!("Checking {n} swap mod(s) with rivals-cli (mods check{}) and against the game's current files...", if jobs > 1 && n > 1 { format!(", {} at a time", jobs.min(n)) } else { String::new() }), "dim");
+    if !now_sig.is_empty() && !current { log(app, "The saved game extraction is older than the game - mods are compared by the game's file sizes only. Open the Skin Swap page again (it scans the game) for the exact check.", "warn"); }
     x::pool(jobs, n, &|i| {
-        let w = check_fail(cli, names[i]); let k = done.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1; progress(app, k, n, "Checking");
+        let w = check_fail(cli, names[i]).or_else(|| swap_stale(app, names[i], hero_of.get(names[i].as_str()).map(|s| s.as_str()).unwrap_or(""), &now_sig, current, game_ms));
+        let k = done.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1; progress(app, k, n, "Checking");
         log(app, &match &w { Some(why) => format!("{k}/{n}: {} - BROKEN ({why})", names[i]), None => format!("{k}/{n}: {} - ok", names[i]) }, if w.is_some() { "warn" } else { "dim" }); why.lock().unwrap()[i] = w;
     }, &|| false);
-    let why = why.into_inner().unwrap(); let bad: Vec<V> = names.iter().zip(why).filter_map(|(name, w)| w.map(|w| V::obj_of(vec![("name", V::s(name)), ("why", V::s(&w))]))).collect();
+    let why = why.into_inner().unwrap(); let mut bad: Vec<V> = names.iter().zip(why).filter_map(|(name, w)| w.map(|w| V::obj_of(vec![("name", V::s(name)), ("why", V::s(&w))]))).collect();
+    let mut total = n;
+    let tm = { let t = sget(&mvp_json(app), "mod"); if t.is_empty() { mvp_mod_name(app) } else { t } };
+    if mod_files(app).contains_key(&tm.to_ascii_lowercase()) {                                // the shared table mod has its own card, but it breaks the game the same way
+        total += 1;
+        match check_fail(cli, &tm).or_else(|| table_stale(app, &tm, &now_sig, game_ms)) {
+            Some(w) => { log(app, &format!("table mod {tm} - BROKEN ({w})"), "warn"); bad.push(V::obj_of(vec![("name", V::s(&tm)), ("why", V::s(&w))])); }
+            None => log(app, &format!("table mod {tm} - ok"), "dim"),
+        }
+    }
     progress(app, 0, 0, "");
-    if bad.is_empty() { log(app, &format!("Check done: all {n} swap mod(s) are fine."), "ok"); } else { log(app, &format!("Check done: {} of {n} broken. Press \"Fix {} broken\" to build them again.", bad.len(), bad.len()), "warn"); }
+    if bad.is_empty() { log(app, &format!("Check done: all {total} swap mod(s) are fine."), "ok"); } else { log(app, &format!("Check done: {} of {total} broken. Press \"Fix {} broken\" to build them again.", bad.len(), bad.len()), "warn"); }
     V::obj_of(vec![("bad", V::Arr(bad))])
 }
 /// each broken swap is built again from its name (hero, skin, base skin) with the current settings, then checked
@@ -496,7 +567,9 @@ fn mods_fix(app: &App, cli: &Cli, list: &[String]) -> Result<V, String> {
     let all = installed_swaps(app, cli)?; let by: HashMap<String, V> = all.arr().iter().map(|m| (sget(m, "name"), m.clone())).collect();
     let (mut fixed, mut still) = (vec![], vec![]); let bad = |name: &str, why: &str| V::obj_of(vec![("name", V::s(name)), ("why", V::s(why))]);
     log(app, &format!("Fixing {n} broken swap mod(s): each is built again from its name with your current Skin Swap settings and checked."), "dim");
+    let tm = { let t = sget(&mvp_json(app), "mod"); if t.is_empty() { mvp_mod_name(app) } else { t } };
     for (i, name) in names.iter().enumerate() {
+        if name.eq_ignore_ascii_case(&tm) { continue; }                                          // the shared table mod is rebuilt after the swaps
         progress(app, i, n, &format!("Fixing {name}")); let k = i + 1;
         let m = by.get(name.as_str()).filter(|m| !sget(m, "hero").is_empty() && !sget(m, "skin").is_empty());
         let Some(m) = m else { still.push(bad(name, "its name does not show the hero and skin it was built from")); log(app, &format!("{k}/{n}: {name} - cannot be rebuilt (the name does not show the hero and skin)"), "warn"); continue; };
@@ -514,11 +587,19 @@ fn mods_fix(app: &App, cli: &Cli, list: &[String]) -> Result<V, String> {
             },
         }
     }
+    if let Some(i) = names.iter().position(|nm| nm.eq_ignore_ascii_case(&tm)) {                  // the shared table mod: built again from the saved records and the game's tables as they are now
+        progress(app, i, n, &format!("Fixing {tm}")); log(app, &format!("{}/{n}: {tm} - building the table mod again from the game's current tables...", i + 1), "dim");
+        match sync_mvp_table(app, cli, &|| false, true, None) {
+            Ok(si) if si.ok => { log(app, &format!("{}/{n}: {tm} - fixed", i + 1), "ok"); fixed.push(V::s(&tm)); }
+            Ok(_) => { log(app, &format!("{}/{n}: {tm} - could not be rebuilt (see the log above)", i + 1), "warn"); still.push(bad(&tm, "the table mod could not be rebuilt")); }
+            Err(e) => { log(app, &format!("{}/{n}: {tm} - could not be rebuilt ({e})", i + 1), "err"); still.push(bad(&tm, &e)); }
+        }
+    }
     progress(app, 0, 0, "");
     log(app, &format!("Fix done: {} fixed{}.", fixed.len(), if still.is_empty() { String::new() } else { format!(", {} still broken", still.len()) }), if still.is_empty() { "ok" } else { "warn" });
     Ok(V::obj_of(vec![("fixed", V::Arr(fixed)), ("still", V::Arr(still))]))
 }
-fn forget_mod(app: &App, name: &str) { u::record_swap_sfx(&app.user_dir().join("swap-sfx.json"), u::Rec::RemoveName(name)); set_mvp_record(app, MvpRec::RemoveName(name.to_string())); remember_mod(app, name, false); }
+fn forget_mod(app: &App, name: &str) { u::record_swap_sfx(&app.user_dir().join("swap-sfx.json"), u::Rec::RemoveName(name)); set_mvp_record(app, MvpRec::RemoveName(name.to_string())); remember_mod(app, name, false); unstamp_swap(app, name); }
 /// after mods were removed: the MVP table mod follows the records that are left
 fn after_removal(app: &App, cli: &Cli, n_rec: usize, what: &str) {
     let cancelled = || false;
@@ -614,3 +695,20 @@ pub fn route(app: &App, ch: &str, a: &[V]) -> Option<Result<V, String>> {
 }
 /// nothing runs on start for this page
 pub fn on_start(_app: &Arc<App>) {}
+
+#[cfg(test)]
+mod stale_tests {
+    use super::stale_reason;
+    #[test] fn a_mod_older_than_the_game_update_is_told_apart() {
+        let r = |stamp: Option<(&str, &str)>, now: &str, dg: Option<&str>, m: i64, g: i64| stale_reason(stamp, now, dg, m, g, "rebuild it");
+        assert!(r(Some(("a", "d1")), "b", Some("d1"), 5, 9).is_none(), "the game changed elsewhere, this hero's files are the same");
+        assert!(r(Some(("a", "d1")), "b", Some("d2"), 5, 9).unwrap().contains("files of this hero changed"));
+        assert!(r(Some(("a", "")), "b", None, 5, 9).unwrap().contains("game was updated after it was built"), "no digest: the game's signature decides");
+        assert!(r(Some(("a", "")), "a", None, 5, 9).is_none());
+        assert!(r(Some(("a", "d1")), "b", None, 5, 9).unwrap().contains("game was updated"), "the saved extraction is not current: the signature decides");
+        assert!(r(Some(("a", "d1")), "a", None, 5, 9).is_none());
+        assert!(r(None, "b", None, 5, 9).unwrap().contains("no record of the files it was built from"), "no stamp: file times");
+        assert!(r(None, "b", None, 9, 5).is_none() && r(None, "b", None, 0, 5).is_none());
+        assert!(r(Some(("a", "d1")), "", Some("d2"), 5, 9).is_none() && r(None, "", None, 5, 9).is_none(), "no game folder: nothing can be told");
+    }
+}

@@ -87,7 +87,7 @@ impl GameCache {
 #[derive(Default, Debug)]
 pub struct Pass { pub containers: usize, pub extracted: usize, pub errors: Vec<String>, pub failed: Vec<(String, String)>, pub overwritten: usize, pub cancelled: bool }
 
-fn walk_files(d: &Path, o: &mut Vec<PathBuf>) { let Ok(rd) = fs::read_dir(d) else { return }; for e in rd.flatten() { let p = e.path(); if p.is_dir() { walk_files(&p, o) } else { o.push(p) } } }
+pub fn walk_files(d: &Path, o: &mut Vec<PathBuf>) { let Ok(rd) = fs::read_dir(d) else { return }; for e in rd.flatten() { let p = e.path(); if p.is_dir() { walk_files(&p, o) } else { o.push(p) } } }
 fn mv(a: &Path, b: &Path) { if fs::rename(a, b).is_err() { let _ = fs::copy(a, b); let _ = fs::remove_file(a); } }
 fn is_ext(p: &str, exts: &[&str]) -> bool { let l = p.to_lowercase(); exts.iter().any(|e| l.ends_with(&format!(".{e}"))) }
 

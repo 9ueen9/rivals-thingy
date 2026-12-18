@@ -91,6 +91,17 @@ fn swap_flow() {
     let r = call("swap:mods:broken", "[[\"Hulk_304_9999999_P\"]]"); assert_eq!(r.get("bad").unwrap().arr().len(), 0, "{r:?}");
     std::env::set_var("FAKE_CHECK_FAIL", "1"); let r = call("swap:mods:broken", "[[\"Hulk_304_9999999_P\"]]"); std::env::remove_var("FAKE_CHECK_FAIL"); assert_eq!(r.get("bad").unwrap().arr().len(), 1, "{r:?}");
     assert!(has_log("Checking 1 swap mod(s) with rivals-cli") && has_log("1/1: Hulk_304_9999999_P - BROKEN (") && has_log("Check done: 1 of 1 broken."), "{:?}", logs());
+    // a build records the game files it was built from; when they change afterwards, Find broken says so (mods check alone cannot)
+    let stamps = || j(&fs::read_to_string(user.join("swap-stamps.json")).unwrap_or_else(|_| "{}".into()));
+    assert!(stamps().get("mods").and_then(|m| m.get("test_302_9999999_p")).is_some(), "the build recorded what it was built from: {:?}", stamps());
+    let good = fs::read_to_string(user.join("swap-stamps.json")).unwrap();
+    let old = good.replace(&format!("\"sig\": \"{}\"", st(stamps().get("mods").unwrap().get("test_302_9999999_p").unwrap(), "sig")), "\"sig\": \"old\"");
+    assert!(old != good, "the test needs a game folder: {good}");
+    if old != good {
+        fs::write(user.join("swap-stamps.json"), &old).unwrap(); let r = call("swap:mods:broken", "[[\"Test_302_9999999_P\"]]");
+        assert!(r.get("bad").unwrap().arr().iter().any(|b| st(b, "name") == "Test_302_9999999_P" && st(b, "why").contains("updated after it was built")), "{r:?}\n{:?}", logs());
+        fs::write(user.join("swap-stamps.json"), &good).unwrap();
+    }
     // fix: a name that does not show hero and skin cannot be rebuilt; the others are built again and checked; the progress goes to the log
     let r = call("swap:mods:fix", "[[\"Test_302_9999999_P\",\"Hulk_304_9999999_P\"]]"); assert!(r.get("error").is_none(), "{r:?}\n{:?}", logs());
     assert_eq!(r.get("fixed").unwrap().arr().len() + r.get("still").unwrap().arr().len(), 2, "{r:?}");
@@ -107,6 +118,12 @@ fn swap_flow() {
     let r = call("swap:mods:list", "[]"); assert!(!ms_has(&r, "zMvpScenes_9999999_P"), "the MVP mod has its own card"); let mv = r.get("mvp").unwrap(); assert_eq!(st(mv, "name"), "zMvpScenes_9999999_P"); assert_eq!(mv.get("heroes").unwrap().int(), Some(1));
     // a second sync uses the saved tables and updates the mod in place
     let r = call("swap:mvp:sync", "[]"); assert!(bs(&r, "ok"), "{r:?}"); assert!(has_log("MVP: using the saved game tables"), "{:?}", logs()); assert!(has_log("MVP scene mod zMvpScenes_9999999_P updated in place"), "{:?}", logs());
+    // Find broken also looks at the shared table mod: built from tables of an older game, it leaves a new skin without its rows
+    let mj = j(&fs::read_to_string(user.join("swap-mvp.json")).unwrap()); assert!(!st(&mj, "gameSig").is_empty(), "the table mod recorded the game it was built from: {mj:?}");
+    let r = call("swap:mods:broken", "[[\"Hulk_304_9999999_P\"]]"); assert!(!r.get("bad").unwrap().arr().iter().any(|b| st(b, "name") == "zMvpScenes_9999999_P"), "{r:?}\n{:?}", logs());
+    let txt = fs::read_to_string(user.join("swap-mvp.json")).unwrap(); fs::write(user.join("swap-mvp.json"), txt.replace(&format!("\"gameSig\": \"{}\"", st(&mj, "gameSig")), "\"gameSig\": \"old\"")).unwrap();
+    let r = call("swap:mods:broken", "[[\"Hulk_304_9999999_P\"]]"); assert!(r.get("bad").unwrap().arr().iter().any(|b| st(b, "name") == "zMvpScenes_9999999_P" && st(b, "why").contains("built again from the saved records")), "{r:?}\n{:?}", logs());
+    fs::write(user.join("swap-mvp.json"), txt).unwrap();
     // recheck (the refresh icon): swaps with no record get one; a swap built without MVP and a second swap on a recorded base skin stay out
     app.save_settings(&V::obj_of(vec![("source", V::s("game"))])); let sc = call("swap:scan", "[{}]"); assert!(sc.get("error").is_none(), "{sc:?}\n{:?}", logs());
     for n in ["Hulk_305_on_002_9999999_P", "Hulk_306_9999999_P", "Thor_101_9999999_P"] { fs::create_dir_all(store.join(n)).unwrap(); for e in ["pak", "utoc", "ucas"] { fs::write(mods.join(format!("{n}.{e}")), "x").unwrap(); } }
