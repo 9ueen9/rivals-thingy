@@ -112,7 +112,7 @@ impl Bridge {
                 let data = rewrite_asset(src, &f, None, &mut log)?.ok_or("TypeError: nothing to write")?;
                 write(&out, &ch, &d, &format!("{d}_SoundTable"), &data, src, "")?; log(&format!("SFX default SoundTable <- skin {sfx_eff} SoundTable")); } }
             let t: i32 = sfx_eff.parse().map_err(|_| format!("ValueError: invalid literal for int() with base 10: '{sfx_eff}'"))?;
-            if w_anim { if let Some(u) = anim_tag(&self.eng.sound_info(&vanilla, &ch), t) { swap_animation_sounds(&args, &ch, &sfx_eff, u, &mut log)?; swap_costume_sounds(&args, &ch, &sfx_eff, u, &mut log)?; } }
+            if w_anim { if let Some(u) = anim_tag(&self.eng.sound_info(&vanilla, &ch), t) { swap_animation_sounds(&args, &ch, &sfx_eff, u, &mut log)?; swap_costume_sounds(&args, &ch, &sfx_eff, u, &mut log)?; swap_breath(&args, &ch, &sfx_eff, u, &mut log)?; } }
             if w_gas && gas_rows_of(&ch).is_some() { swap_gas_table(&mut self.eng, &args, &ch, &sfx_eff, &mut log)?; }
             ok = check_output(&out, &ch, &mut log, &target)? && ok;
         }

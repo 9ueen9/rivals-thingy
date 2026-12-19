@@ -501,6 +501,61 @@ def swap_costume_sounds(a, char, sfx, log):
         written += n
     return written
 
+def breath_digit(n, char):
+    """the voice number of a breath event name: 'vo_10161_breath_v_play' of hero 1016 -> '1' (0 = the default skin's own voice); None for any other name"""
+    if n.startswith('/'): return None
+    for d in '0123456789':
+        if ('vo_%s%s_breath' % (char, d)) in n: return d
+    return None
+
+def swap_breath(a, char, sfx, log):
+    """The breathing of a hero's melee / jump / landing is an AN_AkEventBreath that names its sound event directly (vo_<hero>0_breath_v_play = the default's voice; a second voice, e.g. Lady Loki's, is vo_<hero>1_...).
+    The skin tags only choose between notifies; a notify that names the default's event and has no second one next to it stays the default's voice, whoever speaks. So in the animations the swapped default plays
+    (its own and the costume's) the default's breath event names become the chosen skin's - only where that name is really used by this hero's files. -> number of files written"""
+    tgt = getattr(a, 'target', None) or '001'
+    if tgt != '001': return 0
+    tag = int(sfx); use = anim_tag(sound_info(a.vanilla, char), tag) or tag
+    folders = list(dict.fromkeys(['001', '%03d' % tag, '%03d' % use])); files = {}; names_of = {}; digits = {}; known = set()
+    for F in folders:
+        files[F] = find_sound_assets(a.vanilla, char, F)
+        for f in files[F]:
+            try: ns = list(parse(f)[1]['names'])
+            except Exception: continue
+            names_of[f] = ns; known.update(ns)
+            for n in ns:
+                d = breath_digit(n, char)
+                if d is not None: digits.setdefault(F, set()).add(d)
+    if not any('0' in v for v in digits.values()): return 0
+    own = {d for F in folders[1:] for d in digits.get(F, ()) if d != '0'}; dflt = {d for d in digits.get('001', ()) if d != '0'}; fd = None
+    if len(own) > 1: log('SFX breath: the animations of skin %s use several voices (%s) - not changed' % (sfx, ', '.join(sorted(own)))); return 0
+    if len(own) == 1: fd = next(iter(own))
+    elif len(dflt) == 1:
+        for f in files['001']:                                                       # the default's animations hold breath notifies of the chosen skin itself: it has a voice of its own
+            if f in names_of and any(n.startswith('AN_AkEventBreath') for n in names_of[f]) and any(r['cls'].startswith('AN_AkEventBreath') and r['tag'] in (tag, use) for r in anim_records(f)[1]): fd = next(iter(dflt)); break
+    if fd is None: return 0
+    old_tok = 'vo_%s0_breath' % char; new_tok = 'vo_%s%s_breath' % (char, fd)
+    written = 0; byfolder = {}; issues = []
+    for F in folders:
+        for f in files[F]:
+            ns = names_of.get(f)
+            if not ns or not any(old_tok in n for n in ns) or not any(n.startswith('AN_AkEventBreath') for n in ns): continue
+            base_ = os.path.basename(f)[:-7]; norm = f.replace('\\', '/'); i = norm.rfind('/%s/%s%s/' % (char, char, F)); rel = norm[i + 1:].split('/')
+            dest = os.path.join(a.out, 'Marvel', 'Content', 'Marvel', 'Characters', *rel)
+            if os.path.exists(dest): continue                                         # the sound swap wrote this one already (its second voice is promoted)
+            others = {r['tag'] for r in anim_records(f)[1]} - {None, 1, 999, 500}
+            if others: issues.append('%s: also holds sounds of skin(s) %s - left unchanged' % (base_, ', '.join(str(x) for x in sorted(others)))); continue
+            want = {n: n.replace(old_tok, new_tok) for n in ns if old_tok in n}
+            miss = [v for v in want.values() if v not in known]
+            if miss: issues.append('%s: %s is not used by any of the hero\'s animation files - left unchanged' % (base_, miss[0])); continue
+            data = rewrite_asset(f, lambda n: want.get(n, n))
+            if data is None: continue
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            open(dest, 'wb').write(data); shutil.copyfile(f[:-7] + '.uexp', dest[:-7] + '.uexp')
+            written += 1; key = '/'.join(rel[1:-1]) or '(top)'; byfolder[key] = byfolder.get(key, 0) + 1
+    log('SFX breath: the default\'s breath events (vo_%s0_...) are now the voice of skin %s (vo_%s%s_...) in %d animation file(s) %s' % (char, sfx, char, fd, written, dict(sorted(byfolder.items()))))
+    for x in issues[:10]: log('     note: ' + x)
+    return written
+
 def pyrepr_tags(tags): return '{' + ', '.join('%d: %d' % kv for kv in sorted(tags.items())) + '}'
 
 # ---------------------------------------------------------------- from-scratch mode (no template mod needed)
@@ -807,6 +862,7 @@ def scratch_build(a, log=print):
         if anim_tag(sound_info(a.vanilla, char), int(sfx)):
             swap_animation_sounds(a, char, sfx, log); did = True
             swap_costume_sounds(a, char, sfx, log)
+            swap_breath(a, char, sfx, log)
         if char in GAS_ROWS and swap_gas_table(a, char, sfx, log): did = True     # Punisher team-up primary fire
         if not did:
             have = sound_skins(a.vanilla, char, tabs)

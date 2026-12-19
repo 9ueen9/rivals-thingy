@@ -407,6 +407,67 @@ pub fn swap_costume_sounds(a: &Args, ch: &str, sfx: &str, used_tag: i32, log: Lo
     Ok(written)
 }
 
+/// the voice number of a breath event name: "vo_10161_breath_v_play" of hero 1016 -> '1' (0 = the default skin's own voice); None for any other name
+fn breath_digit(n: &str, ch: &str) -> Option<char> {
+    if n.starts_with('/') { return None; }
+    "0123456789".chars().find(|d| n.contains(&format!("vo_{ch}{d}_breath")))
+}
+
+/// The breathing of a hero's melee / jump / landing is an AN_AkEventBreath that names its sound event directly (vo_<hero>0_breath_v_play = the default's voice; a second voice, e.g. Lady Loki's, is vo_<hero>1_...).
+/// The skin tags only choose between notifies; a notify that names the default's event and has no second one next to it stays the default's voice, whoever speaks. So in the animations the swapped default plays
+/// (its own and the costume's) the default's breath event names become the chosen skin's - only where that name is really used by this hero's files. -> number of files written
+pub fn swap_breath(a: &Args, ch: &str, sfx: &str, used_tag: i32, log: Log) -> Res<usize> {
+    let tgt = a.tgt(); if tgt != "001" { return Ok(0); }
+    let tag: i32 = sfx.parse().map_err(|_| format!("ValueError: invalid literal for int() with base 10: '{sfx}'"))?;
+    let mut folders: Vec<String> = vec!["001".to_string()]; for x in [format!("{tag:03}"), format!("{used_tag:03}")] { if !folders.contains(&x) { folders.push(x); } }
+    let mut files: BTreeMap<String, Vec<String>> = BTreeMap::new(); let mut names_of: HashMap<String, Vec<String>> = HashMap::new(); let mut digits: BTreeMap<String, BTreeSet<char>> = BTreeMap::new(); let mut known: BTreeSet<String> = BTreeSet::new();
+    for f3 in &folders {
+        let list = find_skin_sound_assets(&a.vanilla, ch, f3);
+        for f in &list {
+            let Ok(h) = Pkg::parse(Path::new(f)) else { continue };
+            for n in &h.names { if let Some(d) = breath_digit(n, ch) { digits.entry(f3.clone()).or_default().insert(d); } known.insert(n.clone()); }
+            names_of.insert(f.clone(), h.names.clone());
+        }
+        files.insert(f3.clone(), list);
+    }
+    if !digits.values().any(|v| v.contains(&'0')) { return Ok(0); }
+    let own: BTreeSet<char> = folders[1..].iter().flat_map(|f3| digits.get(f3).cloned().unwrap_or_default()).filter(|d| *d != '0').collect();
+    let dflt: BTreeSet<char> = digits.get("001").cloned().unwrap_or_default().into_iter().filter(|d| *d != '0').collect(); let mut fd: Option<char> = None;
+    if own.len() > 1 { log(&format!("SFX breath: the animations of skin {sfx} use several voices ({}) - not changed", own.iter().map(|c| c.to_string()).collect::<Vec<_>>().join(", "))); return Ok(0); }
+    if own.len() == 1 { fd = own.iter().next().copied(); }
+    else if dflt.len() == 1 {
+        for f in &files["001"] {                                                     // the default's animations hold breath notifies of the chosen skin itself: it has a voice of its own
+            let Some(ns) = names_of.get(f) else { continue };
+            if !ns.iter().any(|n| n.starts_with("AN_AkEventBreath")) { continue; }
+            if anim_records(f)?.1.iter().any(|r| r.cls.starts_with("AN_AkEventBreath") && (r.tag == Some(tag) || r.tag == Some(used_tag))) { fd = dflt.iter().next().copied(); break; }
+        }
+    }
+    let Some(fd) = fd else { return Ok(0) };
+    let old_tok = format!("vo_{ch}0_breath"); let new_tok = format!("vo_{ch}{fd}_breath");
+    let (mut written, mut byfolder, mut issues) = (0usize, BTreeMap::<String, usize>::new(), Vec::<String>::new());
+    for f3 in &folders {
+        for f in &files[f3] {
+            let Some(ns) = names_of.get(f) else { continue };
+            if !ns.iter().any(|n| n.contains(&old_tok)) || !ns.iter().any(|n| n.starts_with("AN_AkEventBreath")) { continue; }
+            let b = &base(f)[..base(f).len() - 7]; let norm = f.replace('\\', "/"); let i = norm.rfind(&format!("/{ch}/{ch}{f3}/")).ok_or("ValueError: substring not found")?;
+            let rel: Vec<&str> = norm[i + 1..].split('/').collect();
+            let mut dest = Path::new(&a.out).join("Marvel").join("Content").join("Marvel").join("Characters"); for x in &rel { dest = dest.join(x); }
+            if dest.exists() { continue; }                                              // the sound swap wrote this one already (its second voice is promoted)
+            let others: BTreeSet<i32> = anim_records(f)?.1.iter().filter_map(|r| r.tag).filter(|t| ![1, 999, 500].contains(t)).collect();
+            if !others.is_empty() { issues.push(format!("{b}: also holds sounds of skin(s) {} - left unchanged", others.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(", "))); continue; }
+            let want: HashMap<String, String> = ns.iter().filter(|n| n.contains(&old_tok)).map(|n| (n.clone(), n.replace(&old_tok, &new_tok))).collect();
+            if let Some(m) = ns.iter().filter(|n| n.contains(&old_tok)).map(|n| n.replace(&old_tok, &new_tok)).find(|v| !known.contains(v)) { issues.push(format!("{b}: {m} is not used by any of the hero's animation files - left unchanged")); continue; }
+            let fnc = |n: &str| -> String { want.get(n).cloned().unwrap_or_else(|| n.to_string()) };
+            let Some(data) = rewrite_asset(f, &fnc, None, &mut *log)? else { continue };
+            mkdirs(dest.parent().unwrap())?; wr(&dest, &data)?; cp(&with_ext(f, ".uexp"), &with_ext(&dest.to_string_lossy(), ".uexp"))?;
+            written += 1; let key = { let m = rel[1..rel.len() - 1].join("/"); if m.is_empty() { "(top)".to_string() } else { m } }; *byfolder.entry(key).or_insert(0) += 1;
+        }
+    }
+    log(&format!("SFX breath: the default's breath events (vo_{ch}0_...) are now the voice of skin {sfx} (vo_{ch}{fd}_...) in {written} animation file(s) {}", pyrepr(&byfolder)));
+    for x in issues.iter().take(10) { log(&format!("     note: {x}")); }
+    Ok(written)
+}
+
 /// write <char>001_GAS_SoundTable = the vanilla default table with its primary-fire team-up rows re-pointed to skin `sfx`'s events
 pub fn swap_gas_table(eng: &mut Engine, a: &Args, ch: &str, sfx: &str, log: Log) -> Res<bool> {
     let info = eng.gas_info(&a.vanilla, ch); let Some(sk) = info.skins.get(sfx) else { return Ok(false) };
@@ -546,7 +607,7 @@ pub fn scratch_build(eng: &mut Engine, a: &Args, log: Log) -> Res<bool> {
             }
         }
         let t: i32 = sfx.parse().map_err(|_| format!("ValueError: invalid literal for int() with base 10: '{sfx}'"))?;
-        if let Some(u) = anim_tag(&eng.sound_info(&a.vanilla, ch), t) { swap_animation_sounds(a, ch, &sfx, u, lg)?; swap_costume_sounds(a, ch, &sfx, u, lg)?; did = true; }
+        if let Some(u) = anim_tag(&eng.sound_info(&a.vanilla, ch), t) { swap_animation_sounds(a, ch, &sfx, u, lg)?; swap_costume_sounds(a, ch, &sfx, u, lg)?; swap_breath(a, ch, &sfx, u, lg)?; did = true; }
         if gas_rows_of(ch).is_some() && swap_gas_table(eng, a, ch, &sfx, lg)? { did = true; }
         if !did {
             let have = eng.sound_skins(&a.vanilla, ch, &tabs.keys().filter(|t| t.0 == ch).map(|t| t.1.clone()).collect::<Vec<_>>());

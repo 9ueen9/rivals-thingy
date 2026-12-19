@@ -109,6 +109,12 @@ def build_variants():
     ua, ux = anim3('AS_Guard', [1, 1, 1, 502]); put(d, '9996', ['9996502', 'Weapons', 'AS_Guard'], ua, ux)               # more default entries than hers: left unchanged
     ua, ux = anim3('AS_Plain', [1, 1]); put(d, '9996', ['9996502', 'Animations', 'AS_Plain'], ua, ux)                       # nothing of hers in it: not written
     ua, ux = anim3('AS_Show', [1, 2]); put(d, '9996', ['9996002', 'Animations', 'AS_Show'], ua, ux)
+    # breath events: the default's own name (vo_<hero>0_breath_*) in an animation the swapped default plays becomes hers (vo_<hero>1_...) when the name exists
+    ua, ux = anim3('AS_Breath', [1, 1], ('AN_AkEventBreath', 'vo_99960_breath_v_play')); put(d, '9996', ['9996001', 'Animations', 'AS_Breath'], ua, ux)          # only the default's breath: becomes hers
+    ua, ux = anim3('AS_Odd', [1], ('AN_AkEventBreath', 'vo_99960_breath_odd_play')); put(d, '9996', ['9996001', 'Animations', 'AS_Odd'], ua, ux)                 # no female twin anywhere: left unchanged
+    ua, ux = anim3('AS_Share', [1, 301], ('AN_AkEventBreath', 'vo_99960_breath_v_play')); put(d, '9996', ['9996001', 'Weapons', 'AS_Share'], ua, ux)             # holds another skin's sounds too: left unchanged
+    ua, ux = anim3('AS_Land', [1, 1], ('AN_AkEventBreath', 'vo_99960_breath_jump_play')); put(d, '9996', ['9996502', 'Animations', 'AS_Land'], ua, ux)           # the costume's own, named with the default's voice
+    ua, ux = anim3('AS_Jump', [502], ('vo_99961_breath_jump_play',)); put(d, '9996', ['9996502', 'Animations', 'AS_Jump'], ua, ux)                               # holds the female twin of AS_Land's name
     for k in ('Child', 'Show', 'Like'):                                                                                  # 004 is a recolor of 002: its Blueprints derive from 002's (the build log names what both refer to)
         ua, ux = synth.bp_pair('9996', '004', k, parent_skin='002'); put(d, '9996', ['9996004', '9996004_%sBP' % k], ua, ux)
     V['v9'] = d
