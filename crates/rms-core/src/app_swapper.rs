@@ -263,7 +263,7 @@ fn prepare_skin_anims(app: &App, ch: &str, skin: &str, cancelled: &(dyn Fn() -> 
 
 fn scan(app: &App, force: bool, fresh: bool) -> Result<V, String> {
     app.acquire(F, "scan")?; app.clear_cancel(F);
-    let r = scan_inner(app, force, fresh);
+    let r = scan_inner(app, force, fresh); if r.is_ok() { backfill_stamps(app); }
     let out = match r { Err(_) if app.was_cancelled(F) => { log(app, "Scan stopped", "dim"); Ok(V::obj_of(vec![("cancelled", V::Bool(true))])) } o => o };
     app.release(F); out
 }
@@ -451,18 +451,31 @@ fn hero_digest(app: &App, ch: &str) -> String {
         let part = if rel.ends_with(".uasset") { crate::sha1::sha1_hex(&fs::read(&f).unwrap_or_default()) } else { String::new() }; h.push_str(&format!("{rel}|{size}|{part}\n")); }
     crate::sha1::sha1_hex(h.as_bytes())
 }
-/// the saved extraction is the game as the app last read it: only then does its digest say anything about the game now
-fn cache_is_current(app: &App, sig: &str) -> bool { !sig.is_empty() && cache(app).read_stamp().map_or(false, |s| sget(&s, "sig") == sig) }
+/// the saved extraction is the game as the app last read it: only then does its digest say anything about the game now.
+/// (the extraction signs the game's containers without the patch-only ones, `game_sig` with all of them - the two are not comparable, so the extraction answers for itself)
+fn cache_is_current(app: &App) -> bool { app.require_game().ok().map_or(false, |e| x::is_fresh(&sget(&e, "gameRoot"), &cache(app))) }
 fn stamp_swap(app: &App, name: &str, ch: &str) {
     let mut j = app.read_json(&stamps_file(app)); if !matches!(j, V::Obj(_)) { j = V::Obj(vec![]); }
     let mut mods = j.get("mods").cloned().unwrap_or(V::Obj(vec![]));
-    let digest = if cache_is_current(app, &game_sig(app)) { hero_digest(app, ch) } else { String::new() };
+    let digest = if cache_is_current(app) { hero_digest(app, ch) } else { String::new() };
     set_key(&mut mods, &name.to_lowercase(), V::obj_of(vec![("sig", V::s(&game_sig(app))), ("digest", V::s(&digest)), ("hero", V::s(ch)), ("at", V::Int(now_ms()))]));
     set_key(&mut j, "mods", mods); app.write_json(&stamps_file(app), &j);
 }
 fn unstamp_swap(app: &App, name: &str) {
     let mut j = app.read_json(&stamps_file(app)); let Some(V::Obj(m)) = j.get("mods").cloned() else { return };
     let kept: Vec<(String, V)> = m.into_iter().filter(|(k, _)| *k != name.to_lowercase()).collect(); set_key(&mut j, "mods", V::Obj(kept)); app.write_json(&stamps_file(app), &j);
+}
+/// a mod recorded without its hero's files (built while the saved extraction was older) but made from the game as it is now: the files are the same now as then, so record them
+fn backfill_stamps(app: &App) {
+    if !cache_is_current(app) { return; } let now_sig = game_sig(app); if now_sig.is_empty() { return; }
+    let mut j = app.read_json(&stamps_file(app)); let Some(V::Obj(m)) = j.get("mods").cloned() else { return };
+    let mut changed = false; let mut out = m.clone();
+    for (name, rec) in m.iter() {
+        if sget(rec, "sig") != now_sig || !sget(rec, "digest").is_empty() || sget(rec, "hero").is_empty() { continue; }
+        let d = hero_digest(app, &sget(rec, "hero")); if d.is_empty() { continue; }
+        let mut r2 = rec.clone(); set_key(&mut r2, "digest", V::s(&d)); if let Some(e) = out.iter_mut().find(|e| e.0 == *name) { e.1 = r2; changed = true; }
+    }
+    if changed { set_key(&mut j, "mods", V::Obj(out)); app.write_json(&stamps_file(app), &j); }
 }
 fn set_key(v: &mut V, k: &str, val: V) { if let V::Obj(m) = v { if let Some(e) = m.iter_mut().find(|e| e.0 == k) { e.1 = val; } else { m.push((k.to_string(), val)); } } }
 /// the newest modification time among the mod's files, and among the game's own containers (a patch adds or replaces them)
@@ -483,7 +496,8 @@ fn stale_reason(stamp: Option<(&str, &str)>, now_sig: &str, now_digest: Option<&
 fn mod_newest_ms(app: &App, name: &str) -> i64 { mod_files(app).get(&name.to_ascii_lowercase()).map_or(0, |l| l.iter().map(|f| mtime_ms(&f.0)).max().unwrap_or(0)) }
 fn swap_stale(app: &App, name: &str, hero: &str, now_sig: &str, current: bool, game_ms: i64) -> Option<String> {
     let st = app.read_json(&stamps_file(app)).get("mods").and_then(|m| m.get(&name.to_lowercase()).cloned());
-    let now_digest = if current && !hero.is_empty() { Some(hero_digest(app, hero)) } else { None }; let now_digest = now_digest.filter(|d| !d.is_empty());
+    let hero = if hero.is_empty() { st.as_ref().map(|s| sget(s, "hero")).unwrap_or_default() } else { hero.to_string() };   // a renamed mod still knows its hero from the record
+    let now_digest = if current && !hero.is_empty() { Some(hero_digest(app, &hero)) } else { None }; let now_digest = now_digest.filter(|d| !d.is_empty());
     stale_reason(st.as_ref().map(|s| (sget(s, "sig"), sget(s, "digest"))).as_ref().map(|(a, b)| (a.as_str(), b.as_str())), now_sig, now_digest.as_deref(), mod_newest_ms(app, name), game_ms, "rebuild it")
 }
 /// the shared table mod (skin / MVP / portrait tables) is a copy of the game's tables: an update that adds a skin leaves it without that skin's rows
@@ -539,7 +553,7 @@ fn mods_broken(app: &App, cli: &Cli, list: &[String]) -> V {
     let names: Vec<&String> = list.iter().take(200).collect(); let n = names.len(); let jobs = app.jobs();
     let why: std::sync::Mutex<Vec<Option<String>>> = std::sync::Mutex::new(vec![None; n]); let done = std::sync::atomic::AtomicUsize::new(0);
     let hero_of: HashMap<String, String> = installed_swaps(app, cli).map(|a| a.arr().iter().map(|m| (sget(m, "name"), sget(m, "hero"))).collect()).unwrap_or_default();
-    let now_sig = game_sig(app); let current = cache_is_current(app, &now_sig); let game_ms = game_newest_ms(app);
+    backfill_stamps(app); let now_sig = game_sig(app); let current = cache_is_current(app); let game_ms = game_newest_ms(app);
     log(app, &format!("Checking {n} swap mod(s) with rivals-cli (mods check{}) and against the game's current files...", if jobs > 1 && n > 1 { format!(", {} at a time", jobs.min(n)) } else { String::new() }), "dim");
     if !now_sig.is_empty() && !current { log(app, "The saved game extraction is older than the game - mods are compared by the game's file sizes only. Open the Skin Swap page again (it scans the game) for the exact check.", "warn"); }
     x::pool(jobs, n, &|i| {

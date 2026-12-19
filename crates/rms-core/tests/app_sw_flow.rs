@@ -102,6 +102,27 @@ fn swap_flow() {
         assert!(r.get("bad").unwrap().arr().iter().any(|b| st(b, "name") == "Test_302_9999999_P" && st(b, "why").contains("updated after it was built")), "{r:?}\n{:?}", logs());
         fs::write(user.join("swap-stamps.json"), &good).unwrap();
     }
+    // with a saved extraction that is the game as it is now, a build records the hero's files and Find broken does not call the extraction older
+    let cache_dir = user.join("MRSwapperData/game-extract"); let gp = p(&game);
+    let sig = rms_core::extract::signature(&rms_core::extract::list_containers(&gp, false));
+    fs::create_dir_all(cache_dir.join("Marvel/Content/Marvel/Characters/9999/9999001")).unwrap(); fs::write(cache_dir.join("Marvel/Content/Marvel/Characters/9999/9999001/9999001_ChildBP.uasset"), "header v1").unwrap();
+    fs::write(cache_dir.join(".mrswapper-stamp.json"), format!("{{\"sig\": \"{sig}\", \"base\": true, \"heroes\": {{}}}}")).unwrap();
+    let r = call("swap:build:start", "[{\"char\":\"9999\",\"newSkin\":\"302\",\"name\":\"Test_302_9999999_P\"}]"); assert!(bs(&r, "ok"), "{r:?}\n{:?}", logs());
+    let rec_of = stamps().get("mods").unwrap().get("test_302_9999999_p").unwrap().clone(); assert!(!st(&rec_of, "digest").is_empty(), "the stamp holds the hero's files: {rec_of:?}");
+    let n0 = logs().len(); let r = call("swap:mods:broken", "[[\"Test_302_9999999_P\"]]");
+    assert!(r.get("bad").unwrap().arr().is_empty(), "built from the game as it is: {r:?}\n{:?}", logs()); assert!(!logs()[n0..].iter().any(|l| l.starts_with("The saved game extraction is older")), "{:?}", &logs()[n0..]);
+    // a mod recorded without the hero's files (built while the extraction was older) but made from this very game gets them filled in on the next look
+    let good2 = fs::read_to_string(user.join("swap-stamps.json")).unwrap(); let blank = good2.replace(&format!("\"digest\": \"{}\"", st(&rec_of, "digest")), "\"digest\": \"\""); assert!(blank != good2);
+    fs::write(user.join("swap-stamps.json"), &blank).unwrap(); let _ = call("swap:mods:broken", "[[\"Test_302_9999999_P\"]]");
+    assert_eq!(st(stamps().get("mods").unwrap().get("test_302_9999999_p").unwrap(), "digest"), st(&rec_of, "digest"), "the hero's files were filled in");
+    // a hotfix changes the hero's file without changing the container sizes: the files tell, the container sizes do not
+    fs::write(cache_dir.join("Marvel/Content/Marvel/Characters/9999/9999001/9999001_ChildBP.uasset"), "header v2").unwrap();
+    let r = call("swap:mods:broken", "[[\"Test_302_9999999_P\"]]");
+    assert!(r.get("bad").unwrap().arr().iter().any(|b| st(b, "name") == "Test_302_9999999_P" && st(b, "why").contains("files of this hero changed")), "{r:?}\n{:?}", logs());
+    fs::write(cache_dir.join("Marvel/Content/Marvel/Characters/9999/9999001/9999001_ChildBP.uasset"), "header v1").unwrap();
+    // when the game itself moved on (the extraction is older) the container sizes decide, and Find broken says the extraction is older
+    fs::write(cache_dir.join(".mrswapper-stamp.json"), "{\"sig\": \"older\", \"base\": true, \"heroes\": {}}").unwrap(); let n0 = logs().len(); let _ = call("swap:mods:broken", "[[\"Test_302_9999999_P\"]]");
+    assert!(logs()[n0..].iter().any(|l| l.starts_with("The saved game extraction is older")), "{:?}", &logs()[n0..]); fs::remove_file(cache_dir.join(".mrswapper-stamp.json")).unwrap();
     // fix: a name that does not show hero and skin cannot be rebuilt; the others are built again and checked; the progress goes to the log
     let r = call("swap:mods:fix", "[[\"Test_302_9999999_P\",\"Hulk_304_9999999_P\"]]"); assert!(r.get("error").is_none(), "{r:?}\n{:?}", logs());
     assert_eq!(r.get("fixed").unwrap().arr().len() + r.get("still").unwrap().arr().len(), 2, "{r:?}");
