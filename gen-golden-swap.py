@@ -109,6 +109,17 @@ def build_variants():
     ua, ux = anim3('AS_Guard', [1, 1, 1, 502]); put(d, '9996', ['9996502', 'Weapons', 'AS_Guard'], ua, ux)               # more default entries than hers: left unchanged
     ua, ux = anim3('AS_Plain', [1, 1]); put(d, '9996', ['9996502', 'Animations', 'AS_Plain'], ua, ux)                       # nothing of hers in it: not written
     ua, ux = anim3('AS_Show', [1, 2]); put(d, '9996', ['9996002', 'Animations', 'AS_Show'], ua, ux)
+    # breathing notifies (class AN_AkEventBreath) of the costume the chosen skin speaks with: tag 502 (Lady Loki) while the chosen skin is 504, which has none of its own
+    def anim4(name, entries, extra=()):
+        pkg = '/Game/Marvel/Characters/9996/9996001/Animations/%s' % name
+        names = [pkg, name, '/Script/CoreUObject', 'Package', 'Class', 'AN_AkEvent', '/Script/Wwise', 'AN_AkEventBreath'] + list(extra)
+        imps = [dict(cp=2, cn=3, outer=0, on=6), dict(cp=2, cn=4, outer=-1, on=5), dict(cp=2, cn=4, outer=-1, on=7)]
+        exps = [dict(cls=-2, name=1)] + [dict(cls=(-3 if c == 'AN_AkEventBreath' else -2), name=5, sup=0, outer=0) for c, _ in entries]
+        ua = synth.build_uasset(pkg, names, imps, exps, namesref=0, seed=sum(map(ord, name))); u = b'\0' * 16
+        for i, (c, a) in enumerate(entries): u += struct.pack('<iii', 5, 0, i + 2) + b'\0' * 8 + b'\x80\x03\x01\x80\x03\x01' + struct.pack('<ii', a, 0) + b'\0' * 12
+        return ua, u
+    ua, ux = anim4('AS_Vo', [('AN_AkEventBreath', 1), ('AN_AkEventBreath', 502), ('AN_AkEvent', 1), ('AN_AkEvent', 504)], ('vo_99960_breath_v_play', 'vo_99961_breath_v_play')); put(d, '9996', ['9996001', 'Animations', 'AS_Vo'], ua, ux)
+    ua, ux = anim4('AS_Vo3', [('AN_AkEventBreath', 1), ('AN_AkEventBreath', 502)], ('vo_99961_breath_v_play',)); put(d, '9996', ['9996502', 'Animations', 'AS_Vo3'], ua, ux)
     # breath events: the default's own name (vo_<hero>0_breath_*) in an animation the swapped default plays becomes hers (vo_<hero>1_...) when the name exists
     ua, ux = anim3('AS_Breath', [1, 1], ('AN_AkEventBreath', 'vo_99960_breath_v_play')); put(d, '9996', ['9996001', 'Animations', 'AS_Breath'], ua, ux)          # only the default's breath: becomes hers
     ua, ux = anim3('AS_Odd', [1], ('AN_AkEventBreath', 'vo_99960_breath_odd_play')); put(d, '9996', ['9996001', 'Animations', 'AS_Odd'], ua, ux)                 # no female twin anywhere: left unchanged
@@ -129,7 +140,7 @@ def build_variants():
     return V
 
 SCEN = []   # (name, variant, ch, new, target, sfx, no_sfx, replace, follow, ids)
-def sc(name, v, ch, new, target='001', sfx=None, no_sfx=False, replace='child,show,like', follow=False, ids=None): SCEN.append((name, v, ch, new, target, sfx, no_sfx, replace, follow, ids))
+def sc(name, v, ch, new, target='001', sfx=None, no_sfx=False, replace='child,show,like', follow=False, ids=None, voice=None): SCEN.append((name, v, ch, new, target, sfx, no_sfx, replace, follow, ids, voice))
 for v in ('v1', 'v2', 'v3', 'v4'):
     sc(v + '-same', v, '9999', '302'); sc(v + '-sfx301', v, '9999', '302', sfx='301'); sc(v + '-sfxdef', v, '9999', '302', sfx='default'); sc(v + '-nosfx', v, '9999', '302', no_sfx=True)
     sc(v + '-child', v, '9999', '302', replace='child'); sc(v + '-none', v, '9999', '302', replace='none'); sc(v + '-new301', v, '9999', '301'); sc(v + '-follow', v, '9999', '302', follow=True)
@@ -144,6 +155,7 @@ sc('v5-ids', 'v5', '1014', '300', ids='v5-ids.md'); sc('v5-t300-on-501', 'v5', '
 for new in ('301', '302', '899', '100'): sc('v8-' + new, 'v8', '9997', new)
 sc('v8-t301', 'v8', '9997', '302', target='301'); sc('v8-t100', 'v8', '9997', '899', target='100'); sc('v8-sfx', 'v8', '9997', '301', sfx='899')
 for new, sfx, tgt in (('002', None, '001'), ('502', None, '001'), ('301', '002', '001'), ('301', '502', '001'), ('502', '002', '301'), ('002', '502', '001'), ('004', None, '001'), ('301', '004', '001'), ('004', '504', '001')): sc('v9-%s-%s-t%s' % (new, sfx or 'same', tgt), 'v9', '9996', new, target=tgt, sfx=sfx)
+sc('v9-004-504-voice502', 'v9', '9996', '004', sfx='504', voice='502'); sc('v9-004-504-voice504', 'v9', '9996', '004', sfx='504', voice='504'); sc('v9-004-002-voice502', 'v9', '9996', '004', sfx='002', voice='502'); sc('v9-004-504-voice-bad', 'v9', '9996', '004', sfx='504', voice='x2')
 sc('v7-301', 'v7', '9998', '301'); sc('v7-302', 'v7', '9998', '302'); sc('v7-303', 'v7', '9998', '303'); sc('v7-302-t301', 'v7', '9998', '302', target='301')
 PRE = [('same', '302', 'same', '001', False), ('sfx301', '302', '301', '001', False), ('sfxdef', '302', 'default', '001', False), ('t302', '303', 'same', '302', False), ('t302same', '302', 'same', '302', False),
        ('follow', '302', 'same', '001', True), ('missing', '999', 'same', '001', False), ('nosfx', '301', '303', '001', False), ('sfx=target', '301', '302', '302', False), ('tmissing', '301', 'same', '777', False), ('nonew', '', 'same', '001', False), ('300', '300', 'same', '001', False), ('501', '501', '300', '001', False), ('501t', '501', 'same', '300', False)]
@@ -157,13 +169,13 @@ def tree(root):
 
 def main():
     V = build_variants(); L = []
-    for name, v, ch, new, target, sfx, no_sfx, replace, follow, ids in SCEN:
+    for name, v, ch, new, target, sfx, no_sfx, replace, follow, ids, voice in SCEN:
         out = os.path.join(tempfile.mkdtemp(), 'mod'); buf = io.StringIO()
-        a = argparse.Namespace(char=ch, new_skin=new, vanilla=V[v], out=out, ids=os.path.join(OUT, ids) if ids else None, no_sfx=no_sfx, sfx_skin=sfx, replace=replace, target=target, follow=follow)
+        a = argparse.Namespace(char=ch, new_skin=new, vanilla=V[v], out=out, ids=os.path.join(OUT, ids) if ids else None, no_sfx=no_sfx, sfx_skin=sfx, voice_skin=voice, replace=replace, target=target, follow=follow)
         mr._SOUND_CACHE.clear(); mr._GAS_CACHE.clear()
         with contextlib.redirect_stdout(buf):
             ok, err = mr.run_scratch(a, print)
-        L.append('S\t%s\t%s\t%s\t%s\t%s\t%s\t%d\t%s\t%d\t%s' % (name, v, ch, new, target, sfx or '-', no_sfx, replace, follow, ids or '-'))
+        L.append('S\t%s\t%s\t%s\t%s\t%s\t%s\t%d\t%s\t%d\t%s\t%s' % (name, v, ch, new, target, sfx or '-', no_sfx, replace, follow, ids or '-', voice or '-'))
         L.append('R\t%d\t%s' % (ok, err.replace('\n', '\\n') if err.startswith(('the ', 'skin ', 'missing')) else ('~' if err else '')))
         for l in buf.getvalue().split('\n'):
             if l != '' or False: L.append('L\t' + l)

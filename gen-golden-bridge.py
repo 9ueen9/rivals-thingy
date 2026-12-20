@@ -18,6 +18,7 @@ build('v1', '9999', '302'); build('v1', '9999', '302', name='my mod'); build('v1
 build('v1', '9999', '302', others=True); build('v1', '9999', '302', parts=dict(child=True, show=False, like=False)); build('v1', '9999', '302', parts=dict(soundTable=False)); build('v1', '9999', '302', sfx='301', parts=dict(anim=False))
 build('v1', '9999', '302', sfx='301', parts=dict(soundTable=False, anim=False, gas=False)); build('v1', '9999', '302', parts=dict(others=True)); build('v2', '9999', '302'); build('v5', '1014', '300'); build('v5', '1014', '300', parts=dict(gas=False)); build('v5', '1014', '300', parts=dict(anim=False, soundTable=False), sfx='501')
 build('v5', '1014', '300', parts=dict(soundTable=False), sfx='501', target='501'); build('v6', '1014', '501'); build('v1', '9999', '999'); build('v1', '9999', '302', target='302'); build('v1', '9999', '302', outDir='$T/nowhere')
+build('v9', '9996', '004', sfx='504', voiceSkin='502'); build('v9', '9996', '004', sfx='504')
 req('build', vanilla=sw + 'v1', char='9999', newSkin='302', outDir='$O', name='dup'); req('build', vanilla=sw + 'v1', char='9999', newSkin='302', outDir='$O', name='dup')
 rec = lambda **k: dict(**k)
 req('mvptable', out='$O/t1', mvpDir=tb + 'mvp', records=[rec(**{'char': '1011', 'skin': '304', 'target': '001'})])

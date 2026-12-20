@@ -406,30 +406,47 @@ def swap_gas_table(a, char, sfx, log):
         log('     note: no %s001_GAS_SoundTable in your folder - built from skin %s\'s own table (the other rows are identical in the vanilla files checked). Extract the vanilla default table for an exact copy.' % (char, sfx))
     return True
 
-def retag_asset(uasset, sfx_tag, tgt_tag=1, alias=None):
-    """-> (new .uexp bytes, parked, promoted, notes, unreadable)
-    tgt_tag = tag of the skin that gets replaced: 1 for the default skin, the 3-digit skin number for any other skin"""
-    u, recs = anim_records(uasset); u = bytearray(u); parked = promoted = 0; notes = []
+def retag_asset(uasset, sfx_tag, tgt_tag=1, alias=None, voice=None):
+    """-> (new .uexp bytes, parked, promoted, notes, unreadable, promoted by the voice)
+    tgt_tag = tag of the skin that gets replaced: 1 for the default skin, the 3-digit skin number for any other skin
+    voice = the costume whose voice the chosen skin speaks with (Seaside Siren 504 speaks with Lady Loki's 502): her breathing notifies carry that costume's tag, so where the chosen skin has none of its own they are used"""
+    u, recs = anim_records(uasset); u = bytearray(u); parked = promoted = 0; notes = []; by_voice = 0
     for cls in sorted({r['cls'] for r in recs}):
         grp = [r for r in recs if r['cls'] == cls and r['tag'] is not None]
         D = [r for r in grp if r['tag'] == tgt_tag]; T = [r for r in grp if r['tag'] == sfx_tag]; used = sfx_tag
         if not T and alias: T = [r for r in grp if r['tag'] == alias]; used = alias      # a 00x skin with a SoundTable of its own: its animation sounds are tagged 5xx
+        via = False
+        if not T and voice and cls.startswith('AN_AkEventBreath'): T = [r for r in grp if r['tag'] == voice]; used = voice; via = bool(T)   # breathing is part of the voice
         if not T: continue
         if len(D) > len(T): notes.append('%s: default has %d entries but skin %d only %d - left unchanged' % (cls, len(D), used, len(T))); continue
         for r in D: struct.pack_into('<H', u, r['upos'], 999); parked += 1
         for r in T: struct.pack_into('<H', u, r['upos'], tgt_tag); promoted += 1
-    return bytes(u), parked, promoted, notes, sum(1 for r in recs if r['tag'] is None)
+        if via: by_voice += len(T)
+    return bytes(u), parked, promoted, notes, sum(1 for r in recs if r['tag'] is None), by_voice
+
+def voice_tag(a, tag, use, tgt_tag):
+    """the costume number whose voice the chosen skin speaks with (from the game's skin table), when it is another one than the skin itself / its animation tag / the replaced skin; else None"""
+    v = getattr(a, 'voice_skin', None)
+    try: v = int(v) if v else None
+    except ValueError: return None
+    return v if v and v not in (tag, use, tgt_tag) and 100 <= v <= 899 else None
+
+def sound_folders(a, tag, use, tgt_tag):
+    """skin folders besides the default's whose animations the swapped default may play: the chosen skin's, its animation tag's, and the costume whose voice it speaks with (Lady Loki = 502, her Blueprint folder 002)"""
+    v = voice_tag(a, tag, use, tgt_tag); F = ['%03d' % tag, '%03d' % use]
+    if v: F += ['%03d' % v] + (['%03d' % (v - 500)] if 502 <= v <= 599 else [])
+    return list(dict.fromkeys(F))
 
 def swap_animation_sounds(a, char, sfx, log):
     """write every default animation asset that holds skin-`sfx` sounds into the mod with the tags swapped. -> number written"""
-    tag = int(sfx); written = parked_t = prom_t = 0; byfolder = {}; issues = []
+    tag = int(sfx); written = parked_t = prom_t = voice_t = 0; byfolder = {}; issues = []
     tgt = getattr(a, 'target', None) or '001'; tgt_tag = 1 if tgt == '001' else int(tgt)
     D = char + '001'
-    use = anim_tag(sound_info(a.vanilla, char), tag)
+    use = anim_tag(sound_info(a.vanilla, char), tag); voice = voice_tag(a, tag, use, tgt_tag)
     if use and use != tag: log('SFX skin %03d keeps its sounds inside the animations under its other number %d - those are used' % (tag, use))
     for f in find_sound_assets(a.vanilla, char):
         if not any(n.startswith('AN_Ak') for n in parse(f)[1]['names']): continue
-        data, pk, pr, notes, unres = retag_asset(f, tag, tgt_tag, use if use != tag else None)
+        data, pk, pr, notes, unres, bv = retag_asset(f, tag, tgt_tag, use if use != tag else None, voice)
         if unres:
             ev = [n for n in parse(f)[1]['names'] if re.match(r'(?i)(vo|sfx|play|stop)_', n)]
             issues.append('%s: %d sound entries with an unreadable tag (no skin tag = they play for every skin)%s' % (os.path.basename(f), unres, (' events: ' + ', '.join(ev[:6])) if ev else ''))
@@ -440,9 +457,10 @@ def swap_animation_sounds(a, char, sfx, log):
         dest = os.path.join(a.out, 'Marvel', 'Content', 'Marvel', 'Characters', *rel)
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         shutil.copyfile(f, dest); open(dest[:-7] + '.uexp', 'wb').write(data)
-        written += 1; parked_t += pk; prom_t += pr; key = '/'.join(rel[2:-1]) or '(top)'; byfolder[key] = byfolder.get(key, 0) + 1
+        written += 1; parked_t += pk; prom_t += pr; voice_t += bv; key = '/'.join(rel[2:-1]) or '(top)'; byfolder[key] = byfolder.get(key, 0) + 1
     log('SFX animations: %d file(s) changed %s' % (written, dict(sorted(byfolder.items()))))
     log('SFX %s sound entries parked: %d | skin %s entries made %s\'s: %d' % ('default' if tgt == '001' else 'skin ' + tgt, parked_t, sfx, 'the default' if tgt == '001' else 'skin ' + tgt, prom_t))
+    if voice: log('SFX breathing: skin %s has none of its own - %d breathing entr%s of skin %d (the voice it speaks with) %s used' % (sfx, voice_t, 'y' if voice_t == 1 else 'ies', voice, 'is' if voice_t == 1 else 'are'))
     for x in issues[:10]: log('     note: ' + x)
     return written
 
@@ -476,9 +494,9 @@ def swap_costume_sounds(a, char, sfx, log):
     Written under the costume's own folder. -> number of files written"""
     tag = int(sfx); tgt = getattr(a, 'target', None) or '001'; tgt_tag = 1 if tgt == '001' else int(tgt)
     use = anim_tag(sound_info(a.vanilla, char), tag) or tag
-    written = 0
-    breath_report(a.vanilla, char, list(dict.fromkeys(['001', '%03d' % tag, '%03d' % use])), log)
-    for F in dict.fromkeys(['%03d' % tag, '%03d' % use]):
+    written = 0; folders = sound_folders(a, tag, use, tgt_tag)
+    breath_report(a.vanilla, char, ['001'] + folders, log)
+    for F in folders:
         if F == tgt: continue
         files = find_sound_assets(a.vanilla, char, F)
         if not files: continue
@@ -488,7 +506,7 @@ def swap_costume_sounds(a, char, sfx, log):
         n = parked_t = prom_t = 0; byfolder = {}; issues = []
         for f in files:
             if not any(x.startswith('AN_Ak') for x in parse(f)[1]['names']): continue
-            data, pk, pr, notes, unres_f = retag_asset(f, tag, tgt_tag, use if use != tag else None)
+            data, pk, pr, notes, unres_f, _bv = retag_asset(f, tag, tgt_tag, use if use != tag else None, voice_tag(a, tag, use, tgt_tag))
             issues += ['%s: %s' % (os.path.basename(f)[:-7], x) for x in notes]
             if not pr: continue
             norm = f.replace('\\', '/'); i = norm.rfind('/%s/%s%s/' % (char, char, F)); rel = norm[i + 1:].split('/')
@@ -515,7 +533,7 @@ def swap_breath(a, char, sfx, log):
     tgt = getattr(a, 'target', None) or '001'
     if tgt != '001': return 0
     tag = int(sfx); use = anim_tag(sound_info(a.vanilla, char), tag) or tag
-    folders = list(dict.fromkeys(['001', '%03d' % tag, '%03d' % use])); files = {}; names_of = {}; digits = {}; known = set()
+    folders = ['001'] + sound_folders(a, tag, use, 1); files = {}; names_of = {}; digits = {}; known = set()
     for F in folders:
         files[F] = find_sound_assets(a.vanilla, char, F)
         for f in files[F]:

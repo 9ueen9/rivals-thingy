@@ -43,3 +43,12 @@ fn matches_the_python_engine() {
     assert_eq!(out.len(), want.len(), "number of lines");
     assert_eq!(bad, 0, "{bad} lines differ");
 }
+
+#[test]
+fn the_costume_a_skin_speaks_with_is_read_from_the_skin_table() {
+    let dir = support::root().join("tables"); let vc = |d: &str, ch: &str, sk: &str| voice_costume(&dir.join(d).to_string_lossy(), ch, sk);
+    assert_eq!(vc("voice", "1016", "504").as_deref(), Some("502"), "Seaside Siren speaks with Lady Loki's voice");
+    assert_eq!(vc("voice3", "1016", "004").as_deref(), Some("502"), "a recolor of Lady Loki too");
+    assert_eq!(vc("voice", "1016", "502"), None, "a skin with a voice of its own");
+    assert_eq!(vc("voice2", "1020", "302"), None); assert_eq!(vc("nowhere", "1016", "504"), None, "no saved table: nothing is assumed");
+}

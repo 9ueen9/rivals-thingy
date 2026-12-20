@@ -129,7 +129,7 @@ def cmd_build(a, rid):
     deferred = sfx != 'default' and not all(want.values())      # sound parts applied by the bridge after the engine
     ns = argparse.Namespace(char=char, new_skin=new_skin, vanilla=vanilla, out=out, ids=ids or None,
                             no_sfx=(sfx == 'default') or deferred,
-                            sfx_skin=(None if sfx == 'same' else sfx), replace=','.join(replace) or 'none', target=target, follow=bool(a.get('others') or (a.get('parts') or {}).get('others')))
+                            sfx_skin=(None if sfx == 'same' else sfx), voice_skin=(a.get('voiceSkin') or None), replace=','.join(replace) or 'none', target=target, follow=bool(a.get('others') or (a.get('parts') or {}).get('others')))
     log('Building %s: %s <- skin %s (sounds: %s) -> %s' % (char, 'default' if target == '001' else 'skin ' + target, new_skin, sfx, os.path.basename(out)))
 
     def elog(m):                       # hold back the engine's own check when the bridge re-checks after the sound parts

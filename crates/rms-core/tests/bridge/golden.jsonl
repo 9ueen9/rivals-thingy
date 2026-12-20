@@ -16,14 +16,14 @@
 {"id": 16, "ok": true, "result": {"animAssets": 1, "defaultOk": true, "gasDefault": false, "gasRows": [], "hasGasRows": false, "id": "9998", "light": true, "name": "", "skins": [{"animSounds": 2, "complete": true, "gas": false, "id": "301", "missingKinds": [], "name": "", "parent": "", "soundTable": true, "sounds": true}, {"animSounds": 2, "complete": true, "gas": false, "id": "302", "missingKinds": [], "name": "", "parent": "", "soundTable": true, "sounds": true}, {"animSounds": 0, "complete": true, "gas": false, "id": "303", "missingKinds": [], "name": "", "parent": "", "soundTable": true, "sounds": true}], "soundSkins": ["301", "302", "303"]}}
 {"id": 17, "ok": true, "result": {"animAssets": 2, "defaultOk": true, "gasDefault": false, "gasRows": [], "hasGasRows": false, "id": "9997", "light": false, "name": "", "skins": [{"animSounds": 2, "complete": true, "gas": false, "id": "100", "missingKinds": [], "name": "", "parent": "", "soundTable": false, "sounds": true}, {"animSounds": 2, "complete": true, "gas": false, "id": "301", "missingKinds": [], "name": "", "parent": "", "soundTable": false, "sounds": true}, {"animSounds": 4, "complete": true, "gas": false, "id": "302", "missingKinds": [], "name": "", "parent": "", "soundTable": false, "sounds": true}, {"animSounds": 2, "complete": true, "gas": false, "id": "899", "missingKinds": [], "name": "", "parent": "", "soundTable": false, "sounds": true}], "soundSkins": ["100", "301", "302", "899"]}}
 {"id": 18, "ok": true, "result": {"animAssets": 2, "defaultOk": true, "gasDefault": false, "gasRows": [], "hasGasRows": false, "id": "9997", "light": true, "name": "", "skins": [{"animSounds": 2, "complete": true, "gas": false, "id": "100", "missingKinds": [], "name": "", "parent": "", "soundTable": false, "sounds": true}, {"animSounds": 2, "complete": true, "gas": false, "id": "301", "missingKinds": [], "name": "", "parent": "", "soundTable": false, "sounds": true}, {"animSounds": 4, "complete": true, "gas": false, "id": "302", "missingKinds": [], "name": "", "parent": "", "soundTable": false, "sounds": true}, {"animSounds": 2, "complete": true, "gas": false, "id": "899", "missingKinds": [], "name": "", "parent": "", "soundTable": false, "sounds": true}], "soundSkins": ["100", "301", "302", "899"]}}
+{"id": 19, "ok": false}
 {"id": 20, "ok": true, "result": {"animAssets": 0, "defaultOk": false, "gasDefault": false, "gasRows": ["10147005", "10147006"], "hasGasRows": true, "id": "1014", "light": false, "name": "", "skins": [{"animSounds": 0, "complete": false, "gas": false, "id": "300", "missingKinds": ["Like", "Show"], "name": "", "parent": "", "soundTable": false, "sounds": false}, {"animSounds": 0, "complete": false, "gas": false, "id": "502", "missingKinds": ["Like", "Show"], "name": "", "parent": "", "soundTable": false, "sounds": false}, {"animSounds": 0, "complete": false, "gas": false, "id": "504", "missingKinds": ["Like", "Show"], "name": "", "parent": "502", "soundTable": false, "sounds": false}, {"animSounds": 0, "complete": false, "gas": false, "id": "505", "missingKinds": ["Like", "Show"], "name": "", "parent": "504", "soundTable": false, "sounds": false}, {"animSounds": 0, "complete": false, "gas": false, "id": "506", "missingKinds": ["Like", "Show"], "name": "", "parent": "505", "soundTable": false, "sounds": false}, {"animSounds": 0, "complete": false, "gas": false, "id": "507", "missingKinds": ["Like", "Show"], "name": "", "parent": "506", "soundTable": false, "sounds": false}, {"animSounds": 0, "complete": false, "gas": false, "id": "508", "missingKinds": ["Like", "Show"], "name": "", "parent": "507", "soundTable": false, "sounds": false}, {"animSounds": 0, "complete": false, "gas": false, "id": "509", "missingKinds": ["Like", "Show"], "name": "", "parent": "999", "soundTable": false, "sounds": false}], "soundSkins": []}}
-{"id": 21, "ok": true, "result": [{"level": "info", "text": "3 other skin(s) will be re-pointed to the original default."}, {"level": "warn", "text": "Skins in your ID list with no complete Blueprints in the folder: 304. Extract their _ChildBP/_ShowBP/_LikeBP too, or they will inherit the swapped default and can crash the lobby."}]}
 {"id": 22, "ok": true, "result": [{"level": "info", "text": "The 3 other skin(s) will take the new look too (they inherit the swapped default)."}, {"level": "warn", "text": "Skins in your ID list with no complete Blueprints in the folder: 304. Extract their _ChildBP/_ShowBP/_LikeBP too, or they will inherit the swapped default and can crash the lobby."}]}
+{"id": 21, "ok": true, "result": [{"level": "info", "text": "3 other skin(s) will be re-pointed to the original default."}, {"level": "warn", "text": "Skins in your ID list with no complete Blueprints in the folder: 304. Extract their _ChildBP/_ShowBP/_LikeBP too, or they will inherit the swapped default and can crash the lobby."}]}
 {"id": 23, "ok": true, "result": [{"level": "info", "text": "Skin 302 will be overwritten in place. The default and all other skins stay untouched."}, {"level": "warn", "text": "Skins in your ID list with no complete Blueprints in the folder: 304. Extract their _ChildBP/_ShowBP/_LikeBP too, or they will inherit the swapped default and can crash the lobby."}]}
 {"id": 24, "ok": true, "result": [{"level": "error", "text": "Skin 9999999 does not have all three Blueprints in the folder (missing: Child, Show, Like)."}, {"level": "info", "text": "Skin 999 has no sounds of its own, so the default skin keeps its sounds. Pick another skin under \"Sound effects from\" (e.g. its base skin) to change them."}, {"level": "info", "text": "3 other skin(s) will be re-pointed to the original default."}, {"level": "warn", "text": "Skins in your ID list with no complete Blueprints in the folder: 304. Extract their _ChildBP/_ShowBP/_LikeBP too, or they will inherit the swapped default and can crash the lobby."}]}
 {"id": 26, "ok": true, "result": [{"level": "info", "text": "3 other skin(s) will be re-pointed to the original default."}, {"level": "warn", "text": "Skins in your ID list with no complete Blueprints in the folder: 304. Extract their _ChildBP/_ShowBP/_LikeBP too, or they will inherit the swapped default and can crash the lobby."}]}
 {"id": 25, "ok": true, "result": [{"level": "error", "text": "Skin 303 has no sounds in your folder (no 9999303_SoundTable and no tagged sounds in the default skin's animations)."}, {"level": "info", "text": "3 other skin(s) will be re-pointed to the original default."}, {"level": "warn", "text": "Skins in your ID list with no complete Blueprints in the folder: 304. Extract their _ChildBP/_ShowBP/_LikeBP too, or they will inherit the swapped default and can crash the lobby."}]}
-{"id": 19, "ok": false}
 {"id": 27, "ok": true, "result": [{"level": "info", "text": "Team-up primary-fire sounds will come from skin 501 (1014501_GAS_SoundTable)."}, {"level": "info", "text": "2 other skin(s) will be re-pointed to the original default."}]}
 {"id": 28, "ok": true, "result": [{"level": "error", "text": "No Blueprints for hero 1234 were found in the folder."}]}
 {"event": "log", "id": 29, "line": "Building 9999: default <- skin 302 (sounds: same) -> 9999_302_9999999_P"}
@@ -431,61 +431,138 @@
 {"event": "log", "id": 49, "line": "Building 9999: skin 302 <- skin 302 (sounds: same) -> 9999_302_on_302_9999999_P"}
 {"id": 49, "ok": false}
 {"id": 50, "ok": false}
-{"event": "log", "id": 51, "line": "Building 9999: default <- skin 302 (sounds: same) -> dup"}
-{"event": "log", "id": 51, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
+{"event": "log", "id": 51, "line": "Building 9996: default <- skin 004 (sounds: 504) -> 9996_004_9999999_P"}
+{"event": "log", "id": 51, "line": "hero 9996: skins with Blueprints found: 001, 002, 004, 301, 502, 504"}
 {"event": "log", "id": 51, "line": "BQ  copies of the original default Child/Show/Like"}
-{"event": "log", "id": 51, "line": "BP  re-pointed 9 Blueprint files of 3 other skins"}
-{"event": "log", "id": 51, "line": "BP  ChildBP <- vanilla skin 302"}
-{"event": "log", "id": 51, "line": "ANIM ChildBP of skin 302 refers to: none"}
+{"event": "log", "id": 51, "line": "     skin 004 ChildBP does not reference the default - not needed"}
+{"event": "log", "id": 51, "line": "     skin 004 LikeBP does not reference the default - not needed"}
+{"event": "log", "id": 51, "line": "     skin 004 ShowBP does not reference the default - not needed"}
+{"event": "log", "id": 51, "line": "BP  re-pointed 12 Blueprint files of 5 other skins"}
+{"event": "log", "id": 51, "line": "BP  ChildBP <- vanilla skin 004"}
+{"event": "log", "id": 51, "line": "ANIM ChildBP of skin 004 refers to: none"}
+{"event": "log", "id": 51, "line": "ANIM ChildBP of skin 002 (parent of skin 004) refers to: none"}
 {"event": "log", "id": 51, "line": "ANIM ChildBP of skin 001 (the original default) refers to: none"}
-{"event": "log", "id": 51, "line": "BP  ShowBP <- vanilla skin 302"}
-{"event": "log", "id": 51, "line": "ANIM ShowBP of skin 302 refers to: none"}
+{"event": "log", "id": 51, "line": "BP  ShowBP <- vanilla skin 004"}
+{"event": "log", "id": 51, "line": "ANIM ShowBP of skin 004 refers to: none"}
+{"event": "log", "id": 51, "line": "ANIM ShowBP of skin 002 (parent of skin 004) refers to: none"}
 {"event": "log", "id": 51, "line": "ANIM ShowBP of skin 001 (the original default) refers to: none"}
-{"event": "log", "id": 51, "line": "BP  LikeBP <- vanilla skin 302"}
-{"event": "log", "id": 51, "line": "ANIM LikeBP of skin 302 refers to: none"}
+{"event": "log", "id": 51, "line": "BP  LikeBP <- vanilla skin 004"}
+{"event": "log", "id": 51, "line": "ANIM LikeBP of skin 004 refers to: none"}
+{"event": "log", "id": 51, "line": "ANIM LikeBP of skin 002 (parent of skin 004) refers to: none"}
 {"event": "log", "id": 51, "line": "ANIM LikeBP of skin 001 (the original default) refers to: none"}
-{"event": "log", "id": 51, "line": "SFX default SoundTable <- skin 302 SoundTable (its sound events become the default skin's)"}
-{"event": "log", "id": 51, "line": "SFX animations: 1 file(s) changed {'Animations': 1}"}
-{"event": "log", "id": 51, "line": "SFX default sound entries parked: 2 | skin 302 entries made the default's: 2"}
+{"event": "log", "id": 51, "line": "SFX animations: 2 file(s) changed {'Animations': 2}"}
+{"event": "log", "id": 51, "line": "SFX default sound entries parked: 4 | skin 504 entries made the default's: 4"}
+{"event": "log", "id": 51, "line": "SFX breathing: skin 504 has none of its own - 1 breathing entry of skin 502 (the voice it speaks with) is used"}
+{"event": "log", "id": 51, "line": "     note: AS_Breath.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin) events: vo_99960_breath_v_play"}
+{"event": "log", "id": 51, "line": "     note: AS_Melee.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin) events: vo_99960_breath_v_play, vo_99961_breath_v_play"}
+{"event": "log", "id": 51, "line": "     note: AS_Odd.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin) events: vo_99960_breath_odd_play"}
+{"event": "log", "id": 51, "line": "     note: AS_Vo.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin) events: vo_99960_breath_v_play, vo_99961_breath_v_play"}
 {"event": "log", "id": 51, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
-{"event": "log", "id": 51, "line": "chain ChildBP          9999001_ChildBP -> 9999001_ChildBQ -> Engine"}
-{"event": "log", "id": 51, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
-{"event": "log", "id": 51, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
-{"event": "log", "id": 51, "line": "check: 17 files, 12 cross-references into the mod resolved - no problems"}
-{"id": 51, "ok": true, "result": {"animTag": "302", "name": "dup", "ok": true, "out": "$O/dup"}}
-{"event": "log", "id": 52, "line": "Building 9999: default <- skin 302 (sounds: same) -> dup_2"}
-{"event": "log", "id": 52, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
+{"event": "log", "id": 51, "line": "     note: AS_Mixed.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
+{"event": "log", "id": 51, "line": "     note: AS_Share.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin) events: vo_99960_breath_v_play"}
+{"event": "log", "id": 51, "line": "SFX breath events in the animations of skin 9996001: AS_Breath: AS_Breath, vo_99960_breath_v_play; AS_Melee: vo_99960_breath_v_play, vo_99961_breath_v_play; AS_Odd: vo_99960_breath_odd_play; AS_Vo: vo_99960_breath_v_play, vo_99961_breath_v_play; AS_Share: vo_99960_breath_v_play"}
+{"event": "log", "id": 51, "line": "SFX breath events in the animations of skin 9996502: AS_Jump: vo_99961_breath_jump_play; AS_Land: vo_99960_breath_jump_play; AS_Melee: vo_99961_breath_v_play; AS_Vo3: vo_99961_breath_v_play"}
+{"event": "log", "id": 51, "line": "SFX skin 9996502 has animations of its own: 7 file(s) with sounds, entries by tag {1: 11, 502: 6}, 7 without a readable tag"}
+{"event": "log", "id": 51, "line": "SFX skin 9996502 animations: 1 file(s) changed {'Animations': 1} | entries parked: 1, made the default's: 1"}
+{"event": "log", "id": 51, "line": "SFX skin 9996002 has animations of its own: 1 file(s) with sounds, entries by tag {1: 1, 2: 1}, 1 without a readable tag"}
+{"event": "log", "id": 51, "line": "SFX skin 9996002 animations: 0 file(s) changed {} | entries parked: 0, made the default's: 0"}
+{"event": "log", "id": 51, "line": "SFX breath: the default's breath events (vo_99960_...) are now the voice of skin 504 (vo_99961_...) in 2 animation file(s) {'9996001/Animations': 1, '9996502/Animations': 1}"}
+{"event": "log", "id": 51, "line": "     note: AS_Odd: vo_99961_breath_odd_play is not used by any of the hero's animation files - left unchanged"}
+{"event": "log", "id": 51, "line": "     note: AS_Share: also holds sounds of skin(s) 301 - left unchanged"}
+{"event": "log", "id": 51, "line": "chain ChildBP          9996001_ChildBP -> 9996002_ChildBP -> 9996001_ChildBQ -> Engine"}
+{"event": "log", "id": 51, "line": "chain LikeBP           9996001_LikeBP -> 9996002_LikeBP -> 9996001_LikeBQ -> Engine"}
+{"event": "log", "id": 51, "line": "chain ShowBP           9996001_ShowBP -> 9996002_ShowBP -> 9996001_ShowBQ -> Engine"}
+{"event": "log", "id": 51, "line": "check: 23 files, 15 cross-references into the mod resolved - no problems"}
+{"id": 51, "ok": true, "result": {"animTag": "504", "name": "9996_004_9999999_P", "ok": true, "out": "$O/9996_004_9999999_P"}}
+{"event": "log", "id": 52, "line": "Building 9996: default <- skin 004 (sounds: 504) -> 9996_004_9999999_P_2"}
+{"event": "log", "id": 52, "line": "hero 9996: skins with Blueprints found: 001, 002, 004, 301, 502, 504"}
 {"event": "log", "id": 52, "line": "BQ  copies of the original default Child/Show/Like"}
-{"event": "log", "id": 52, "line": "BP  re-pointed 9 Blueprint files of 3 other skins"}
-{"event": "log", "id": 52, "line": "BP  ChildBP <- vanilla skin 302"}
-{"event": "log", "id": 52, "line": "ANIM ChildBP of skin 302 refers to: none"}
+{"event": "log", "id": 52, "line": "     skin 004 ChildBP does not reference the default - not needed"}
+{"event": "log", "id": 52, "line": "     skin 004 LikeBP does not reference the default - not needed"}
+{"event": "log", "id": 52, "line": "     skin 004 ShowBP does not reference the default - not needed"}
+{"event": "log", "id": 52, "line": "BP  re-pointed 12 Blueprint files of 5 other skins"}
+{"event": "log", "id": 52, "line": "BP  ChildBP <- vanilla skin 004"}
+{"event": "log", "id": 52, "line": "ANIM ChildBP of skin 004 refers to: none"}
+{"event": "log", "id": 52, "line": "ANIM ChildBP of skin 002 (parent of skin 004) refers to: none"}
 {"event": "log", "id": 52, "line": "ANIM ChildBP of skin 001 (the original default) refers to: none"}
-{"event": "log", "id": 52, "line": "BP  ShowBP <- vanilla skin 302"}
-{"event": "log", "id": 52, "line": "ANIM ShowBP of skin 302 refers to: none"}
+{"event": "log", "id": 52, "line": "BP  ShowBP <- vanilla skin 004"}
+{"event": "log", "id": 52, "line": "ANIM ShowBP of skin 004 refers to: none"}
+{"event": "log", "id": 52, "line": "ANIM ShowBP of skin 002 (parent of skin 004) refers to: none"}
 {"event": "log", "id": 52, "line": "ANIM ShowBP of skin 001 (the original default) refers to: none"}
-{"event": "log", "id": 52, "line": "BP  LikeBP <- vanilla skin 302"}
-{"event": "log", "id": 52, "line": "ANIM LikeBP of skin 302 refers to: none"}
+{"event": "log", "id": 52, "line": "BP  LikeBP <- vanilla skin 004"}
+{"event": "log", "id": 52, "line": "ANIM LikeBP of skin 004 refers to: none"}
+{"event": "log", "id": 52, "line": "ANIM LikeBP of skin 002 (parent of skin 004) refers to: none"}
 {"event": "log", "id": 52, "line": "ANIM LikeBP of skin 001 (the original default) refers to: none"}
-{"event": "log", "id": 52, "line": "SFX default SoundTable <- skin 302 SoundTable (its sound events become the default skin's)"}
-{"event": "log", "id": 52, "line": "SFX animations: 1 file(s) changed {'Animations': 1}"}
-{"event": "log", "id": 52, "line": "SFX default sound entries parked: 2 | skin 302 entries made the default's: 2"}
+{"event": "log", "id": 52, "line": "SFX animations: 2 file(s) changed {'Animations': 2}"}
+{"event": "log", "id": 52, "line": "SFX default sound entries parked: 3 | skin 504 entries made the default's: 3"}
+{"event": "log", "id": 52, "line": "     note: AS_Breath.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin) events: vo_99960_breath_v_play"}
+{"event": "log", "id": 52, "line": "     note: AS_Melee.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin) events: vo_99960_breath_v_play, vo_99961_breath_v_play"}
+{"event": "log", "id": 52, "line": "     note: AS_Odd.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin) events: vo_99960_breath_odd_play"}
+{"event": "log", "id": 52, "line": "     note: AS_Vo.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin) events: vo_99960_breath_v_play, vo_99961_breath_v_play"}
 {"event": "log", "id": 52, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
-{"event": "log", "id": 52, "line": "chain ChildBP          9999001_ChildBP -> 9999001_ChildBQ -> Engine"}
-{"event": "log", "id": 52, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
-{"event": "log", "id": 52, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
-{"event": "log", "id": 52, "line": "check: 17 files, 12 cross-references into the mod resolved - no problems"}
-{"id": 52, "ok": true, "result": {"animTag": "302", "name": "dup_2", "ok": true, "out": "$O/dup_2"}}
-{"id": 53, "ok": true, "result": {"edits": 1, "log": ["MVP skin 1011001 now plays the MVP scene of skin 1011304 (scene 1011304309, lv)"], "ok": true}}
-{"id": 54, "ok": true, "result": {"edits": 1, "log": ["MVP skin 1012001 now plays the MVP scene of skin 1012400 (scene 1012400305, lv)"], "ok": true}}
-{"id": 55, "ok": true, "result": {"edits": 1, "log": ["BG skin 1011001 now uses the Costumes-page background of skin 506 (skin_1011506, 10115060)"], "ok": true}}
-{"id": 56, "ok": true, "result": {"edits": 1, "log": ["VOICE skin 1016001 now has the voice of skin 502 (1016502_HeroVoice)"], "ok": true}}
-{"id": 57, "ok": true, "result": {"edits": 1, "log": ["PORTRAIT item table: 8 names, 2 of them img_skin pictures", "PORTRAIT (names of img_skin_1048399 are not in the item table; renaming the default portrait entry)", "PORTRAIT hero 1048: the default skin's lobby portrait is now the picture of skin 399 (img_skin_1048399)", "PORTRAIT the game's hero table could not be read - lobby portrait left unchanged"], "ok": true}}
-{"id": 58, "ok": true, "result": {"edits": 1, "log": ["PORTRAIT the game's item table could not be read - lobby portrait left unchanged", "PORTRAIT hero 1048 lobby portrait is now the picture of skin 306 (img_skin_1048306)"], "ok": true}}
-{"id": 59, "ok": true, "result": {"edits": 0, "log": ["MVP the game's MVP table could not be read - MVP left unchanged"], "ok": false}}
-{"id": 60, "ok": true, "result": {"edits": 0, "log": [], "ok": false}}
-{"id": 61, "ok": true, "result": {"chain": ["505", "504", "502"]}}
-{"id": 62, "ok": true, "result": {"chain": ["506", "505", "504", "502"]}}
-{"id": 63, "ok": true, "result": {"chain": ["502"]}}
-{"id": 64, "ok": true, "result": {"chain": ["999"]}}
-{"id": 65, "ok": true, "result": {"chain": ["300"]}}
-{"id": 66, "ok": false}
+{"event": "log", "id": 52, "line": "     note: AS_Mixed.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
+{"event": "log", "id": 52, "line": "     note: AS_Share.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin) events: vo_99960_breath_v_play"}
+{"event": "log", "id": 52, "line": "SFX breath events in the animations of skin 9996001: AS_Breath: AS_Breath, vo_99960_breath_v_play; AS_Melee: vo_99960_breath_v_play, vo_99961_breath_v_play; AS_Odd: vo_99960_breath_odd_play; AS_Vo: vo_99960_breath_v_play, vo_99961_breath_v_play; AS_Share: vo_99960_breath_v_play"}
+{"event": "log", "id": 52, "line": "chain ChildBP          9996001_ChildBP -> 9996002_ChildBP -> 9996001_ChildBQ -> Engine"}
+{"event": "log", "id": 52, "line": "chain LikeBP           9996001_LikeBP -> 9996002_LikeBP -> 9996001_LikeBQ -> Engine"}
+{"event": "log", "id": 52, "line": "chain ShowBP           9996001_ShowBP -> 9996002_ShowBP -> 9996001_ShowBQ -> Engine"}
+{"event": "log", "id": 52, "line": "check: 20 files, 15 cross-references into the mod resolved - no problems"}
+{"id": 52, "ok": true, "result": {"animTag": "504", "name": "9996_004_9999999_P_2", "ok": true, "out": "$O/9996_004_9999999_P_2"}}
+{"event": "log", "id": 53, "line": "Building 9999: default <- skin 302 (sounds: same) -> dup"}
+{"event": "log", "id": 53, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
+{"event": "log", "id": 53, "line": "BQ  copies of the original default Child/Show/Like"}
+{"event": "log", "id": 53, "line": "BP  re-pointed 9 Blueprint files of 3 other skins"}
+{"event": "log", "id": 53, "line": "BP  ChildBP <- vanilla skin 302"}
+{"event": "log", "id": 53, "line": "ANIM ChildBP of skin 302 refers to: none"}
+{"event": "log", "id": 53, "line": "ANIM ChildBP of skin 001 (the original default) refers to: none"}
+{"event": "log", "id": 53, "line": "BP  ShowBP <- vanilla skin 302"}
+{"event": "log", "id": 53, "line": "ANIM ShowBP of skin 302 refers to: none"}
+{"event": "log", "id": 53, "line": "ANIM ShowBP of skin 001 (the original default) refers to: none"}
+{"event": "log", "id": 53, "line": "BP  LikeBP <- vanilla skin 302"}
+{"event": "log", "id": 53, "line": "ANIM LikeBP of skin 302 refers to: none"}
+{"event": "log", "id": 53, "line": "ANIM LikeBP of skin 001 (the original default) refers to: none"}
+{"event": "log", "id": 53, "line": "SFX default SoundTable <- skin 302 SoundTable (its sound events become the default skin's)"}
+{"event": "log", "id": 53, "line": "SFX animations: 1 file(s) changed {'Animations': 1}"}
+{"event": "log", "id": 53, "line": "SFX default sound entries parked: 2 | skin 302 entries made the default's: 2"}
+{"event": "log", "id": 53, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
+{"event": "log", "id": 53, "line": "chain ChildBP          9999001_ChildBP -> 9999001_ChildBQ -> Engine"}
+{"event": "log", "id": 53, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
+{"event": "log", "id": 53, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
+{"event": "log", "id": 53, "line": "check: 17 files, 12 cross-references into the mod resolved - no problems"}
+{"id": 53, "ok": true, "result": {"animTag": "302", "name": "dup", "ok": true, "out": "$O/dup"}}
+{"event": "log", "id": 54, "line": "Building 9999: default <- skin 302 (sounds: same) -> dup_2"}
+{"event": "log", "id": 54, "line": "hero 9999: skins with Blueprints found: 001, 301, 302, 303"}
+{"event": "log", "id": 54, "line": "BQ  copies of the original default Child/Show/Like"}
+{"event": "log", "id": 54, "line": "BP  re-pointed 9 Blueprint files of 3 other skins"}
+{"event": "log", "id": 54, "line": "BP  ChildBP <- vanilla skin 302"}
+{"event": "log", "id": 54, "line": "ANIM ChildBP of skin 302 refers to: none"}
+{"event": "log", "id": 54, "line": "ANIM ChildBP of skin 001 (the original default) refers to: none"}
+{"event": "log", "id": 54, "line": "BP  ShowBP <- vanilla skin 302"}
+{"event": "log", "id": 54, "line": "ANIM ShowBP of skin 302 refers to: none"}
+{"event": "log", "id": 54, "line": "ANIM ShowBP of skin 001 (the original default) refers to: none"}
+{"event": "log", "id": 54, "line": "BP  LikeBP <- vanilla skin 302"}
+{"event": "log", "id": 54, "line": "ANIM LikeBP of skin 302 refers to: none"}
+{"event": "log", "id": 54, "line": "ANIM LikeBP of skin 001 (the original default) refers to: none"}
+{"event": "log", "id": 54, "line": "SFX default SoundTable <- skin 302 SoundTable (its sound events become the default skin's)"}
+{"event": "log", "id": 54, "line": "SFX animations: 1 file(s) changed {'Animations': 1}"}
+{"event": "log", "id": 54, "line": "SFX default sound entries parked: 2 | skin 302 entries made the default's: 2"}
+{"event": "log", "id": 54, "line": "     note: AS_Walk.uasset: 1 sound entries with an unreadable tag (no skin tag = they play for every skin)"}
+{"event": "log", "id": 54, "line": "chain ChildBP          9999001_ChildBP -> 9999001_ChildBQ -> Engine"}
+{"event": "log", "id": 54, "line": "chain LikeBP           9999001_LikeBP -> 9999001_LikeBQ -> Engine"}
+{"event": "log", "id": 54, "line": "chain ShowBP           9999001_ShowBP -> 9999001_ShowBQ -> Engine"}
+{"event": "log", "id": 54, "line": "check: 17 files, 12 cross-references into the mod resolved - no problems"}
+{"id": 54, "ok": true, "result": {"animTag": "302", "name": "dup_2", "ok": true, "out": "$O/dup_2"}}
+{"id": 55, "ok": true, "result": {"edits": 1, "log": ["MVP skin 1011001 now plays the MVP scene of skin 1011304 (scene 1011304309, lv)"], "ok": true}}
+{"id": 56, "ok": true, "result": {"edits": 1, "log": ["MVP skin 1012001 now plays the MVP scene of skin 1012400 (scene 1012400305, lv)"], "ok": true}}
+{"id": 57, "ok": true, "result": {"edits": 1, "log": ["BG skin 1011001 now uses the Costumes-page background of skin 506 (skin_1011506, 10115060)"], "ok": true}}
+{"id": 58, "ok": true, "result": {"edits": 1, "log": ["VOICE skin 1016001 now has the voice of skin 502 (1016502_HeroVoice)"], "ok": true}}
+{"id": 59, "ok": true, "result": {"edits": 1, "log": ["PORTRAIT item table: 8 names, 2 of them img_skin pictures", "PORTRAIT (names of img_skin_1048399 are not in the item table; renaming the default portrait entry)", "PORTRAIT hero 1048: the default skin's lobby portrait is now the picture of skin 399 (img_skin_1048399)", "PORTRAIT the game's hero table could not be read - lobby portrait left unchanged"], "ok": true}}
+{"id": 60, "ok": true, "result": {"edits": 1, "log": ["PORTRAIT the game's item table could not be read - lobby portrait left unchanged", "PORTRAIT hero 1048 lobby portrait is now the picture of skin 306 (img_skin_1048306)"], "ok": true}}
+{"id": 61, "ok": true, "result": {"edits": 0, "log": ["MVP the game's MVP table could not be read - MVP left unchanged"], "ok": false}}
+{"id": 62, "ok": true, "result": {"edits": 0, "log": [], "ok": false}}
+{"id": 63, "ok": true, "result": {"chain": ["505", "504", "502"]}}
+{"id": 64, "ok": true, "result": {"chain": ["506", "505", "504", "502"]}}
+{"id": 65, "ok": true, "result": {"chain": ["502"]}}
+{"id": 66, "ok": true, "result": {"chain": ["999"]}}
+{"id": 67, "ok": true, "result": {"chain": ["300"]}}
+{"id": 68, "ok": false}

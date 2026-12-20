@@ -281,8 +281,21 @@ pub fn preflight(eng: &mut Engine, info: &Info, ch: &str, new_skin: &str, sfx: &
 
 // ---------------------------------------------------------------- building
 #[derive(Clone, Debug, Default)]
-pub struct Args { pub vanilla: String, pub out: String, pub ch: String, pub new_skin: String, pub target: String, pub sfx_skin: Option<String>, pub no_sfx: bool, pub replace: String, pub follow: bool, pub ids: Option<String> }
+pub struct Args { pub vanilla: String, pub out: String, pub ch: String, pub new_skin: String, pub target: String, pub sfx_skin: Option<String>, pub voice_skin: Option<String>, pub no_sfx: bool, pub replace: String, pub follow: bool, pub ids: Option<String> }
 impl Args { pub fn tgt(&self) -> &str { if self.target.is_empty() { "001" } else { &self.target } } }
+
+/// the costume number whose voice the chosen skin speaks with (from the game's skin table), when it is another one than the skin itself / its animation tag / the replaced skin; else None
+fn voice_tag(a: &Args, tag: i32, used: i32, tgt_tag: i32) -> Option<i32> {
+    let v: i32 = a.voice_skin.as_deref()?.trim().parse().ok()?;
+    if v != 0 && ![tag, used, tgt_tag].contains(&v) && (100..=899).contains(&v) { Some(v) } else { None }
+}
+/// skin folders besides the default's whose animations the swapped default may play: the chosen skin's, its animation tag's, and the costume whose voice it speaks with (Lady Loki = 502, her Blueprint folder 002)
+fn sound_folders(a: &Args, tag: i32, used: i32, tgt_tag: i32) -> Vec<String> {
+    let mut f: Vec<String> = vec![]; let mut add = |x: String| if !f.contains(&x) { f.push(x) };
+    add(format!("{tag:03}")); add(format!("{used:03}"));
+    if let Some(v) = voice_tag(a, tag, used, tgt_tag) { add(format!("{v:03}")); if (502..=599).contains(&v) { add(format!("{:03}", v - 500)); } }
+    f
+}
 
 /// folder of a Blueprint below its skin folder: '' for 1024001/1024001_ChildBP, 'CrowStorm/' for Hela's 1024001/CrowStorm/1024001_CrowStorm_ChildActor_BP
 pub fn sub_of(path: &str) -> String {
@@ -304,30 +317,34 @@ pub fn anim_tag(info: &SoundInfo, n: i32) -> Option<i32> {
     None
 }
 
-fn retag_asset(uasset: &str, sfx_tag: i32, tgt_tag: i32, alias: Option<i32>) -> Res<(Vec<u8>, usize, usize, Vec<String>, usize)> {
-    let (u, recs) = anim_records(uasset)?; let mut u = u; let (mut parked, mut promoted) = (0, 0); let mut notes = vec![];
+/// -> (new .uexp, parked, promoted, notes, unreadable, promoted by the voice); `voice` = the costume whose voice the chosen skin speaks with: its breathing notifies carry that costume's tag, so where the chosen skin has none of its own they are used
+fn retag_asset(uasset: &str, sfx_tag: i32, tgt_tag: i32, alias: Option<i32>, voice: Option<i32>) -> Res<(Vec<u8>, usize, usize, Vec<String>, usize, usize)> {
+    let (u, recs) = anim_records(uasset)?; let mut u = u; let (mut parked, mut promoted, mut by_voice) = (0, 0, 0); let mut notes = vec![];
     let classes: BTreeSet<&String> = recs.iter().map(|r| &r.cls).collect();
     for cls in classes {
         let grp: Vec<&AnimRec> = recs.iter().filter(|r| r.cls == *cls && r.tag.is_some()).collect();
         let d: Vec<&&AnimRec> = grp.iter().filter(|r| r.tag == Some(tgt_tag)).collect(); let mut t: Vec<&&AnimRec> = grp.iter().filter(|r| r.tag == Some(sfx_tag)).collect(); let mut used = sfx_tag;
         if t.is_empty() { if let Some(al) = alias { t = grp.iter().filter(|r| r.tag == Some(al)).collect(); used = al; } }      // a 00x skin with a SoundTable of its own: its animation sounds are tagged 5xx
+        let mut via = false;
+        if t.is_empty() && cls.starts_with("AN_AkEventBreath") { if let Some(vt) = voice { t = grp.iter().filter(|r| r.tag == Some(vt)).collect(); used = vt; via = !t.is_empty(); } }      // breathing is part of the voice
         if t.is_empty() { continue; }
         if d.len() > t.len() { notes.push(format!("{cls}: default has {} entries but skin {used} only {} - left unchanged", d.len(), t.len())); continue; }
         for r in &d { put_u16(&mut u, r.upos.unwrap(), 999); parked += 1; }
         for r in &t { put_u16(&mut u, r.upos.unwrap(), tgt_tag as u16); promoted += 1; }
+        if via { by_voice += t.len(); }
     }
-    Ok((u, parked, promoted, notes, recs.iter().filter(|r| r.tag.is_none()).count()))
+    Ok((u, parked, promoted, notes, recs.iter().filter(|r| r.tag.is_none()).count(), by_voice))
 }
 
 /// write every default animation asset that holds skin-`sfx` sounds into the mod with the tags swapped -> number written
 pub fn swap_animation_sounds(a: &Args, ch: &str, sfx: &str, used_tag: i32, log: Log) -> Res<usize> {
     let tag: i32 = sfx.parse().map_err(|_| format!("ValueError: invalid literal for int() with base 10: '{sfx}'"))?;
-    let (mut written, mut parked_t, mut prom_t) = (0, 0, 0); let mut byfolder: BTreeMap<String, usize> = BTreeMap::new(); let mut issues = vec![];
-    let tgt = a.tgt(); let tgt_tag = if tgt == "001" { 1 } else { tgt.parse().map_err(|_| "ValueError".to_string())? }; let d = format!("{ch}001");
+    let (mut written, mut parked_t, mut prom_t, mut voice_t) = (0, 0, 0, 0); let mut byfolder: BTreeMap<String, usize> = BTreeMap::new(); let mut issues = vec![];
+    let tgt = a.tgt(); let tgt_tag = if tgt == "001" { 1 } else { tgt.parse().map_err(|_| "ValueError".to_string())? }; let d = format!("{ch}001"); let voice = voice_tag(a, tag, used_tag, tgt_tag);
     if used_tag != tag { log(&format!("SFX skin {tag:03} keeps its sounds inside the animations under its other number {used_tag} - those are used")); }
     for f in find_sound_assets(&a.vanilla, ch) {
         if !Pkg::parse(Path::new(&f))?.names.iter().any(|n| n.starts_with("AN_Ak")) { continue; }
-        let (data, pk, pr, notes, unres) = retag_asset(&f, tag, tgt_tag, if used_tag != tag { Some(used_tag) } else { None })?;
+        let (data, pk, pr, notes, unres, bv) = retag_asset(&f, tag, tgt_tag, if used_tag != tag { Some(used_tag) } else { None }, voice)?;
         if unres > 0 {
             let ev: Vec<String> = Pkg::parse(Path::new(&f))?.names.iter().filter(|n| { let l = n.to_lowercase(); ["vo_", "sfx_", "play_", "stop_"].iter().any(|p| l.starts_with(p)) }).take(6).cloned().collect();
             issues.push(format!("{}: {unres} sound entries with an unreadable tag (no skin tag = they play for every skin){}", base(&f), if ev.is_empty() { String::new() } else { format!(" events: {}", ev.join(", ")) }));
@@ -338,11 +355,12 @@ pub fn swap_animation_sounds(a: &Args, ch: &str, sfx: &str, used_tag: i32, log: 
         let rel: Vec<&str> = norm[i + 1..].split('/').collect();
         let mut dest = Path::new(&a.out).join("Marvel").join("Content").join("Marvel").join("Characters"); for x in &rel { dest = dest.join(x); }
         mkdirs(dest.parent().unwrap())?; cp(Path::new(&f), &dest)?; wr(&with_ext(&dest.to_string_lossy(), ".uexp"), &data)?;
-        written += 1; parked_t += pk; prom_t += pr;
+        written += 1; parked_t += pk; prom_t += pr; voice_t += bv;
         let key = { let m = rel[2..rel.len() - 1].join("/"); if m.is_empty() { "(top)".to_string() } else { m } }; *byfolder.entry(key).or_insert(0) += 1;
     }
     log(&format!("SFX animations: {written} file(s) changed {}", pyrepr(&byfolder)));
     log(&format!("SFX {} sound entries parked: {parked_t} | skin {sfx} entries made {}'s: {prom_t}", if tgt == "001" { "default".to_string() } else { format!("skin {tgt}") }, if tgt == "001" { "the default".to_string() } else { format!("skin {tgt}") }));
+    if let Some(v) = voice { log(&format!("SFX breathing: skin {sfx} has none of its own - {voice_t} breathing entr{} of skin {v} (the voice it speaks with) {} used", if voice_t == 1 { "y" } else { "ies" }, if voice_t == 1 { "is" } else { "are" })); }
     for x in issues.iter().take(10) { log(&format!("     note: {x}")); }
     Ok(written)
 }
@@ -380,8 +398,9 @@ fn breath_report(vanilla: &str, ch: &str, folders: &[String], log: Log) {
 pub fn swap_costume_sounds(a: &Args, ch: &str, sfx: &str, used_tag: i32, log: Log) -> Res<usize> {
     let tag: i32 = sfx.parse().map_err(|_| format!("ValueError: invalid literal for int() with base 10: '{sfx}'"))?;
     let tgt = a.tgt(); let tgt_tag = if tgt == "001" { 1 } else { tgt.parse().map_err(|_| "ValueError".to_string())? };
-    { let mut bf: Vec<String> = vec!["001".to_string()]; for x in [format!("{tag:03}"), format!("{used_tag:03}")] { if !bf.contains(&x) { bf.push(x); } } breath_report(&a.vanilla, ch, &bf, log); }
-    let mut written = 0; let mut folders: Vec<String> = vec![format!("{tag:03}")]; let u3 = format!("{used_tag:03}"); if !folders.contains(&u3) { folders.push(u3); }
+    let folders = sound_folders(a, tag, used_tag, tgt_tag); let voice = voice_tag(a, tag, used_tag, tgt_tag);
+    { let mut bf: Vec<String> = vec!["001".to_string()]; for x in &folders { if !bf.contains(x) { bf.push(x.clone()); } } breath_report(&a.vanilla, ch, &bf, log); }
+    let mut written = 0;
     for f3 in folders {
         if f3 == tgt { continue; }
         let files = find_skin_sound_assets(&a.vanilla, ch, &f3); if files.is_empty() { continue; }
@@ -390,7 +409,7 @@ pub fn swap_costume_sounds(a: &Args, ch: &str, sfx: &str, used_tag: i32, log: Lo
         let (mut n, mut parked_t, mut prom_t) = (0, 0, 0); let mut byfolder: BTreeMap<String, usize> = BTreeMap::new(); let mut issues = vec![];
         for f in &files {
             if !Pkg::parse(Path::new(f))?.names.iter().any(|n| n.starts_with("AN_Ak")) { continue; }
-            let (data, pk, pr, notes, _) = retag_asset(f, tag, tgt_tag, if used_tag != tag { Some(used_tag) } else { None })?;
+            let (data, pk, pr, notes, _, _) = retag_asset(f, tag, tgt_tag, if used_tag != tag { Some(used_tag) } else { None }, voice)?;
             for x in notes { issues.push(format!("{}: {x}", &base(f)[..base(f).len() - 7])); }
             if pr == 0 { continue; }
             let norm = f.replace('\\', "/"); let i = norm.rfind(&format!("/{ch}/{ch}{f3}/")).ok_or("ValueError: substring not found")?;
@@ -419,7 +438,7 @@ fn breath_digit(n: &str, ch: &str) -> Option<char> {
 pub fn swap_breath(a: &Args, ch: &str, sfx: &str, used_tag: i32, log: Log) -> Res<usize> {
     let tgt = a.tgt(); if tgt != "001" { return Ok(0); }
     let tag: i32 = sfx.parse().map_err(|_| format!("ValueError: invalid literal for int() with base 10: '{sfx}'"))?;
-    let mut folders: Vec<String> = vec!["001".to_string()]; for x in [format!("{tag:03}"), format!("{used_tag:03}")] { if !folders.contains(&x) { folders.push(x); } }
+    let mut folders: Vec<String> = vec!["001".to_string()]; for x in sound_folders(a, tag, used_tag, 1) { if !folders.contains(&x) { folders.push(x); } }
     let mut files: BTreeMap<String, Vec<String>> = BTreeMap::new(); let mut names_of: HashMap<String, Vec<String>> = HashMap::new(); let mut digits: BTreeMap<String, BTreeSet<char>> = BTreeMap::new(); let mut known: BTreeSet<String> = BTreeSet::new();
     for f3 in &folders {
         let list = find_skin_sound_assets(&a.vanilla, ch, f3);

@@ -48,19 +48,21 @@
 {"args": {"char": "9999", "newSkin": "999", "outDir": "$O", "vanilla": "$T/swap/v1"}, "cmd": "build", "id": 48}
 {"args": {"char": "9999", "newSkin": "302", "outDir": "$O", "target": "302", "vanilla": "$T/swap/v1"}, "cmd": "build", "id": 49}
 {"args": {"char": "9999", "newSkin": "302", "outDir": "$T/nowhere", "vanilla": "$T/swap/v1"}, "cmd": "build", "id": 50}
-{"args": {"char": "9999", "name": "dup", "newSkin": "302", "outDir": "$O", "vanilla": "$T/swap/v1"}, "cmd": "build", "id": 51}
-{"args": {"char": "9999", "name": "dup", "newSkin": "302", "outDir": "$O", "vanilla": "$T/swap/v1"}, "cmd": "build", "id": 52}
-{"args": {"mvpDir": "$T/tables/mvp", "out": "$O/t1", "records": [{"char": "1011", "skin": "304", "target": "001"}]}, "cmd": "mvptable", "id": 53}
-{"args": {"mvpDir": "$T/tables/mvp", "out": "$O/t2", "records": [{"bg": false, "char": "1011", "mvp": false, "skin": "304", "target": "001"}, {"char": "1012", "skin": "400", "target": "001"}]}, "cmd": "mvptable", "id": 54}
-{"args": {"mvpDir": "$T/tables/skin", "out": "$O/t3", "records": [{"bg": true, "char": "1011", "mvp": false, "skin": "506", "target": "001"}]}, "cmd": "mvptable", "id": 55}
-{"args": {"mvpDir": "$T/tables/voice", "out": "$O/t4", "records": [{"char": "1016", "look": true, "mvp": false, "skin": "502", "target": "001", "voice": "502"}]}, "cmd": "mvptable", "id": 56}
-{"args": {"mvpDir": "$T/tables/item", "out": "$O/t5", "records": [{"char": "1048", "have": ["399"], "mvp": false, "portrait": true, "skin": "399", "target": "001"}]}, "cmd": "mvptable", "id": 57}
-{"args": {"mvpDir": "$T/tables/hero", "out": "$O/t6", "records": [{"char": "1048", "have": ["306"], "mvp": false, "portrait": true, "skin": "306", "sources": ["306"], "target": "001"}]}, "cmd": "mvptable", "id": 58}
-{"args": {"mvpDir": "$T/tables/empty", "out": "$O/t7", "records": [{"char": "1011", "skin": "304", "target": "001"}]}, "cmd": "mvptable", "id": 59}
-{"args": {"mvpDir": "$T/tables/mvp", "out": "$O/t8", "records": []}, "cmd": "mvptable", "id": 60}
-{"args": {"char": "1014", "skin": "505", "vanilla": "$T/tables/v9"}, "cmd": "mvpchain", "id": 61}
-{"args": {"char": "1014", "skin": "506", "vanilla": "$T/tables/v9"}, "cmd": "mvpchain", "id": 62}
-{"args": {"char": "1014", "skin": "502", "vanilla": "$T/tables/v9"}, "cmd": "mvpchain", "id": 63}
-{"args": {"char": "1014", "skin": "999", "vanilla": "$T/tables/v9"}, "cmd": "mvpchain", "id": 64}
-{"args": {"char": "1014", "skin": "300", "vanilla": "$T/tables/v9"}, "cmd": "mvpchain", "id": 65}
-{"args": {}, "cmd": "nosuchcommand", "id": 66}
+{"args": {"char": "9996", "newSkin": "004", "outDir": "$O", "sfx": "504", "vanilla": "$T/swap/v9", "voiceSkin": "502"}, "cmd": "build", "id": 51}
+{"args": {"char": "9996", "newSkin": "004", "outDir": "$O", "sfx": "504", "vanilla": "$T/swap/v9"}, "cmd": "build", "id": 52}
+{"args": {"char": "9999", "name": "dup", "newSkin": "302", "outDir": "$O", "vanilla": "$T/swap/v1"}, "cmd": "build", "id": 53}
+{"args": {"char": "9999", "name": "dup", "newSkin": "302", "outDir": "$O", "vanilla": "$T/swap/v1"}, "cmd": "build", "id": 54}
+{"args": {"mvpDir": "$T/tables/mvp", "out": "$O/t1", "records": [{"char": "1011", "skin": "304", "target": "001"}]}, "cmd": "mvptable", "id": 55}
+{"args": {"mvpDir": "$T/tables/mvp", "out": "$O/t2", "records": [{"bg": false, "char": "1011", "mvp": false, "skin": "304", "target": "001"}, {"char": "1012", "skin": "400", "target": "001"}]}, "cmd": "mvptable", "id": 56}
+{"args": {"mvpDir": "$T/tables/skin", "out": "$O/t3", "records": [{"bg": true, "char": "1011", "mvp": false, "skin": "506", "target": "001"}]}, "cmd": "mvptable", "id": 57}
+{"args": {"mvpDir": "$T/tables/voice", "out": "$O/t4", "records": [{"char": "1016", "look": true, "mvp": false, "skin": "502", "target": "001", "voice": "502"}]}, "cmd": "mvptable", "id": 58}
+{"args": {"mvpDir": "$T/tables/item", "out": "$O/t5", "records": [{"char": "1048", "have": ["399"], "mvp": false, "portrait": true, "skin": "399", "target": "001"}]}, "cmd": "mvptable", "id": 59}
+{"args": {"mvpDir": "$T/tables/hero", "out": "$O/t6", "records": [{"char": "1048", "have": ["306"], "mvp": false, "portrait": true, "skin": "306", "sources": ["306"], "target": "001"}]}, "cmd": "mvptable", "id": 60}
+{"args": {"mvpDir": "$T/tables/empty", "out": "$O/t7", "records": [{"char": "1011", "skin": "304", "target": "001"}]}, "cmd": "mvptable", "id": 61}
+{"args": {"mvpDir": "$T/tables/mvp", "out": "$O/t8", "records": []}, "cmd": "mvptable", "id": 62}
+{"args": {"char": "1014", "skin": "505", "vanilla": "$T/tables/v9"}, "cmd": "mvpchain", "id": 63}
+{"args": {"char": "1014", "skin": "506", "vanilla": "$T/tables/v9"}, "cmd": "mvpchain", "id": 64}
+{"args": {"char": "1014", "skin": "502", "vanilla": "$T/tables/v9"}, "cmd": "mvpchain", "id": 65}
+{"args": {"char": "1014", "skin": "999", "vanilla": "$T/tables/v9"}, "cmd": "mvpchain", "id": 66}
+{"args": {"char": "1014", "skin": "300", "vanilla": "$T/tables/v9"}, "cmd": "mvpchain", "id": 67}
+{"args": {}, "cmd": "nosuchcommand", "id": 68}

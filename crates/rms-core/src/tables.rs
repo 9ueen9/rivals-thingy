@@ -207,6 +207,16 @@ fn costumes(row: &dyn Fn(&str, &str) -> Option<Spec>, ch: &str, sks: &[String]) 
     }
     cands
 }
+/// the costume whose voice a skin speaks with, read from the saved dump of the game's hero skin table (Seaside Siren 504 -> 502: its voice is 1016502_HeroVoice);
+/// None when the dump is not at hand or the skin speaks with its own voice
+pub fn voice_costume(dir: &str, ch: &str, skin: &str) -> Option<String> {
+    let js = Path::new(dir).join("MarvelHeroSkinTable.json"); if !js.exists() { return None; }
+    let doc = json::parse(&String::from_utf8(rd(&js).ok()?).ok()?).ok()?; let ex = ex0(&doc).ok()?;
+    let mut specs: Vec<(String, Spec)> = vec![]; voice_specs(ex, &mut specs);
+    let spec = |k: &str| specs.iter().find(|x| x.0 == k).map(|x| x.1.clone());
+    let row = |c: &str, sk: &str| spec(&format!("{c}{sk}")).or_else(|| spec(&format!("ps{c}{sk}")));
+    costumes(&row, ch, &[skin.to_string()]).get(1).cloned()
+}
 pub fn build_voice_table(out: &str, dir: &str, records: &[Record], log: Log) -> Res<usize> {
     let ua = tdir_find(dir, "MarvelHeroSkinTable.uasset"); let js = Path::new(dir).join("MarvelHeroSkinTable.json");
     let Some(ua) = ua.filter(|_| js.exists()) else { log("VOICE the game's hero skin table could not be read - voice / physics left unchanged"); return Ok(0) };

@@ -364,9 +364,15 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
     let game = sget(&s, "source") == "game"; let sfx = or_def(sget(a, "sfx"), "same");
     // the skin whose spoken lines (hero voice, breathing) the swap takes
     let want_voice = if game && sfx != "default" && !off("anim") { if sfx == "same" { new_skin.clone() } else { sfx.clone() } } else { String::new() };
+    let mut voice_skin = String::new();     // the costume the chosen skin's voice belongs to (Seaside Siren 504 speaks with Lady Loki's 502): her breathing notifies carry that costume's tag
     if game && sfx != "default" && !off("anim") {
         let sk = if sfx == "same" { new_skin.clone() } else { sfx.clone() };
-        if d3(&sk) { if let Err(e) = prepare_skin_anims(app, &ch, &sk, &cancelled) { if e.contains("Cancelled") { return Err(e); } log(app, &format!("Skin {ch}{sk}'s own animations: could not be read from the game ({e})"), "warn"); } }
+        if d3(&sk) {
+            if let Some(v) = crate::tables::voice_costume(&app.user_dir().join("mvp-cache").join("t").to_string_lossy(), &ch, &sk).filter(|v| d3(v) && *v != sk && v.as_str() != "001") { voice_skin = v; }
+            let mut want = vec![sk.clone()];
+            if !voice_skin.is_empty() { let n: i32 = voice_skin.parse().unwrap_or(0); want.push(voice_skin.clone()); if (502..=599).contains(&n) { want.push(format!("{:03}", n - 500)); } }
+            for w in want { if let Err(e) = prepare_skin_anims(app, &ch, &w, &cancelled) { if e.contains("Cancelled") { return Err(e); } log(app, &format!("Skin {ch}{w}'s own animations: could not be read from the game ({e})"), "warn"); } }
+        }
     }
     let want_look = game && !off("child") && !flag(&parts, "test");   // the skin's hair/cloth collision shapes + accessory sockets (game skin table) follow its model
     let (want_mvp, want_bg, want_pt) = (flag(&parts, "mvp"), flag(&parts, "bg"), flag(&parts, "pt") && target == "001");
@@ -377,7 +383,7 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
             let v: Vec<String> = c.get("chain").map(|x| x.arr().iter().filter_map(|y| y.str().map(String::from)).collect()).unwrap_or_default(); if !v.is_empty() { chain = v; } }
         mvp_chain = Some(chain);
     }
-    let r = request(app, "build", &with(&engine_args(app, a), vec![("outDir", V::s(&work.to_string_lossy())), ("name", V::s(&name))]))?;
+    let r = request(app, "build", &with(&engine_args(app, a), vec![("outDir", V::s(&work.to_string_lossy())), ("name", V::s(&name)), ("voiceSkin", V::s(&voice_skin))]))?;
     let r_ok = flag(&r, "ok"); let r_out = sget(&r, "out");
     let mut res_ok = r_ok; let mut res_name = name.clone(); let mut installed = false; let mut verified = V::Null; let mut was_cancelled = false;
     if !r_ok { log(app, "The engine reported problems (see above) - nothing was installed.", "err"); }

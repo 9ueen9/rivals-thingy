@@ -99,7 +99,7 @@ impl Bridge {
         let mut log = |m: &str| { for l in m.lines() { if skip.get() && (l.starts_with("check:") || l.starts_with("chain ") || l.starts_with("SFX kept")) { continue; } emit(l); } };
         let sfx_eff = if sfx == "same" { new_skin.clone() } else { sfx.clone() };
         let deferred = sfx != "default" && !(w_st && w_gas && w_anim);
-        let args = Args { vanilla: vanilla.clone(), out: out.clone(), ch: ch.clone(), new_skin: new_skin.clone(), target: target.clone(), sfx_skin: if sfx == "same" { None } else { Some(sfx.clone()) }, no_sfx: sfx == "default" || deferred,
+        let args = Args { vanilla: vanilla.clone(), out: out.clone(), ch: ch.clone(), new_skin: new_skin.clone(), target: target.clone(), sfx_skin: if sfx == "same" { None } else { Some(sfx.clone()) }, voice_skin: { let v = s_of(a, "voiceSkin"); if v.is_empty() { None } else { Some(v) } }, no_sfx: sfx == "default" || deferred,
             replace: if replace.is_empty() { "none".into() } else { replace.join(",") }, follow: truthy(a, "others") || truthy(&parts, "others"), ids: opt(&ids).map(String::from) };
         log(&format!("Building {ch}: {} <- skin {new_skin} (sounds: {sfx}) -> {}", if target == "001" { "default".to_string() } else { format!("skin {target}") }, base(&out)));
         skip.set(deferred); let (mut ok, err) = run_scratch(&mut self.eng, &args, &mut log); skip.set(false);
