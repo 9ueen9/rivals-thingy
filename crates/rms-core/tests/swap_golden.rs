@@ -22,7 +22,7 @@ fn matches_the_python_engine() {
     for l in want.iter().filter(|l| l.starts_with("S\t")) {
         let f: Vec<&str> = l.split('\t').collect(); let (name, v, ch, new, target, sfx, no_sfx, replace, follow, ids, voice) = (f[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8], f[9], f[10], f[11]);
         let o = tmp.join(name).join("mod");
-        let a = Args { vanilla: dir.join(v).to_string_lossy().to_string(), out: o.to_string_lossy().to_string(), ch: ch.into(), new_skin: new.into(), target: target.into(), sfx_skin: dash(sfx), voice_skin: dash(voice), no_sfx: no_sfx == "1", replace: replace.into(), follow: follow == "1", ids: dash(ids).map(|i| dir.join(i).to_string_lossy().to_string()) };
+        let a = Args { vanilla: dir.join(v).to_string_lossy().to_string(), out: o.to_string_lossy().to_string(), ch: ch.into(), new_skin: new.into(), target: target.into(), sfx_skin: dash(sfx), voice_skin: dash(voice), no_sfx: no_sfx == "1", replace: replace.into(), follow: follow == "1", ids: dash(ids).map(|i| dir.join(i).to_string_lossy().to_string()), also: vec![] };
         let mut eng = Engine::new(); let mut logs: Vec<String> = vec![];
         let (ok, err) = run_scratch(&mut eng, &a, &mut |m| logs.push(m.to_string()));
         out.push(l.to_string());

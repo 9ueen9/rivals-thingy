@@ -82,7 +82,7 @@ pub fn prepare(o: &Opts) -> Result<Prep, String> {
     let containers = x::list_containers(&o.game_root, false);
     if containers.is_empty() { return Err("No game containers (*.utoc) found - check the game folder in Settings.".into()); }
     let game = o.work_dir.join("game"); let _ = fs::remove_dir_all(&o.work_dir); fs::create_dir_all(&game).map_err(|e| e.to_string())?; fs::create_dir_all(&r.src).map_err(|e| e.to_string())?;
-    let swap: HashMap<&str, &SwapSfx> = o.swap_sfx.iter().map(|e| (e.ch.as_str(), e)).collect();
+    let mut swap: HashMap<&str, Vec<&SwapSfx>> = HashMap::new(); for e in &o.swap_sfx { swap.entry(e.ch.as_str()).or_default().push(e); }      // a hero can have several ("keep both skins' sounds"): the default's and another skin's
     log(emit, &format!("Montages: reading {} animation montage(s) from the game and zeroing their camera curves...", o.wanted.len()), "");
     let mut names: Vec<String> = vec![]; for w in &o.wanted { let n = format!("/{}", w.name); if !names.contains(&n) { names.push(n); } }
     for chunk in names.chunks(250) {
@@ -118,11 +118,13 @@ pub fn prepare(o: &Opts) -> Result<Prep, String> {
             if tagged == 0 { r.no_sound += 1; continue; }
         } else if z.curves.is_empty() || z.changed == 0 { r.none += 1; continue; }
         let mut buf = z.buf.clone();
-        if let Some(sw) = swap.get(p.hero.as_str()) {
+        if let Some(sws) = swap.get(p.hero.as_str()) {
             match camera::sound_records(&ua_b, &ue_b) {
-                Ok(all) => { let sounds: Vec<camera::SoundRec> = all.into_iter().filter(|x| x.tag.is_some()).collect();
-                    if !sounds.is_empty() { let sfx: i32 = sw.sfx.parse().unwrap_or(0); let tgt: i32 = if sw.target == "001" { 1 } else { sw.target.parse().unwrap_or(0) };
-                        let (_, promoted) = camera::retag_bytes(&mut buf, &sounds, sfx, tgt); if promoted > 0 { r.sfx_packages += 1; used.insert(sw.ch.clone()); } } }
+                Ok(all) => { let mut sounds: Vec<camera::SoundRec> = all.into_iter().filter(|x| x.tag.is_some()).collect();
+                    if !sounds.is_empty() { let mut any = false;
+                        for sw in sws { let sfx: i32 = sw.sfx.parse().unwrap_or(0); let tgt: i32 = if sw.target == "001" { 1 } else { sw.target.parse().unwrap_or(0) };
+                            let (_, promoted) = camera::retag_records(&mut buf, &mut sounds, sfx, tgt); if promoted > 0 { any = true; used.insert(sw.ch.clone()); } }
+                        if any { r.sfx_packages += 1; } } }
                 Err(e) => { r.skipped.push((p.name.clone(), format!("sound notifies not readable: {e}"))); continue }
             }
         }
@@ -176,7 +178,7 @@ mod skin_copy_tests {
     fn no_shake_also_zeroes_the_montages_of_the_skins_the_abilities_come_from() {                       // the same cases as test/animdata-test.js
         let recs = vec![v(r#"{"char":"1016","skin":"004","target":"001","chain":["004","002"],"look":true,"lookRes":true}"#), v(r#"{"char":"1020","skin":"301","target":"001","chain":["301"],"look":true,"lookRes":false,"lookFiles":false}"#),
             v(r#"{"char":"1030","skin":"302","target":"301","chain":["302"],"look":true}"#), v(r#"{"char":"1040","skin":"303","target":"001","chain":["303"],"look":false}"#)];
-        let sfx = vec![SwapSfx { ch: "1016".into(), sfx: "502".into(), target: "001".into(), name: String::new(), detected: false }, SwapSfx { ch: "1020".into(), sfx: "301".into(), target: "001".into(), name: String::new(), detected: false }];
+        let sfx = vec![SwapSfx { ch: "1016".into(), sfx: "502".into(), target: "001".into(), name: String::new(), detected: false, both: false }, SwapSfx { ch: "1020".into(), sfx: "301".into(), target: "001".into(), name: String::new(), detected: false, both: false }];
         let sk = skins_by_hero(&recs, &sfx);
         assert_eq!(sk.len(), 1); assert_eq!(sk[0].0, "1016"); let mut s = sk[0].1.clone(); s.sort(); assert_eq!(s, vec!["002", "004", "502"]);
         let w = |p: &str, n: &str| Wanted { key: p.to_lowercase(), path: p.into(), name: n.into(), hero: "1016".into() };

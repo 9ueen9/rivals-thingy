@@ -34,23 +34,26 @@ pub fn skin_label(names: &HashMap<String, String>, ch: &str, skin: &str) -> Stri
 
 // ---- Skin Swap's sound choice
 #[derive(Debug, Clone, Default, PartialEq)]
-pub struct SwapSfx { pub ch: String, pub sfx: String, pub target: String, pub name: String, pub detected: bool }
+pub struct SwapSfx { pub ch: String, pub sfx: String, pub target: String, pub name: String, pub detected: bool, pub both: bool }
 fn d3(v: Option<&V>) -> Option<String> { let s = match v? { V::Str(s) => s.clone(), V::Int(i) => i.to_string(), _ => return None }; if s.len() == 3 && s.bytes().all(|b| b.is_ascii_digit()) { Some(s) } else { None } }
 pub fn read_swap_sfx(file: &Path) -> Vec<SwapSfx> {
     let Ok(t) = fs::read_to_string(file) else { return vec![] }; let Ok(j) = json::parse(&t) else { return vec![] };
     let Some(V::Arr(es)) = j.get("entries") else { return vec![] };
     es.iter().filter_map(|e| { let c = e.get("char").and_then(|x| x.str())?; if c.len() != 4 || !c.bytes().all(|b| b.is_ascii_digit()) { return None; }
-        Some(SwapSfx { ch: c.into(), sfx: d3(e.get("sfx"))?, target: d3(e.get("target"))?, name: e.get("name").and_then(|x| x.str()).unwrap_or("").into(), detected: false }) }).collect()
+        Some(SwapSfx { ch: c.into(), sfx: d3(e.get("sfx"))?, target: d3(e.get("target"))?, name: e.get("name").and_then(|x| x.str()).unwrap_or("").into(), detected: false, both: matches!(e.get("both"), Some(V::Bool(true))) }) }).collect()
 }
-pub enum Rec<'a> { Set(&'a SwapSfx), Clear(&'a str), RemoveName(&'a str) }
-/// one entry per hero (the newest build wins); Clear / RemoveName drop entries
+pub enum Rec<'a> { Set(&'a SwapSfx), Clear(&'a str), RemoveName(&'a str), SetKeep(&'a SwapSfx), ClearTarget(&'a str, &'a str) }
+/// one entry per hero (the newest build wins); Clear / RemoveName drop entries.
+/// SetKeep / ClearTarget ("keep both skins' sounds"): one entry per hero AND replaced skin, so the default's and another skin's sound choice are both kept
+fn entry_v(s: &SwapSfx) -> V { let mut o = vec![("char", V::s(&s.ch)), ("sfx", V::s(&s.sfx)), ("target", V::s(&s.target)), ("name", V::s(&s.name)), ("at", V::s(&iso_now()))]; if s.both { o.push(("both", V::Bool(true))); } V::obj_of(o) }
 pub fn record_swap_sfx(file: &Path, r: Rec) {
     let mut es: Vec<V> = match fs::read_to_string(file).ok().and_then(|t| json::parse(&t).ok()) { Some(j) => match j.get("entries") { Some(V::Arr(a)) => a.clone(), _ => vec![] }, None => vec![] };
     match r {
         Rec::RemoveName(n) => es.retain(|e| e.get("name").and_then(|x| x.str()) != Some(n)),
         Rec::Clear(c) => es.retain(|e| e.get("char").and_then(|x| x.str()) != Some(c)),
-        Rec::Set(s) => { es.retain(|e| e.get("char").and_then(|x| x.str()) != Some(s.ch.as_str()));
-            es.push(V::obj_of(vec![("char", V::s(&s.ch)), ("sfx", V::s(&s.sfx)), ("target", V::s(&s.target)), ("name", V::s(&s.name)), ("at", V::s(&iso_now()))])); }
+        Rec::Set(s) => { es.retain(|e| e.get("char").and_then(|x| x.str()) != Some(s.ch.as_str())); es.push(entry_v(s)); }
+        Rec::SetKeep(s) => { es.retain(|e| !(e.get("char").and_then(|x| x.str()) == Some(s.ch.as_str()) && e.get("target").and_then(|x| x.str()) == Some(s.target.as_str())) && e.get("name").and_then(|x| x.str()) != Some(s.name.as_str())); es.push(entry_v(s)); }
+        Rec::ClearTarget(c, t) => es.retain(|e| !(e.get("char").and_then(|x| x.str()) == Some(c) && e.get("target").and_then(|x| x.str()) == Some(t))),
     }
     if let Some(d) = file.parent() { let _ = fs::create_dir_all(d); }
     let _ = fs::write(file, V::obj_of(vec![("entries", V::Arr(es))]).pretty());
@@ -63,7 +66,7 @@ pub fn iso_now() -> String {
 }
 /// sha1 of the choice (heroes in order): changes when a hero's sound choice does
 pub fn sig_of(entries: &[SwapSfx]) -> String {
-    let mut v: Vec<&SwapSfx> = entries.iter().collect(); v.sort_by(|a, b| a.ch.cmp(&b.ch));
+    let mut v: Vec<&SwapSfx> = entries.iter().collect(); v.sort_by(|a, b| a.ch.cmp(&b.ch).then_with(|| a.target.cmp(&b.target)));
     let j = V::Arr(v.iter().map(|e| V::strs(&[e.ch.as_str(), e.sfx.as_str(), e.target.as_str()])).collect());
     crate::sha1::sha1_hex(j.dump().as_bytes())
 }
@@ -93,7 +96,7 @@ pub fn detect_swap_mods(mod_names: &[String], heroes: &HashMap<String, String>) 
     for raw in mod_names { let name = if raw.to_lowercase().ends_with(".pak") { raw[..raw.len() - 4].to_string() } else { raw.clone() };
         let Some((h, sfx, tgt)) = swap_name(&name) else { continue }; let ch = hero_of(&by_name, &h);
         if ch.is_empty() || out.iter().any(|e| e.ch == ch) { continue; }
-        out.push(SwapSfx { ch, sfx, target: if tgt.is_empty() { "001".into() } else { tgt }, name, detected: true });
+        out.push(SwapSfx { ch, sfx, target: if tgt.is_empty() { "001".into() } else { tgt }, name, detected: true, both: false });
     }
     out
 }

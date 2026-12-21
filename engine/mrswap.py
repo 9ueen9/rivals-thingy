@@ -460,7 +460,7 @@ def swap_animation_sounds(a, char, sfx, log):
         written += 1; parked_t += pk; prom_t += pr; voice_t += bv; key = '/'.join(rel[2:-1]) or '(top)'; byfolder[key] = byfolder.get(key, 0) + 1
     log('SFX animations: %d file(s) changed %s' % (written, dict(sorted(byfolder.items()))))
     log('SFX %s sound entries parked: %d | skin %s entries made %s\'s: %d' % ('default' if tgt == '001' else 'skin ' + tgt, parked_t, sfx, 'the default' if tgt == '001' else 'skin ' + tgt, prom_t))
-    if voice: log('SFX breathing: skin %s has none of its own - %d breathing entr%s of skin %d (the voice it speaks with) %s used' % (sfx, voice_t, 'y' if voice_t == 1 else 'ies', voice, 'is' if voice_t == 1 else 'are'))
+    if voice and voice_t: log('SFX breathing: skin %s has none of its own - %d breathing entr%s of skin %d (the voice it speaks with) %s used' % (sfx, voice_t, 'y' if voice_t == 1 else 'ies', voice, 'is' if voice_t == 1 else 'are'))
     for x in issues[:10]: log('     note: ' + x)
     return written
 
@@ -1323,7 +1323,9 @@ def build_anim_files(out, tdir, vanilla, records, log=print):
     def row(c, sk): return spec.get(c + sk) or spec.get('ps' + c + sk)
     for r in recs:
         char = r['char']; T = char + r['target']; dflt = anim_data_files(vanilla, char, r['target'])
-        if not dflt: log('VOICE skin %s has no animation data files in your folder - they could not be replaced (press Rescan in Skin Swap)' % T); continue
+        if not dflt:
+            log('VOICE skin %s has no animation data files in your folder - they could not be replaced (press Rescan in Skin Swap)' % T if r['target'] == '001' else 'VOICE skin %s has no animation data files of its own in the game (it uses the default skin\'s) - nothing to replace for it' % T)
+            continue
         srcs = []
         for c in dict.fromkeys(_costumes(row, char, r.get('sources') or [r['skin']])):
             if c == r['target']: continue

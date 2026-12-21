@@ -246,7 +246,12 @@ fn effective_swap_sfx(app: &App, cli: &Cli, emit: Option<&(dyn Fn(Event) + Sync)
     for e in &add { u::record_swap_sfx(&swap_sfx_file(app), Rec::Set(e)); if let Some(em) = emit { em(Event::Log { line: format!("Skin Swap mod {}: sound choice {} found from its name", e.name, sfx_label(&hs, &sn, e)), level: "dim".into() }); } }
     let all = if add.is_empty() { rec.clone() } else { current_swap_sfx(app) }; (all, rec)
 }
-fn map_of(l: &[SwapSfx]) -> Vec<(String, String)> { l.iter().map(|e| (e.ch.clone(), format!("{}/{}", e.sfx, e.target))).collect() }
+/// per hero "sfx/target" - with several swaps of one hero ("keep both skins' sounds") the choices joined with "+" in a fixed order, so a change in any of them makes the montages again
+fn map_of(l: &[SwapSfx]) -> Vec<(String, String)> {
+    let mut out: Vec<(String, String)> = vec![];
+    for e in l { let v = format!("{}/{}", e.sfx, e.target); match out.iter_mut().find(|x| x.0 == e.ch) { Some(x) => { let mut parts: Vec<String> = x.1.split('+').map(String::from).collect(); parts.push(v); parts.sort(); x.1 = parts.join("+"); } None => out.push((e.ch.clone(), v)) } }
+    out
+}
 /// which heroes' montages must be made again: new, changed or dropped sound choices. rec_before: the recorded choice before name detection.
 fn sfx_todo(st: &V, m: &str, rec_before: &[SwapSfx], all: &[SwapSfx]) -> Vec<String> {
     let ours = sget(st, "name") == m && matches!(st, V::Obj(_)); let cur = map_of(all);

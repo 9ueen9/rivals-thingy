@@ -25,7 +25,7 @@ const LOG_DEFAULT = 188;
 const shown = h => !!h.name && !/^galacta$/i.test(h.name);
 const S = {
   cfg: {}, env: {}, heroes: [], heroData: {}, open: new Set(), hero: null, skin: null, target: '001', sfx: 'same',
-  parts: { child: true, show: true, like: true, soundTable: true, gas: true, anim: true, mvp: true, bg: true, lookState: true, lookRes: true, lookFiles: true },
+  parts: { child: true, show: true, like: true, soundTable: true, gas: true, anim: true, mvp: true, bg: true, lookState: true, lookRes: true, lookFiles: true, both: false },
   checks: [], busy: false, lastResult: null, log: [], buildProblems: [], view: 'plan', pyOk: false, pyError: '',
   nameTouched: false, showUnnamed: false, scanning: false, scanErr: '', logH: LOG_DEFAULT, logTall: false, prevLogH: LOG_DEFAULT
 };
@@ -258,6 +258,7 @@ function planRows() {
     rows.push({ key: 'lookRes', title: 'Ability animations', desc: 'Skin table: AbilityResTable', src: 'MarvelHeroSkinTable/ResTable', on: S.parts.lookRes !== false, avail: true });
     rows.push({ key: 'lookFiles', title: 'Animation data files', desc: 'Replaces the default\'s walk / hit / aim sets and ability animation tables with this skin\'s', src: 'AnimationDataAssets, AbilityResTable, GAS_AbilityResTable', on: S.parts.lookFiles !== false, avail: true });
   }
+  if (gameMode() && e) rows.push({ key: 'both', title: 'Keep both skins\' sounds (test)', desc: 'Also keeps the sounds of your other swap of this hero (the default skin\'s and a replaced skin\'s), so the mod that loads last does not undo the other. Build both swaps with this on.', src: `${c}001/Animations (shared by all skins)`, on: !!S.parts.both, avail: true, opt: true });
   // the 'other skins' step is always on and not changeable, so it is not shown
   return rows;
 }
@@ -518,7 +519,7 @@ function canBuild() {
   if (S.busy || S.scanning || !S.pyOk || !S.hero || !S.skin) return false;
   if (S.checks.some(c => c.level === 'error')) return false;
   if (!(S.cfg._name || '').trim() || buildHint()) return false;
-  return planRows().some(r => !r.auto && r.on);
+  return planRows().some(r => !r.auto && !r.opt && r.on);       // an option (Keep both skins' sounds) alone builds nothing
 }
 function updateBuildState() {
   $('#btn-build').disabled = !canBuild();
@@ -594,7 +595,7 @@ async function build() {
   }
   const hd = S.heroData[S.hero], e = sfxSkin(), ei = e ? skinInfo(S.hero, e) : null, ti = isDefaultTarget() ? null : skinInfo(S.hero, S.target);
   const avail = { soundTable: !!ei?.soundTable, gas: !!(hd.hasGasRows && ei?.gas && (isDefaultTarget() || ti?.gas)), anim: !!(hd.animAssets > 0 && ei?.animSounds > 0) };
-  const parts = { child: S.parts.child, show: S.parts.show, like: S.parts.like, mvp: !!S.parts.mvp && gameMode(), bg: !!S.parts.bg && gameMode(), pt: gameMode(), lookState: S.parts.lookState !== false, lookRes: S.parts.lookRes !== false, lookFiles: S.parts.lookFiles !== false };
+  const parts = { child: S.parts.child, show: S.parts.show, like: S.parts.like, mvp: !!S.parts.mvp && gameMode(), bg: !!S.parts.bg && gameMode(), pt: gameMode(), lookState: S.parts.lookState !== false, lookRes: S.parts.lookRes !== false, lookFiles: S.parts.lookFiles !== false, both: !!S.parts.both };
   ['soundTable', 'gas', 'anim'].forEach(k => parts[k] = avail[k] ? S.parts[k] : true);   // unavailable parts must not force the custom path
   S.lastResult = null; clearLog(true); switchTab('log'); setBusy(true); showStop(true);
   save({ hero: S.hero, skin: S.skin, target: S.target, sfx: S.sfx, outDir: S.cfg.outDir });

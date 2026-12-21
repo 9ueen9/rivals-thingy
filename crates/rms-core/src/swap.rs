@@ -280,14 +280,28 @@ pub fn preflight(eng: &mut Engine, info: &Info, ch: &str, new_skin: &str, sfx: &
 }
 
 // ---------------------------------------------------------------- building
+/// another swap of the same hero whose sound choice this build keeps too ("keep both skins' sounds"): the animation files the default folder shares carry every skin's tagged sounds, so a build that writes them must also write the other swap's retag, or whichever mod loads last undoes the other
+#[derive(Debug, Clone, PartialEq)]
+pub struct Also { pub sfx: i32, pub tgt: i32, pub alias: Option<i32>, pub voice: Option<i32> }
 #[derive(Clone, Debug, Default)]
-pub struct Args { pub vanilla: String, pub out: String, pub ch: String, pub new_skin: String, pub target: String, pub sfx_skin: Option<String>, pub voice_skin: Option<String>, pub no_sfx: bool, pub replace: String, pub follow: bool, pub ids: Option<String> }
+pub struct Args { pub vanilla: String, pub out: String, pub ch: String, pub new_skin: String, pub target: String, pub sfx_skin: Option<String>, pub voice_skin: Option<String>, pub no_sfx: bool, pub replace: String, pub follow: bool, pub ids: Option<String>, pub also: Vec<Also> }
 impl Args { pub fn tgt(&self) -> &str { if self.target.is_empty() { "001" } else { &self.target } } }
 
 /// the costume number whose voice the chosen skin speaks with (from the game's skin table), when it is another one than the skin itself / its animation tag / the replaced skin; else None
-fn voice_tag(a: &Args, tag: i32, used: i32, tgt_tag: i32) -> Option<i32> {
-    let v: i32 = a.voice_skin.as_deref()?.trim().parse().ok()?;
+fn voice_tag(a: &Args, tag: i32, used: i32, tgt_tag: i32) -> Option<i32> { voice_of(a.voice_skin.as_deref(), tag, used, tgt_tag) }
+fn voice_of(voice: Option<&str>, tag: i32, used: i32, tgt_tag: i32) -> Option<i32> {
+    let v: i32 = voice?.trim().parse().ok()?;
     if v != 0 && ![tag, used, tgt_tag].contains(&v) && (100..=899).contains(&v) { Some(v) } else { None }
+}
+/// the other swaps of this hero whose sounds this build keeps: (sound skin, replaced skin, voice costume or "") of each; only those whose sounds live in the default folder's animations count, and not the one replaced by this build
+pub fn also_list(info: &SoundInfo, own_tgt: &str, list: &[(String, String, String)]) -> Vec<Also> {
+    let own: i32 = if own_tgt.is_empty() || own_tgt == "001" { 1 } else { own_tgt.parse().unwrap_or(0) };
+    list.iter().filter_map(|(sfx, tgt, voice)| {
+        let s: i32 = sfx.trim().parse().ok()?; let t: i32 = if tgt.is_empty() || tgt == "001" { 1 } else { tgt.trim().parse().ok()? };
+        if t == own { return None; }
+        let used = anim_tag(info, s)?;
+        Some(Also { sfx: s, tgt: t, alias: if used != s { Some(used) } else { None }, voice: voice_of(if voice.is_empty() { None } else { Some(voice.as_str()) }, s, used, t) })
+    }).collect()
 }
 /// skin folders besides the default's whose animations the swapped default may play: the chosen skin's, its animation tag's, and the costume whose voice it speaks with (Lady Loki = 502, her Blueprint folder 002)
 fn sound_folders(a: &Args, tag: i32, used: i32, tgt_tag: i32) -> Vec<String> {
@@ -317,40 +331,57 @@ pub fn anim_tag(info: &SoundInfo, n: i32) -> Option<i32> {
     None
 }
 
-/// -> (new .uexp, parked, promoted, notes, unreadable, promoted by the voice); `voice` = the costume whose voice the chosen skin speaks with: its breathing notifies carry that costume's tag, so where the chosen skin has none of its own they are used
-fn retag_asset(uasset: &str, sfx_tag: i32, tgt_tag: i32, alias: Option<i32>, voice: Option<i32>) -> Res<(Vec<u8>, usize, usize, Vec<String>, usize, usize)> {
-    let (u, recs) = anim_records(uasset)?; let mut u = u; let (mut parked, mut promoted, mut by_voice) = (0, 0, 0); let mut notes = vec![];
-    let classes: BTreeSet<&String> = recs.iter().map(|r| &r.cls).collect();
+/// one retag pass over an asset's sound notifies (the tags are changed in the .uexp bytes and in `recs`, so a second pass sees the first one's result) -> (parked, promoted, notes, promoted by the voice)
+/// `voice` = the costume whose voice the chosen skin speaks with: its breathing notifies carry that costume's tag, so where the chosen skin has none of its own they are used
+fn retag_pass(u: &mut Vec<u8>, recs: &mut [AnimRec], sfx_tag: i32, tgt_tag: i32, alias: Option<i32>, voice: Option<i32>) -> (usize, usize, Vec<String>, usize) {
+    let (mut parked, mut promoted, mut by_voice) = (0, 0, 0); let mut notes = vec![];
+    let classes: BTreeSet<String> = recs.iter().map(|r| r.cls.clone()).collect();
     for cls in classes {
-        let grp: Vec<&AnimRec> = recs.iter().filter(|r| r.cls == *cls && r.tag.is_some()).collect();
-        let d: Vec<&&AnimRec> = grp.iter().filter(|r| r.tag == Some(tgt_tag)).collect(); let mut t: Vec<&&AnimRec> = grp.iter().filter(|r| r.tag == Some(sfx_tag)).collect(); let mut used = sfx_tag;
-        if t.is_empty() { if let Some(al) = alias { t = grp.iter().filter(|r| r.tag == Some(al)).collect(); used = al; } }      // a 00x skin with a SoundTable of its own: its animation sounds are tagged 5xx
+        let grp: Vec<usize> = (0..recs.len()).filter(|&i| recs[i].cls == cls && recs[i].tag.is_some()).collect();
+        let d: Vec<usize> = grp.iter().copied().filter(|&i| recs[i].tag == Some(tgt_tag)).collect(); let mut t: Vec<usize> = grp.iter().copied().filter(|&i| recs[i].tag == Some(sfx_tag)).collect(); let mut used = sfx_tag;
+        if t.is_empty() { if let Some(al) = alias { t = grp.iter().copied().filter(|&i| recs[i].tag == Some(al)).collect(); used = al; } }      // a 00x skin with a SoundTable of its own: its animation sounds are tagged 5xx
         let mut via = false;
-        if t.is_empty() && cls.starts_with("AN_AkEventBreath") { if let Some(vt) = voice { t = grp.iter().filter(|r| r.tag == Some(vt)).collect(); used = vt; via = !t.is_empty(); } }      // breathing is part of the voice
+        if t.is_empty() && cls.starts_with("AN_AkEventBreath") { if let Some(vt) = voice { t = grp.iter().copied().filter(|&i| recs[i].tag == Some(vt)).collect(); used = vt; via = !t.is_empty(); } }      // breathing is part of the voice
         if t.is_empty() { continue; }
         if d.len() > t.len() { notes.push(format!("{cls}: default has {} entries but skin {used} only {} - left unchanged", d.len(), t.len())); continue; }
-        for r in &d { put_u16(&mut u, r.upos.unwrap(), 999); parked += 1; }
-        for r in &t { put_u16(&mut u, r.upos.unwrap(), tgt_tag as u16); promoted += 1; }
+        for &i in &d { put_u16(u, recs[i].upos.unwrap(), 999); recs[i].tag = Some(999); parked += 1; }
+        for &i in &t { put_u16(u, recs[i].upos.unwrap(), tgt_tag as u16); recs[i].tag = Some(tgt_tag); promoted += 1; }
         if via { by_voice += t.len(); }
     }
+    (parked, promoted, notes, by_voice)
+}
+
+/// -> (new .uexp, parked, promoted, notes, unreadable, promoted by the voice)
+fn retag_asset(uasset: &str, sfx_tag: i32, tgt_tag: i32, alias: Option<i32>, voice: Option<i32>) -> Res<(Vec<u8>, usize, usize, Vec<String>, usize, usize)> {
+    let (mut u, mut recs) = anim_records(uasset)?;
+    let (parked, promoted, notes, by_voice) = retag_pass(&mut u, &mut recs, sfx_tag, tgt_tag, alias, voice);
     Ok((u, parked, promoted, notes, recs.iter().filter(|r| r.tag.is_none()).count(), by_voice))
+}
+/// the own retag first, then the other swaps' (`Args.also`): -> (new .uexp, parked, promoted, notes, unreadable, promoted by the voice, promoted for the other swaps)
+fn retag_asset_also(uasset: &str, sfx_tag: i32, tgt_tag: i32, alias: Option<i32>, voice: Option<i32>, also: &[Also]) -> Res<(Vec<u8>, usize, usize, Vec<String>, usize, usize, usize)> {
+    let (mut u, mut recs) = anim_records(uasset)?;
+    let (parked, promoted, mut notes, by_voice) = retag_pass(&mut u, &mut recs, sfx_tag, tgt_tag, alias, voice); let mut other = 0;
+    for x in also { let (_, p, n, _) = retag_pass(&mut u, &mut recs, x.sfx, x.tgt, x.alias, x.voice); other += p; notes.extend(n.into_iter().map(|m| format!("(other swap, skin {}) {m}", x.sfx))); }
+    Ok((u, parked, promoted, notes, recs.iter().filter(|r| r.tag.is_none()).count(), by_voice, other))
 }
 
 /// write every default animation asset that holds skin-`sfx` sounds into the mod with the tags swapped -> number written
 pub fn swap_animation_sounds(a: &Args, ch: &str, sfx: &str, used_tag: i32, log: Log) -> Res<usize> {
     let tag: i32 = sfx.parse().map_err(|_| format!("ValueError: invalid literal for int() with base 10: '{sfx}'"))?;
-    let (mut written, mut parked_t, mut prom_t, mut voice_t) = (0, 0, 0, 0); let mut byfolder: BTreeMap<String, usize> = BTreeMap::new(); let mut issues = vec![];
+    let (mut written, mut parked_t, mut prom_t, mut voice_t, mut other_t, mut only_other) = (0, 0, 0, 0, 0usize, 0usize); let mut byfolder: BTreeMap<String, usize> = BTreeMap::new(); let mut issues = vec![];
     let tgt = a.tgt(); let tgt_tag = if tgt == "001" { 1 } else { tgt.parse().map_err(|_| "ValueError".to_string())? }; let d = format!("{ch}001"); let voice = voice_tag(a, tag, used_tag, tgt_tag);
     if used_tag != tag { log(&format!("SFX skin {tag:03} keeps its sounds inside the animations under its other number {used_tag} - those are used")); }
     for f in find_sound_assets(&a.vanilla, ch) {
         if !Pkg::parse(Path::new(&f))?.names.iter().any(|n| n.starts_with("AN_Ak")) { continue; }
-        let (data, pk, pr, notes, unres, bv) = retag_asset(&f, tag, tgt_tag, if used_tag != tag { Some(used_tag) } else { None }, voice)?;
+        let (data, pk, pr, notes, unres, bv, ot) = retag_asset_also(&f, tag, tgt_tag, if used_tag != tag { Some(used_tag) } else { None }, voice, &a.also)?;
         if unres > 0 {
             let ev: Vec<String> = Pkg::parse(Path::new(&f))?.names.iter().filter(|n| { let l = n.to_lowercase(); ["vo_", "sfx_", "play_", "stop_"].iter().any(|p| l.starts_with(p)) }).take(6).cloned().collect();
             issues.push(format!("{}: {unres} sound entries with an unreadable tag (no skin tag = they play for every skin){}", base(&f), if ev.is_empty() { String::new() } else { format!(" events: {}", ev.join(", ")) }));
         }
         for x in notes { issues.push(format!("{}: {x}", base(&f)[..base(&f).len() - 7].to_string())); }
-        if pr == 0 { continue; }
+        if pr == 0 && ot == 0 { continue; }
+        if pr == 0 { only_other += 1; }
+        other_t += ot;
         let norm = f.replace('\\', "/"); let i = norm.rfind(&format!("/{ch}/{d}/")).ok_or("ValueError: substring not found")?;
         let rel: Vec<&str> = norm[i + 1..].split('/').collect();
         let mut dest = Path::new(&a.out).join("Marvel").join("Content").join("Marvel").join("Characters"); for x in &rel { dest = dest.join(x); }
@@ -360,7 +391,8 @@ pub fn swap_animation_sounds(a: &Args, ch: &str, sfx: &str, used_tag: i32, log: 
     }
     log(&format!("SFX animations: {written} file(s) changed {}", pyrepr(&byfolder)));
     log(&format!("SFX {} sound entries parked: {parked_t} | skin {sfx} entries made {}'s: {prom_t}", if tgt == "001" { "default".to_string() } else { format!("skin {tgt}") }, if tgt == "001" { "the default".to_string() } else { format!("skin {tgt}") }));
-    if let Some(v) = voice { log(&format!("SFX breathing: skin {sfx} has none of its own - {voice_t} breathing entr{} of skin {v} (the voice it speaks with) {} used", if voice_t == 1 { "y" } else { "ies" }, if voice_t == 1 { "is" } else { "are" })); }
+    if !a.also.is_empty() { log(&format!("SFX also keeping the sounds of your other swap(s) of this hero: {} - {other_t} sound entr{} of theirs are in these files ({only_other} file(s) written only for them)", a.also.iter().map(|x| format!("{} <- skin {}", if x.tgt == 1 { "default".to_string() } else { format!("skin {}", x.tgt) }, x.sfx)).collect::<Vec<_>>().join(", "), if other_t == 1 { "y" } else { "ies" })); }
+    if let Some(v) = voice.filter(|_| voice_t > 0) { log(&format!("SFX breathing: skin {sfx} has none of its own - {voice_t} breathing entr{} of skin {v} (the voice it speaks with) {} used", if voice_t == 1 { "y" } else { "ies" }, if voice_t == 1 { "is" } else { "are" })); }
     for x in issues.iter().take(10) { log(&format!("     note: {x}")); }
     Ok(written)
 }
@@ -713,3 +745,52 @@ pub fn check_output(root: &str, ch: &str, log: Log, tgt: &str) -> Res<bool> {
 /// one entry of a table edit: which hero, which skin goes where, and where its sounds / pictures come from
 #[derive(Clone, Debug, Default)]
 pub struct Record { pub ch: String, pub skin: String, pub target: String, pub sources: Option<Vec<String>>, pub voice: Option<String>, pub look: bool, pub look_state: bool, pub look_res: bool, pub look_files: bool, pub have: Option<Vec<String>> }
+
+#[cfg(test)]
+mod keep_both_tests {
+    use super::*;
+    /// a .uexp stand-in: one u16 tag per notify, `n` notifies of two classes (sounds: AN_AkEvent, breath: AN_AkEventBreath)
+    fn file(tags: &[(&str, i32)]) -> (Vec<u8>, Vec<AnimRec>) {
+        let mut u = vec![0u8; tags.len() * 2]; let mut recs = vec![];
+        for (i, (c, t)) in tags.iter().enumerate() { put_u16(&mut u, i * 2, *t as u16); recs.push(AnimRec { cls: c.to_string(), tag: Some(*t), upos: Some(i * 2) }); }
+        (u, recs)
+    }
+    fn tags_of(u: &[u8], n: usize) -> Vec<i32> { (0..n).map(|i| u16::from_le_bytes([u[i * 2], u[i * 2 + 1]]) as i32).collect() }
+
+    #[test]
+    fn two_swaps_of_one_hero_keep_both_skins_sounds_in_one_file() {
+        // the default's own (1), the default swap's sound skin (304), skin 100's own (none), the skin-100 swap's sound skin (301)
+        let (mut u, mut recs) = file(&[("AN_AkEvent", 1), ("AN_AkEvent", 304), ("AN_AkEvent", 301), ("AN_AkEvent", 301), ("AN_AkEvent", 1), ("AN_AkEvent", 304)]);
+        let (p1, m1, _, _) = retag_pass(&mut u, &mut recs, 301, 100, None, None);       // this build: skin 100 <- 301
+        assert_eq!((p1, m1), (0, 2));
+        let (p2, m2, n, _) = retag_pass(&mut u, &mut recs, 304, 1, None, None);          // the other swap: default <- 304
+        assert_eq!((p2, m2), (2, 2)); assert!(n.is_empty());
+        assert_eq!(tags_of(&u, 6), vec![999, 1, 100, 100, 999, 1]);
+        // the same result in the other order
+        let (mut u2, mut recs2) = file(&[("AN_AkEvent", 1), ("AN_AkEvent", 304), ("AN_AkEvent", 301), ("AN_AkEvent", 301), ("AN_AkEvent", 1), ("AN_AkEvent", 304)]);
+        retag_pass(&mut u2, &mut recs2, 304, 1, None, None); retag_pass(&mut u2, &mut recs2, 301, 100, None, None);
+        assert_eq!(u, u2);
+    }
+    #[test]
+    fn a_swap_alone_changes_only_its_own_skin() {
+        let (mut u, mut recs) = file(&[("AN_AkEvent", 1), ("AN_AkEvent", 304), ("AN_AkEvent", 301)]);
+        retag_pass(&mut u, &mut recs, 301, 100, None, None);
+        assert_eq!(tags_of(&u, 3), vec![1, 304, 100]);       // the default keeps its own (1) and 304's stays where it was: that is what the other swap's mod changes
+    }
+    #[test]
+    fn the_other_swaps_passes_come_after_the_own_one_and_can_find_nothing() {
+        let (mut u, mut recs) = file(&[("AN_AkEvent", 1), ("AN_AkEvent", 301)]);
+        retag_pass(&mut u, &mut recs, 301, 1, None, None);                                  // own: default <- 301
+        let (p, m, _, _) = retag_pass(&mut u, &mut recs, 301, 100, None, None);             // the other swap uses 301 too: its entries are already the default's
+        assert_eq!((p, m), (0, 0)); assert_eq!(tags_of(&u, 2), vec![999, 1]);
+    }
+    #[test]
+    fn the_other_swaps_are_those_whose_sounds_live_in_the_animations() {
+        let mut info = SoundInfo::default(); info.tags.insert(304, 5); info.tags.insert(502, 3); info.tables.insert("002".to_string());
+        let list = vec![("304".to_string(), "001".to_string(), String::new()), ("301".to_string(), "100".to_string(), String::new()), ("304".to_string(), "100".to_string(), "505".to_string()), ("002".to_string(), "001".to_string(), "".to_string())];
+        let a = also_list(&info, "100", &list);                  // this build replaces skin 100: the swap of skin 100 itself is not kept, 301 has no animation sounds, 002 keeps its sounds under 502 (alias)
+        assert_eq!(a, vec![Also { sfx: 304, tgt: 1, alias: None, voice: None }, Also { sfx: 2, tgt: 1, alias: Some(502), voice: None }]);
+        let b = also_list(&info, "001", &list);
+        assert_eq!(b.iter().map(|x| (x.sfx, x.tgt)).collect::<Vec<_>>(), vec![(304, 100)]); assert_eq!(b[0].voice, Some(505));
+    }
+}

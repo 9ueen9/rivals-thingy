@@ -302,7 +302,7 @@ pub fn build_anim_files(out: &str, dir: &str, vanilla: &str, records: &[Record],
     let mut done = 0;
     for r in recs {
         let t_id = format!("{}{}", r.ch, r.target); let dflt = anim_data_files(vanilla, &r.ch, &r.target);
-        if dflt.is_empty() { log(&format!("VOICE skin {t_id} has no animation data files in your folder - they could not be replaced (press Rescan in Skin Swap)")); continue; }
+        if dflt.is_empty() { log(&if r.target == "001" { format!("VOICE skin {t_id} has no animation data files in your folder - they could not be replaced (press Rescan in Skin Swap)") } else { format!("VOICE skin {t_id} has no animation data files of its own in the game (it uses the default skin's) - nothing to replace for it") }); continue; }
         let sks: Vec<String> = match &r.sources { Some(s) if !s.is_empty() => s.clone(), _ => vec![r.skin.clone()] };
         let mut seen: Vec<String> = vec![]; let mut srcs: Vec<(String, BTreeMap<(usize, String), String>)> = vec![];
         for c in costumes(&row, &r.ch, &sks) {

@@ -34,7 +34,7 @@ fn matches_the_javascript_helpers() {
 #[test]
 fn record_and_prune() {
     let d = std::env::temp_dir().join(format!("rms-nsutil-{}", std::process::id())); let _ = std::fs::remove_dir_all(&d); std::fs::create_dir_all(&d).unwrap();
-    let f = d.join("swap-sfx.json"); let e = |c: &str, s: &str| u::SwapSfx { ch: c.into(), sfx: s.into(), target: "001".into(), name: format!("n{c}"), detected: false };
+    let f = d.join("swap-sfx.json"); let e = |c: &str, s: &str| u::SwapSfx { ch: c.into(), sfx: s.into(), target: "001".into(), name: format!("n{c}"), detected: false, both: false };
     u::record_swap_sfx(&f, u::Rec::Set(&e("1045", "501"))); u::record_swap_sfx(&f, u::Rec::Set(&e("1011", "201"))); u::record_swap_sfx(&f, u::Rec::Set(&e("1045", "502")));
     let r = u::read_swap_sfx(&f); assert_eq!(r.len(), 2); assert_eq!(r.iter().find(|x| x.ch == "1045").unwrap().sfx, "502");
     u::record_swap_sfx(&f, u::Rec::Clear("1011")); assert_eq!(u::read_swap_sfx(&f).len(), 1); u::record_swap_sfx(&f, u::Rec::RemoveName("n1045")); assert!(u::read_swap_sfx(&f).is_empty());

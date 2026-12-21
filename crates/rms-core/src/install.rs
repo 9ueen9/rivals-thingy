@@ -166,7 +166,7 @@ pub fn mod_exists(cli: &Cli, name: &str) -> bool {
 }
 
 #[derive(Debug, Default, Clone)]
-pub struct Installed { pub ok: bool, pub installed: bool, pub name: String, pub stage: String, pub verified: Option<Overrides>, pub skipped: Option<Vec<String>>, pub cancelled: bool }
+pub struct Installed { pub ok: bool, pub installed: bool, pub name: String, pub stage: String, pub verified: Option<Overrides>, pub skipped: Option<Vec<String>>, pub cancelled: bool, pub steps: String }
 impl Installed {
     pub fn to_v(&self) -> V {
         let mut o = vec![("ok", V::Bool(self.ok)), ("installed", V::Bool(self.installed)), ("name", V::s(&self.name)), ("stage", V::s(&self.stage)), ("verified", self.verified.as_ref().map_or(V::Null, |v| v.to_v()))];
@@ -188,6 +188,7 @@ pub fn install_mod(ctx: &Ctx) -> Result<Installed, String> {
         let d = cli.run(&["mods", "delete", &stage], false); if !d.error.is_empty() { return Err(format!("Could not remove the old build mod: {}", d.error)); }
     }
     log(emit, &format!("Packing the mod with rivals-cli (mods pack, obfuscated) as {stage}..."), "");
+    let t_pack = std::time::Instant::now(); let (mut s_check, mut s_cmp) = (0.0f64, 0.0f64);
     let pack_args: Vec<String> = ["mods", "pack", &ctx.src_dir.to_string_lossy(), "--to", &stage, "--overwrite", "--obfuscate"].iter().map(|s| s.to_string()).collect();
     let pa: Vec<&str> = pack_args.iter().map(|s| s.as_str()).collect();
     let mut pk = cli.run(&pa, false);
@@ -205,12 +206,13 @@ pub fn install_mod(ctx: &Ctx) -> Result<Installed, String> {
         }
         drop_stage(); return Ok(result);
     }
+    let s_pack = t_pack.elapsed().as_secs_f64();
     for l in last_lines(&pk.out, 3) { log(emit, &l, "dim"); }
     if (ctx.cancelled)() { log(emit, "Cancelled.", "warn"); drop_stage(); result.cancelled = true; return Ok(result); }
 
     if ctx.verify {
         log(emit, "Checking the new mod (mods check)...", "");
-        let c = cli.run(&["mods", "check", &stage], false);
+        let t_c = std::time::Instant::now(); let c = cli.run(&["mods", "check", &stage], false); s_check = t_c.elapsed().as_secs_f64();
         let mut waived = false;
         if c.code != 0 {
             log(emit, &format!("check failed: {}", c.error), "err");
@@ -219,7 +221,7 @@ pub fn install_mod(ctx: &Ctx) -> Result<Installed, String> {
             else { log(emit, "The finished mod was NOT installed.", "err"); drop_stage(); return Ok(result); }
         } else { log(emit, "check: every package reads back and every import resolves", "ok"); }
         log(emit, "Comparing with the game's current layout (mods overrides)...", "");
-        let o = cli.run(&["mods", "overrides", &stage], false);
+        let t_o = std::time::Instant::now(); let o = cli.run(&["mods", "overrides", &stage], false); s_cmp = t_o.elapsed().as_secs_f64();
         if !o.error.is_empty() && o.out.is_empty() && waived { log(emit, &format!("verify: {} - the mod was NOT installed.", o.error), "err"); drop_stage(); return Ok(result); }
         if !o.error.is_empty() && o.out.is_empty() { log(emit, &format!("verify: {}", o.error), "warn"); }
         else {
@@ -236,6 +238,7 @@ pub fn install_mod(ctx: &Ctx) -> Result<Installed, String> {
     } else { log(emit, "Verification is switched off in Settings", "dim"); }
 
     // install: keep the old mod until the new one is complete, then swap
+    let t_inst = std::time::Instant::now();
     if mod_exists(cli, &fin) {
         if ctx.keep_backup && !ctx.backup_dir.is_empty() {
             let _ = fs::create_dir_all(&ctx.backup_dir);
@@ -250,6 +253,7 @@ pub fn install_mod(ctx: &Ctx) -> Result<Installed, String> {
     let rn = cli.run(&["mods", "rename", &stage, "--to", &fin], false);
     if !rn.error.is_empty() { log(emit, &format!("rename failed: {}. The new mod is installed as \"{stage}\".", rn.error), "warn"); result.name = stage; result.ok = true; result.installed = true; return Ok(result); }
     log(emit, &format!("Installed {fin} in the game's ~mods folder"), "ok");
+    result.steps = format!("pack {s_pack:.1}s, check {s_check:.1}s, compare {s_cmp:.1}s, install {:.1}s", t_inst.elapsed().as_secs_f64());
     result.ok = true; result.installed = true; Ok(result)
 }
 

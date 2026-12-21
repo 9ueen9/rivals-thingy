@@ -355,6 +355,7 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
     if want_install && !flag(&e, "gameFound") { return Err("Marvel Rivals folder not found. Set it in Settings.".into()); }
     if want_loose && outdir.is_empty() { return Err("Choose an output folder first (Settings > Output).".into()); }
     let (ch, new_skin, target) = (sget(a, "char"), sget(a, "newSkin"), or_def(sget(a, "target"), "001"));
+    let t0 = std::time::Instant::now();
     prepare_hero(app, &ch, &cancelled)?;
 
     *work = app.user_dir().join("work").join(now_ms().to_string()); fs::create_dir_all(&*work).map_err(|e| e.to_string())?;
@@ -383,7 +384,21 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
             let v: Vec<String> = c.get("chain").map(|x| x.arr().iter().filter_map(|y| y.str().map(String::from)).collect()).unwrap_or_default(); if !v.is_empty() { chain = v; } }
         mvp_chain = Some(chain);
     }
-    let r = request(app, "build", &with(&engine_args(app, a), vec![("outDir", V::s(&work.to_string_lossy())), ("name", V::s(&name)), ("voiceSkin", V::s(&voice_skin))]))?;
+    let cli = if want_install { Some(app.make_cli(F)?) } else { None };
+    // "keep both skins' sounds" (test option): the sound choices of this hero's other swaps that are still installed - the animation files they share with this one carry every skin's tagged sounds
+    let both = flag(&parts, "both");
+    let mut also: Vec<u::SwapSfx> = vec![];
+    if both && !want_install { log(app, "Keep both skins' sounds: needs \"Install into the game\" (it reads the installed mods) - not used for this build.", "warn"); }
+    if both && want_install {
+        let live: HashSet<String> = nia::list_mods(cli.as_ref().unwrap()).unwrap_or_default().iter().map(|m| { let n = sget(m, "name").to_ascii_lowercase(); n.strip_suffix(".pak").map(String::from).unwrap_or(n) }).collect();
+        also = u::read_swap_sfx(&app.user_dir().join("swap-sfx.json")).into_iter().filter(|e| e.ch == ch && e.target != target && !e.name.is_empty() && e.name != name && live.contains(&e.name.to_ascii_lowercase())).collect();
+        for e in &also { log(app, &format!("Keep both skins' sounds: your swap {} ({} <- skin {}) keeps its sounds in this build too{}", e.name, if e.target == "001" { "default".to_string() } else { format!("skin {}", e.target) }, e.sfx, if e.both { "" } else { " - it was built without this option, so rebuild it too (with the option on) or the mod that loads last decides which skin keeps its sounds" }), if e.both { "dim" } else { "warn" }); }
+        if also.is_empty() { log(app, "Keep both skins' sounds: no other swap of this hero is installed and recorded - nothing to keep yet (build the other swap with this option on as well).", "dim"); }
+    }
+    let also_v = V::Arr(also.iter().map(|e| V::obj_of(vec![("sfx", V::s(&e.sfx)), ("target", V::s(&e.target)), ("voice", V::s(&crate::tables::voice_costume(&app.user_dir().join("mvp-cache").join("t").to_string_lossy(), &ch, &e.sfx).filter(|v| d3(v) && *v != e.sfx && v.as_str() != "001").unwrap_or_default()))])).collect());
+    let t_prep = t0.elapsed().as_secs_f64(); let t_eng = std::time::Instant::now();
+    let r = request(app, "build", &with(&engine_args(app, a), vec![("outDir", V::s(&work.to_string_lossy())), ("name", V::s(&name)), ("voiceSkin", V::s(&voice_skin)), ("also", also_v)]))?;
+    let (s_eng, mut s_steps, mut s_tables) = (t_eng.elapsed().as_secs_f64(), String::new(), 0.0f64);
     let r_ok = flag(&r, "ok"); let r_out = sget(&r, "out");
     let mut res_ok = r_ok; let mut res_name = name.clone(); let mut installed = false; let mut verified = V::Null; let mut was_cancelled = false;
     if !r_ok { log(app, "The engine reported problems (see above) - nothing was installed.", "err"); }
@@ -401,10 +416,10 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
         let (removed, _) = u::prune_overlap(Path::new(&r_out), &keys);
         if !removed.is_empty() { log(app, &format!("No Shake takes priority: {} package(s) also used by the No Shake mod were left out of this swap ({}{})", removed.len(), removed.iter().take(3).map(|k| k.rsplit('/').next().unwrap_or("").to_string()).collect::<Vec<_>>().join(", "), if removed.len() > 3 { "..." } else { "" }), "warn"); }
     }
-    let cli = if want_install { Some(app.make_cli(F)?) } else { None };
     if r_ok && want_install {
         let cli = cli.as_ref().unwrap(); let emit = emit_ev(app); let usmap = cli.usmap.lock().unwrap().clone();
         let inst = install::install_mod(&install::Ctx { cli, src_dir: PathBuf::from(&r_out), mod_name: name.clone(), keep_backup: flag(&s, "keepBackup"), backup_dir: backup_dir(app, &s), verify: flag(&s, "verify"), usmap, emit: &emit, cancelled: &cancelled, waive_check: false })?;
+        s_steps = inst.steps.clone();
         installed = inst.installed; res_name = inst.name.clone(); res_ok = inst.ok; verified = inst.to_v().get("verified").cloned().unwrap_or(V::Null); was_cancelled = inst.cancelled;
         if inst.installed && inst.ok { remember_mod(app, &inst.name, true); stamp_swap(app, &inst.name, &ch); }
     }
@@ -415,14 +430,16 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
                 ("voice", V::s(if d3(&want_voice) && want_voice != target { &want_voice } else { "" })), ("have", V::Arr(vec![]))])),
             None => MvpRec::Clear { ch: ch.clone(), target: target.clone(), name: res_name.clone() },
         });
-        if mvp_chain.is_some() || had { if let Err(e) = sync_mvp_table(app, cli.as_ref().unwrap(), &cancelled, false, Some(&ch)) { log(app, &format!("MVP: could not update the MVP table mod ({e})"), "warn"); } }
+        if mvp_chain.is_some() || had { let t_t = std::time::Instant::now(); if let Err(e) = sync_mvp_table(app, cli.as_ref().unwrap(), &cancelled, false, Some(&ch)) { log(app, &format!("MVP: could not update the MVP table mod ({e})"), "warn"); } s_tables = t_t.elapsed().as_secs_f64(); }
     }
+    if r_ok && want_install { log(app, &format!("Where the time went: reading the game's files {t_prep:.1}s, building the swap {s_eng:.1}s{}{}, total {:.1}s", if s_steps.is_empty() { String::new() } else { format!(", then {s_steps}") }, if s_tables > 0.0 { format!(", shared tables mod {s_tables:.1}s") } else { String::new() }, t0.elapsed().as_secs_f64()), "dim"); }
     if r_ok && (installed || !want_install) {   // remember the sound choice: No Shake's montages must carry it too
         let mut eff = if sfx == "same" { new_skin.clone() } else { sfx.clone() };
         { let at = sget(&r, "animTag"); if at.len() == 3 && at.bytes().all(|c| c.is_ascii_digit()) { eff = at; } }      // the tag the sounds carry inside the animations (002 -> 502 for a skin with its own SoundTable)
         let anim_on = !off("anim") && sfx != "default" && d3(&eff);
         let f = app.user_dir().join("swap-sfx.json");
-        if anim_on && want_install { u::record_swap_sfx(&f, u::Rec::Set(&u::SwapSfx { ch: ch.clone(), sfx: eff, target: target.clone(), name: res_name.clone(), detected: false })); } else { u::record_swap_sfx(&f, u::Rec::Clear(&ch)); }
+        let rec = u::SwapSfx { ch: ch.clone(), sfx: eff, target: target.clone(), name: res_name.clone(), detected: false, both: both && want_install };
+        if anim_on && want_install { u::record_swap_sfx(&f, if both { u::Rec::SetKeep(&rec) } else { u::Rec::Set(&rec) }); } else if both { u::record_swap_sfx(&f, u::Rec::ClearTarget(&ch, &target)); } else { u::record_swap_sfx(&f, u::Rec::Clear(&ch)); }
     }
     // a loose folder is kept when asked for, when not installing, and for inspection when something went wrong
     let mut loose = String::new();

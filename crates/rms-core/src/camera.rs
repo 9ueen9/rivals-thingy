@@ -180,14 +180,17 @@ pub fn sound_records(uasset: &[u8], uexp: &[u8]) -> Result<Vec<SoundRec>, String
     Ok(out)
 }
 /// same rule as the swapper's retag_asset: per sound class the target skin's notifies are parked (999) and the sound skin's become the target's. -> (parked, promoted)
-pub fn retag_bytes(buf: &mut [u8], sounds: &[SoundRec], sfx_tag: i32, tgt_tag: i32) -> (usize, usize) {
-    let (mut parked, mut promoted) = (0, 0); let mut seen: Vec<&str> = vec![];
-    for s in sounds { if seen.contains(&s.cls.as_str()) { continue; } seen.push(&s.cls);
-        let g: Vec<&SoundRec> = sounds.iter().filter(|x| x.cls == s.cls).collect();
-        let d: Vec<&&SoundRec> = g.iter().filter(|x| x.tag == Some(tgt_tag)).collect(); let t: Vec<&&SoundRec> = g.iter().filter(|x| x.tag == Some(sfx_tag)).collect();
+pub fn retag_bytes(buf: &mut [u8], sounds: &[SoundRec], sfx_tag: i32, tgt_tag: i32) -> (usize, usize) { let mut c = sounds.to_vec(); retag_records(buf, &mut c, sfx_tag, tgt_tag) }
+/// retag_bytes that also writes the new tags into `sounds`, so a second swap ("keep both skins' sounds") works on what the first one left
+pub fn retag_records(buf: &mut [u8], sounds: &mut [SoundRec], sfx_tag: i32, tgt_tag: i32) -> (usize, usize) {
+    let (mut parked, mut promoted) = (0, 0); let mut seen: Vec<String> = vec![];
+    let classes: Vec<String> = sounds.iter().map(|s| s.cls.clone()).collect();
+    for cls in classes { if seen.contains(&cls) { continue; } seen.push(cls.clone());
+        let g: Vec<usize> = (0..sounds.len()).filter(|&i| sounds[i].cls == cls).collect();
+        let d: Vec<usize> = g.iter().copied().filter(|&i| sounds[i].tag == Some(tgt_tag)).collect(); let t: Vec<usize> = g.iter().copied().filter(|&i| sounds[i].tag == Some(sfx_tag)).collect();
         if t.is_empty() || d.len() > t.len() { continue; }
-        for r in d { if let Some(p) = r.pos { if p + 2 <= buf.len() { buf[p..p + 2].copy_from_slice(&999u16.to_le_bytes()); parked += 1; } } }
-        for r in t { if let Some(p) = r.pos { if p + 2 <= buf.len() { buf[p..p + 2].copy_from_slice(&(tgt_tag as u16).to_le_bytes()); promoted += 1; } } }
+        for i in d { if let Some(p) = sounds[i].pos { if p + 2 <= buf.len() { buf[p..p + 2].copy_from_slice(&999u16.to_le_bytes()); sounds[i].tag = Some(999); parked += 1; } } }
+        for i in t { if let Some(p) = sounds[i].pos { if p + 2 <= buf.len() { buf[p..p + 2].copy_from_slice(&(tgt_tag as u16).to_le_bytes()); sounds[i].tag = Some(tgt_tag); promoted += 1; } } }
     }
     (parked, promoted)
 }
