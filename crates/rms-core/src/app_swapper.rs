@@ -252,6 +252,12 @@ fn prepare_hero(app: &App, ch: &str, cancelled: &(dyn Fn() -> bool + Sync)) -> R
 }
 
 /// the skin whose sounds the swap uses can have animations of its own (its number, and the 5xx number the costumes' sounds are filed under): read them too, the engine retags their sound notifies
+/// heroes whose costume skin has its own animation set (Lady Loki's 502 has a toggle for it in game): only for them the animation folder of the costume a chosen skin speaks with is read and retagged too - that is ~150 more files per build
+pub fn has_animation_toggle(ch: &str) -> bool { ch == "1016" }
+fn voice_costume_of(app: &App, ch: &str, skin: &str) -> Option<String> {
+    if !has_animation_toggle(ch) { return None; }
+    crate::tables::voice_costume(&app.user_dir().join("mvp-cache").join("t").to_string_lossy(), ch, skin).filter(|v| d3(v) && v != skin && v.as_str() != "001")
+}
 fn prepare_skin_anims(app: &App, ch: &str, skin: &str, cancelled: &(dyn Fn() -> bool + Sync)) -> Result<(), String> {
     if sget(&app.load_settings(), "source") != "game" { return Ok(()); }
     let n: i32 = match skin.parse() { Ok(n) => n, Err(_) => return Ok(()) };
@@ -369,7 +375,7 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
     if game && sfx != "default" && !off("anim") {
         let sk = if sfx == "same" { new_skin.clone() } else { sfx.clone() };
         if d3(&sk) {
-            if let Some(v) = crate::tables::voice_costume(&app.user_dir().join("mvp-cache").join("t").to_string_lossy(), &ch, &sk).filter(|v| d3(v) && *v != sk && v.as_str() != "001") { voice_skin = v; }
+            if let Some(v) = voice_costume_of(app, &ch, &sk) { voice_skin = v; }
             let mut want = vec![sk.clone()];
             if !voice_skin.is_empty() { let n: i32 = voice_skin.parse().unwrap_or(0); want.push(voice_skin.clone()); if (502..=599).contains(&n) { want.push(format!("{:03}", n - 500)); } }
             for w in want { if let Err(e) = prepare_skin_anims(app, &ch, &w, &cancelled) { if e.contains("Cancelled") { return Err(e); } log(app, &format!("Skin {ch}{w}'s own animations: could not be read from the game ({e})"), "warn"); } }
@@ -395,7 +401,7 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
         for e in &also { log(app, &format!("Keep both skins' sounds: your swap {} ({} <- skin {}) keeps its sounds in this build too{}", e.name, if e.target == "001" { "default".to_string() } else { format!("skin {}", e.target) }, e.sfx, if e.both { "" } else { " - it was built without this option, so rebuild it too (with the option on) or the mod that loads last decides which skin keeps its sounds" }), if e.both { "dim" } else { "warn" }); }
         if also.is_empty() { log(app, "Keep both skins' sounds: no other swap of this hero is installed and recorded - nothing to keep yet (build the other swap with this option on as well).", "dim"); }
     }
-    let also_v = V::Arr(also.iter().map(|e| V::obj_of(vec![("sfx", V::s(&e.sfx)), ("target", V::s(&e.target)), ("voice", V::s(&crate::tables::voice_costume(&app.user_dir().join("mvp-cache").join("t").to_string_lossy(), &ch, &e.sfx).filter(|v| d3(v) && *v != e.sfx && v.as_str() != "001").unwrap_or_default()))])).collect());
+    let also_v = V::Arr(also.iter().map(|e| V::obj_of(vec![("sfx", V::s(&e.sfx)), ("target", V::s(&e.target)), ("voice", V::s(&voice_costume_of(app, &ch, &e.sfx).unwrap_or_default()))])).collect());
     let t_prep = t0.elapsed().as_secs_f64(); let t_eng = std::time::Instant::now();
     let r = request(app, "build", &with(&engine_args(app, a), vec![("outDir", V::s(&work.to_string_lossy())), ("name", V::s(&name)), ("voiceSkin", V::s(&voice_skin)), ("also", also_v)]))?;
     let (s_eng, mut s_steps, mut s_tables) = (t_eng.elapsed().as_secs_f64(), String::new(), 0.0f64);

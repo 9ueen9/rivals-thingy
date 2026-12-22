@@ -72,3 +72,9 @@ fn a_build_writes_the_other_swaps_sounds_into_the_shared_animation_files() {
     for f in &f0 { assert!(f1.contains(f), "{f}"); }
     let _ = std::fs::remove_dir_all(&tmp);
 }
+
+#[test]
+fn only_lady_lokis_hero_reads_the_costume_animations() {
+    assert!(rms_core::app_swapper::has_animation_toggle("1016"));
+    for h in ["1048", "1014", "1011", "9996", ""] { assert!(!rms_core::app_swapper::has_animation_toggle(h), "{h}"); }
+}
