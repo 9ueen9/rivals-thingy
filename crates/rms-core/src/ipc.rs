@@ -15,7 +15,7 @@ use std::collections::{HashMap, HashSet};
 #[derive(Clone, Debug)]
 pub struct Paths { pub data_dir: PathBuf, pub app_data: PathBuf, pub app_dir: PathBuf, pub exe_dir: PathBuf, pub resources: Option<PathBuf>, pub version: String }
 
-pub const PAGES: [(&str, &str, bool); 6] = [("swapper", "Skin Swap", false), ("noimpact", "No Impact", false), ("noshake", "No Shake", false), ("hitmarker", "Hitmarker", false), ("conflicts", "Conflicts", false), ("settings", "Settings", true)];
+pub const PAGES: [(&str, &str, bool); 7] = [("swapper", "Skin Swap", false), ("noimpact", "No Impact", false), ("noshake", "No Shake", false), ("hitmarker", "Hitmarker", false), ("display", "Display", false), ("conflicts", "Conflicts", false), ("settings", "Settings", true)];
 const KNOWN_GAME_DIRS: [&str; 7] = ["C:\\Program Files (x86)\\Steam\\steamapps\\common\\MarvelRivals", "C:\\Program Files\\Steam\\steamapps\\common\\MarvelRivals", "D:\\SteamLibrary\\steamapps\\common\\MarvelRivals", "E:\\SteamLibrary\\steamapps\\common\\MarvelRivals", "D:\\Steam\\steamapps\\common\\MarvelRivals", "C:\\Program Files\\Epic Games\\MarvelRivals", "D:\\Epic Games\\MarvelRivals"];
 const PINNED_BUILD: &str = "4042190";
 
@@ -375,7 +375,7 @@ impl App {
             "app:datadir" => V::s(&self.paths.data_dir.to_string_lossy()),
             "speed:info" => { let sp = { let s = sstr(&self.load_settings(), "speed"); if s.is_empty() { "balanced".to_string() } else { s } };
                 V::obj_of(vec![("speed", V::s(&sp)), ("limits", V::obj_of(vec![("light", V::Int(job_limit("light") as i64)), ("balanced", V::Int(job_limit("balanced") as i64)), ("fast", V::Int(job_limit("fast") as i64))])), ("cpus", V::Int(cpus() as i64))]) }
-            _ => { if let Some(r) = crate::app_hitmarker::route(self, ch, a).or_else(|| crate::app_noimpact::route(self, ch, a)).or_else(|| crate::app_noshake::route(self, ch, a)).or_else(|| crate::app_swapper::route(self, ch, a)) { return r; } return Err(format!("not ported yet: {ch}")) }
+            _ => { if let Some(r) = crate::app_display::route(self, ch, a).or_else(|| crate::app_hitmarker::route(self, ch, a)).or_else(|| crate::app_noimpact::route(self, ch, a)).or_else(|| crate::app_noshake::route(self, ch, a)).or_else(|| crate::app_swapper::route(self, ch, a)) { return r; } return Err(format!("not ported yet: {ch}")) }
         })
     }
 }

@@ -47,6 +47,11 @@ const API = {
     env: () => inv('env:get'), openMods: () => inv('mods:open'), copyText: t => inv('clipboard:write', t), win: a => inv('win:do', a), getSettings: () => inv('settings:get', F), setSettings: p => inv('settings:set', p), onTask: cb => on('task:event', cb),
     refresh: () => inv('scan:refresh', F), onSettings: cb => on('settings:changed', cb)
   },
+  display: {
+    ...common,
+    // GameUserSettings.ini (resolution + window mode); a Rust-only page (channels ds:*)
+    state: () => inv('ds:state'), apply: p => inv('ds:apply', p), savePreset: p => inv('ds:preset:save', p), deletePreset: id => inv('ds:preset:delete', id), setInstant: on => inv('ds:instant', !!on), restore: () => inv('ds:restore')
+  },
   settings: {
     ...common,
     idsInfo: () => inv('swap:ids:info'), idsUpdate: () => inv('swap:ids:update'), startPython: () => inv('swap:python:start'),
