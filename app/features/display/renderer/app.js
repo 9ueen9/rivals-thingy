@@ -39,11 +39,22 @@ const dirty = () => { const s = saved(); return ready() && (S.draft.x !== s.x ||
 function setDraftFrom(st) {
   const d = S.draft; S.draft = { x: Number.isInteger(st.x) ? st.x : d.x, y: Number.isInteger(st.y) ? st.y : d.y, mode: [0, 1, 2].includes(st.mode) ? st.mode : d.mode };
 }
+/** read the file now. The page follows the file unless there are changes of your own waiting to be saved (keepDraft) */
 async function load(keepDraft) {
-  try { S.st = await api.state(); } catch (e) { S.st = { exists: false, readable: false, presets: [], error: String(e.message || e) }; }
-  if (!keepDraft || !dirty()) setDraftFrom(S.st);
+  const waiting = keepDraft && dirty();           // judged against what the page showed BEFORE this read
+  let next; try { next = await api.state(); } catch (e) { next = { exists: false, readable: false, presets: [], error: String(e.message || e) }; }
+  if (keepDraft && S.st && JSON.stringify(next) === JSON.stringify(S.st)) return;       // the file did not change: nothing to redraw
+  S.st = next;
+  if (!waiting) setDraftFrom(S.st);
   render();
 }
+/** the game (or you) can change the file at any time: read it again when this page is shown and every few seconds while it is open */
+let dragging = false;
+document.addEventListener('pointerdown', ev => { if (ev.target.type === 'range') dragging = true; });
+document.addEventListener('pointerup', () => { dragging = false; });
+function idle() { const a = document.activeElement; return document.visibilityState === 'visible' && !S.busy && !dragging && !(a && a.tagName === 'INPUT' && a.type !== 'range'); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(true); });
+setInterval(() => { if (idle()) load(true); }, 2500);
 
 // ------------------------------------------------------------------ writing
 async function commit() {
@@ -78,13 +89,14 @@ function render() {
   const st = S.st; if (!st) return; const d = S.draft, ok = ready(), dis = ok ? '' : 'disabled', n = native();
   const file = `<section class="ucard"><h2>File</h2>
     <div class="fileline"><span class="stat ${ok ? 'ok' : 'bad'}">${ok ? 'Found' : st.exists ? 'Cannot be read' : 'Not found'}</span><span class="path mono">${esc(st.path || '%LOCALAPPDATA%\\Marvel\\Saved\\Config\\Windows\\GameUserSettings.ini')}</span>
-      ${st.exists ? '<button class="btn" data-folder>Open folder</button>' : ''}${st.hasBackup ? '<button class="btn" data-restore title="Put the file back the way it was before this app first changed it">Restore original</button>' : ''}</div>
+      <button class="btn" data-reload title="Read the file again now">Reload from file</button>${st.exists ? '<button class="btn" data-folder>Open folder</button>' : ''}${st.hasBackup ? '<button class="btn" data-restore title="Put the file back the way it was before this app first changed it">Restore original</button>' : ''}</div>
     ${!ok ? `<div class="banner">${esc(st.error || (st.exists ? 'The file is not plain UTF-8 text, so it is left alone.' : 'GameUserSettings.ini was not found. Start Marvel Rivals once so the game creates it, then open this page again.'))}</div>` : ''}
     ${ok && st.running ? '<div class="banner">Marvel Rivals is running. It writes this file again when it closes, so close the game first or your change is lost.</div>' : ''}
     ${ok && st.readOnly ? '<div class="banner info">The file is read-only. It is unlocked for each save and locked again right after.</div>' : ''}
   </section>`;
   const res = `<section class="ucard"><h2>Resolution<span class="hint">${ok ? 'what the game starts with' : ''}</span></h2>
-    <div class="readout"><span class="big">${d.x}<i>\u00d7</i>${d.y}</span><span class="meta">${aspect(d.x, d.y)}${dirty() ? ` &middot; file has ${esc(fmt(st.x, st.y))}` : ''}</span></div>
+    <div class="readout"><span class="big">${d.x}<i>\u00d7</i>${d.y}</span><span class="meta">${aspect(d.x, d.y)}</span></div>
+    <div class="infile">${ok ? `In the game file now: <b>${Number.isInteger(st.x) && Number.isInteger(st.y) ? esc(fmt(st.x, st.y)) : 'not set'}</b> &middot; <b>${esc((MODES.find(m => m[0] === st.mode) || ['', 'not set'])[1])}${[0, 1, 2].includes(st.mode) ? ` (${st.mode})` : ''}</b>${dirty() ? ' &middot; <span class="stat warn">your changes are not saved yet</span>' : ''}` : 'The file cannot be read.'}</div>
     <div class="dim"><label for="rx">Width</label><input type="range" id="rx" min="${W_RANGE[0]}" max="${W_RANGE[1]}" step="1" value="${clamp(d.x, W_RANGE[0], W_RANGE[1])}" ${dis}><input class="input mono" id="nx" type="number" min="${MIN}" max="${MAX}" value="${d.x}" ${dis}></div>
     <div class="dim"><label for="ry">Height</label><input type="range" id="ry" min="${H_RANGE[0]}" max="${H_RANGE[1]}" step="1" value="${clamp(d.y, H_RANGE[0], H_RANGE[1])}" ${dis}><input class="input mono" id="ny" type="number" min="${MIN}" max="${MAX}" value="${d.y}" ${dis}></div>
     <div class="saveas"><input class="input" id="pname" maxlength="40" placeholder="Preset name (optional)" ${dis}><button class="btn" data-savepreset ${dis}>Save ${esc(fmt(d.x, d.y))} as preset</button></div>
@@ -121,7 +133,8 @@ document.addEventListener('click', async ev => {
     return;
   }
   if (t.closest('[data-save]')) return commit();
-  if (t.closest('[data-revert]')) { setDraftFrom(S.st); S.draft = { x: S.st.x, y: S.st.y, mode: S.st.mode }; return render(); }
+  if (t.closest('[data-revert]')) { setDraftFrom(S.st); return render(); }
+  if (t.closest('[data-reload]')) { await load(false); return toast('Read from the file'); }
   if (t.closest('[data-folder]')) { const p = S.st.path || ''; return api.openPath(p.replace(/[\\/][^\\/]*$/, '')); }
   if (t.closest('[data-restore]')) {
     if (!await AppModal.confirm('Restore the original file?', 'GameUserSettings.ini goes back to the way it was before this app first changed it. Every game setting changed since then (graphics, controls) goes back too. Close the game first.', 'Restore')) return;

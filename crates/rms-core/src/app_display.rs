@@ -20,17 +20,18 @@ fn sec_is_marvel(s: &str) -> bool { s.to_ascii_lowercase().ends_with("marvelgame
 /// `[section]` -> section
 fn header(t: &str) -> Option<&str> { let t = t.trim_start_matches('\u{feff}').trim(); if t.starts_with('[') && t.ends_with(']') && t.len() >= 2 { Some(&t[1..t.len() - 1]) } else { None } }
 
-/// what the file says now: (width, height, window mode) - the first line of each key, in the game's settings sections
+/// what the file says now: (width, height, window mode). The key in use first; a file that lacks it falls back to the next key that holds the same thing
 pub fn read_values(text: &str) -> (Option<i64>, Option<i64>, Option<i64>) {
-    let (mut x, mut y, mut m) = (None, None, None); let mut section = String::new();
+    let mut found: Vec<(String, i64)> = vec![]; let mut section = String::new();
     for line in text.split('\n') {
         let t = line.trim_end_matches('\r').trim();
         if let Some(h) = header(t) { section = h.to_string(); continue; }
         if !sec_is_settings(&section) || t.is_empty() || t.starts_with(';') || t.starts_with('#') { continue; }
-        let Some(eq) = t.find('=') else { continue }; let (k, v) = (t[..eq].trim(), t[eq + 1..].trim()); let n = v.parse::<i64>().ok();
-        if k.eq_ignore_ascii_case("ResolutionSizeX") && x.is_none() { x = n; } else if k.eq_ignore_ascii_case("ResolutionSizeY") && y.is_none() { y = n; } else if k.eq_ignore_ascii_case("FullscreenMode") && m.is_none() { m = n; }
+        let Some(eq) = t.find('=') else { continue }; let (k, v) = (t[..eq].trim(), t[eq + 1..].trim());
+        if let Ok(n) = v.parse::<i64>() { found.push((k.to_ascii_lowercase(), n)); } else if let Ok(f) = v.parse::<f64>() { found.push((k.to_ascii_lowercase(), f.round() as i64)); }
     }
-    (x, y, m)
+    let first = |keys: &[(&str, bool)]| keys.iter().find_map(|(k, _)| found.iter().find(|(n, _)| n.as_str() == k.to_ascii_lowercase()).map(|(_, v)| *v));
+    (first(&X_KEYS), first(&Y_KEYS), first(&MODE_KEYS))
 }
 
 /// the file with the given width / height / window mode written to every key that holds them (the line endings and every other line are kept)
@@ -158,6 +159,11 @@ pub fn route(app: &App, ch: &str, a: &[V]) -> Option<Result<V, String>> {
 mod tests {
     use super::*;
     const INI: &str = "[/Script/Engine.GameUserSettings]\r\nbUseDesktopResolutionForFullscreen=False\r\n\r\n[/Script/Marvel.MarvelGameUserSettings]\r\nResolutionSizeX=1920\r\nResolutionSizeY=1080\r\nLastUserConfirmedResolutionSizeX=1920\r\nLastUserConfirmedResolutionSizeY=1080\r\nDesiredScreenWidth=1920\r\nDesiredScreenHeight=1080\r\nLastUserConfirmedDesiredScreenWidth=1920\r\nLastUserConfirmedDesiredScreenHeight=1080\r\nFullscreenMode=1\r\nLastConfirmedFullscreenMode=1\r\nPreferredFullscreenMode=1\r\nVersion=5\r\n\r\n[ScalabilityGroups]\r\nsg.ResolutionQuality=100.000000\r\n";
+    #[test]
+    fn a_file_without_the_main_key_falls_back_to_the_next_one() {
+        assert_eq!(read_values("[/Script/Marvel.MarvelGameUserSettings]\nLastUserConfirmedResolutionSizeX=1600\nDesiredScreenHeight=900\nPreferredFullscreenMode=2\n"), (Some(1600), Some(900), Some(2)));
+        assert_eq!(read_values("[/Script/Marvel.MarvelGameUserSettings]\nResolutionSizeX=2560\nDesiredScreenWidth=1920\nResolutionSizeY=1440.000000\n"), (Some(2560), Some(1440), None));
+    }
     #[test]
     fn reads_what_the_file_holds() { assert_eq!(read_values(INI), (Some(1920), Some(1080), Some(1))); assert_eq!(read_values("[Other]\nResolutionSizeX=5\n"), (None, None, None)); }
     #[test]
