@@ -2,6 +2,7 @@
 //! `%LOCALAPPDATA%\Marvel\Saved\Config\Windows\GameUserSettings.ini` keeps the resolution under several keys (the one in use, the last one the player
 //! confirmed, the desired screen size...); they are all written together, or the game picks another one. The window mode is Unreal's:
 //! 0 = Fullscreen, 1 = Borderless (windowed fullscreen), 2 = Windowed. Only the lines of these keys are touched - everything else in the file stays as it is.
+//! The frame caps, latency / frame generation / upscaling / HDR switches and the quality levels (OPTS) are edited the same way, but only where the file already has the line.
 use crate::ipc::App;
 use crate::json::V;
 use std::fs;
@@ -70,6 +71,97 @@ pub fn edit(text: &str, x: Option<i64>, y: Option<i64>, mode: Option<i64>) -> St
     lines.join("\n")
 }
 
+// ------------------------------------------------------------------ the other game settings (frame rate, latency, upscaling, HDR, quality)
+const SCAL_SECTION: &str = "ScalabilityGroups";
+/// A setting that already has a line in the file. `scal`: the line is in [ScalabilityGroups] (otherwise in the game's own section). Settings without a line are not shown and not written.
+pub struct Opt { pub id: &'static str, pub group: &'static str, pub label: &'static str, pub help: &'static str, pub key: &'static str, pub scal: bool, pub toggle: bool, pub min: f64, pub max: f64, pub step: f64 }
+const fn on_off(id: &'static str, group: &'static str, label: &'static str, help: &'static str, key: &'static str) -> Opt { Opt { id, group, label, help, key, scal: false, toggle: true, min: 0.0, max: 1.0, step: 1.0 } }
+const fn number(id: &'static str, group: &'static str, label: &'static str, help: &'static str, key: &'static str, min: f64, max: f64, step: f64) -> Opt { Opt { id, group, label, help, key, scal: false, toggle: false, min, max, step } }
+const fn level(id: &'static str, label: &'static str, key: &'static str) -> Opt { Opt { id, group: "Quality", label, help: "", key, scal: true, toggle: false, min: 0.0, max: 3.0, step: 1.0 } }
+pub const OPTS: [Opt; 26] = [
+    number("fps", "Frame rate", "Frame rate limit", "The cap while you play. 0 = no cap.", "FrameRateLimit", 0.0, 480.0, 5.0),
+    number("fpsLobby", "Frame rate", "Menu frame rate limit", "The cap while you are in the lobby and menus.", "FrameRateLimitLobby", 30.0, 480.0, 5.0),
+    number("fpsBack", "Frame rate", "Background frame rate limit", "The cap while the game window is not in focus.", "FrameRateLimitBackground", 10.0, 480.0, 5.0),
+    on_off("vsync", "Latency", "VSync", "Stops screen tearing, at the cost of input delay.", "bUseVSync"),
+    on_off("dynres", "Latency", "Dynamic resolution", "Lowers the render resolution when the frame rate drops.", "bUseDynamicResolution"),
+    on_off("reflex", "Latency", "NVIDIA Reflex", "Low-latency mode for NVIDIA graphics cards.", "bNvidiaReflex"),
+    on_off("antilag", "Latency", "AMD Anti-Lag 2", "Low-latency mode for AMD graphics cards.", "bAMDAntiLag2"),
+    on_off("xell", "Latency", "Intel XeLL", "Low-latency mode for Intel Arc graphics cards.", "bXeLowLatency"),
+    on_off("dlssfg", "Frame generation", "DLSS frame generation", "NVIDIA. Roughly doubles the frame rate and adds input delay.", "bDlssFrameGeneration"),
+    on_off("fsrfg", "Frame generation", "FSR frame generation", "AMD. Roughly doubles the frame rate and adds input delay.", "bFSRFrameGeneration"),
+    on_off("xefg", "Frame generation", "XeSS frame generation", "Intel. Roughly doubles the frame rate and adds input delay.", "bXeFrameGeneration"),
+    number("sampling", "Upscaling", "Super sampling quality", "The quality preset of the upscaler (DLSS, FSR or XeSS).", "SuperSamplingQuality", 0.0, 6.0, 1.0),
+    number("cas", "Upscaling", "Sharpness (CAS)", "How strongly the picture is sharpened after upscaling.", "CASSharpness", 0.0, 1.0, 0.05),
+    number("screenpct", "Upscaling", "Screen percentage", "The size the game renders at, as a percentage of the resolution.", "ScreenPercentage", 25.0, 200.0, 5.0),
+    on_off("hdr", "HDR", "HDR output", "Sends an HDR picture to an HDR screen.", "bUseHDRDisplayOutput"),
+    number("hdrNits", "HDR", "HDR peak brightness (nits)", "The brightness your screen can reach.", "HDRDisplayOutputNits", 400.0, 2000.0, 100.0),
+    on_off("c120", "HDR", "120 FPS mode flag", "Mainly meant for consoles.", "bEnableConsole120Fps"),
+    level("sgView", "View distance", "sg.ViewDistanceQuality"),
+    level("sgShadow", "Shadows", "sg.ShadowQuality"),
+    level("sgPost", "Post-processing", "sg.PostProcessQuality"),
+    level("sgTexture", "Textures", "sg.TextureQuality"),
+    level("sgEffects", "Effects", "sg.EffectsQuality"),
+    level("sgFoliage", "Foliage", "sg.FoliageQuality"),
+    level("sgShading", "Shading", "sg.ShadingQuality"),
+    level("sgReflect", "Reflections", "sg.ReflectionQuality"),
+    level("sgGI", "Global illumination", "sg.GlobalIlluminationQuality"),
+];
+fn in_section(o: &Opt, sec: &str) -> bool { if o.scal { sec.eq_ignore_ascii_case(SCAL_SECTION) } else { sec_is_marvel(sec) } }
+
+/// the text after the equals sign of each setting's first line, `None` where the file has none
+pub fn read_opts(text: &str) -> Vec<Option<String>> {
+    let mut out: Vec<Option<String>> = vec![None; OPTS.len()]; let mut section = String::new();
+    for line in text.split('\n') {
+        let t = line.trim_end_matches('\r').trim();
+        if let Some(h) = header(t) { section = h.to_string(); continue; }
+        if t.is_empty() || t.starts_with(';') || t.starts_with('#') { continue; }
+        let Some(eq) = t.find('=') else { continue }; let (k, v) = (t[..eq].trim(), t[eq + 1..].trim());
+        for (i, o) in OPTS.iter().enumerate() { if out[i].is_none() && in_section(o, &section) && k.eq_ignore_ascii_case(o.key) { out[i] = Some(v.to_string()); } }
+    }
+    out
+}
+fn opt_value(o: &Opt, raw: &str) -> Option<V> {
+    if o.toggle { return match raw.to_ascii_lowercase().as_str() { "true" | "1" => Some(V::Bool(true)), "false" | "0" => Some(V::Bool(false)), _ => None }; }
+    let f = raw.parse::<f64>().ok().filter(|f| f.is_finite())?; Some(if f.fract() == 0.0 && f.abs() < 1e15 { V::Int(f as i64) } else { V::Num(f) })
+}
+fn as_f64(v: &V) -> Option<f64> { match v { V::Int(i) => Some(*i as f64), V::Num(f) if f.is_finite() => Some(*f), _ => None } }
+/// the text to write: the way the line was written before (True / False or 1 / 0, and the number of decimals)
+fn opt_text(o: &Opt, v: &V, orig: &str) -> String {
+    if o.toggle { let on = v.truthy(); return if orig == "0" || orig == "1" { if on { "1".into() } else { "0".into() } } else if on { "True".into() } else { "False".into() }; }
+    let f = as_f64(v).unwrap_or(0.0);
+    let dec = match orig.find('.') { Some(p) => (orig.len() - p - 1).min(8), None => if f.fract() != 0.0 || o.step.fract() != 0.0 { 6 } else { 0 } };
+    format!("{f:.dec$}")
+}
+/// the file with these settings (index into OPTS, new value) written to their existing lines - nothing else is touched, and no line is added
+pub fn edit_opts(text: &str, set: &[(usize, V)]) -> String {
+    if set.is_empty() { return text.to_string(); }
+    let mut lines: Vec<String> = text.split('\n').map(String::from).collect(); let mut done = vec![false; set.len()]; let mut section = String::new();
+    for i in 0..lines.len() {
+        let cr = lines[i].ends_with('\r'); let raw = lines[i].trim_end_matches('\r').to_string(); let t = raw.trim_start_matches('\u{feff}').trim().to_string();
+        if let Some(h) = header(&t) { section = h.to_string(); continue; }
+        if t.is_empty() || t.starts_with(';') || t.starts_with('#') { continue; }
+        let Some(eq) = t.find('=') else { continue }; let (key, orig) = (t[..eq].trim().to_string(), t[eq + 1..].trim().to_string());
+        for (j, (idx, v)) in set.iter().enumerate() {
+            let o = &OPTS[*idx];
+            if !done[j] && in_section(o, &section) && key.eq_ignore_ascii_case(o.key) {
+                done[j] = true; let lead: String = raw.chars().take_while(|c| c.is_whitespace()).collect();
+                lines[i] = format!("{lead}{key}={}{}", opt_text(o, v, &orig), if cr { "\r" } else { "" });
+            }
+        }
+    }
+    lines.join("\n")
+}
+/// the settings the file has a line for, as the page needs them
+fn opts_state(text: Option<&str>) -> V {
+    let raw = text.map(read_opts).unwrap_or_else(|| vec![None; OPTS.len()]); let mut out = vec![];
+    for (o, r) in OPTS.iter().zip(raw) {
+        let Some(v) = r.and_then(|r| opt_value(o, &r)) else { continue };
+        out.push(V::obj_of(vec![("id", V::s(o.id)), ("group", V::s(o.group)), ("label", V::s(o.label)), ("help", V::s(o.help)), ("toggle", V::Bool(o.toggle)),
+            ("min", V::Num(o.min)), ("max", V::Num(o.max)), ("step", V::Num(o.step)), ("v", v)]));
+    }
+    V::Arr(out)
+}
+
 // ------------------------------------------------------------------ the channels
 fn ini_path(app: &App) -> PathBuf {
     let own = app.load_settings().get("dsIni").and_then(|x| x.str()).unwrap_or("").to_string();
@@ -101,7 +193,7 @@ pub fn state(app: &App) -> V {
     let opt = |v: Option<i64>| v.map_or(V::Null, V::Int);
     let running = crate::launcher::state(app).get("running").map_or(false, |r| r.truthy());
     V::obj_of(vec![("path", V::s(&p.to_string_lossy())), ("exists", V::Bool(exists)), ("readable", V::Bool(exists && text.is_some())), ("readOnly", V::Bool(exists && is_readonly(&p))), ("running", V::Bool(running)),
-        ("x", opt(x)), ("y", opt(y)), ("mode", opt(m)), ("hasBackup", V::Bool(backup_path(app).exists())),
+        ("x", opt(x)), ("y", opt(y)), ("mode", opt(m)), ("opts", opts_state(text.as_deref())), ("hasBackup", V::Bool(backup_path(app).exists())),
         ("instant", V::Bool(app.load_settings().get("dsInstant").map_or(false, |v| v.truthy()))), ("presets", V::Arr(presets(app)))])
 }
 
@@ -110,7 +202,16 @@ fn apply(app: &App, a: &V) -> Result<V, String> {
     let (x, y, m) = (num(a, "x"), num(a, "y"), num(a, "mode"));
     for (n, v) in [("width", x), ("height", y)] { if let Some(v) = v { if !(MIN_SIDE..=MAX_SIDE).contains(&v) { return Err(format!("The {n} must be between {MIN_SIDE} and {MAX_SIDE}.")); } } }
     if let Some(m) = m { if !(0..=2).contains(&m) { return Err("The window mode must be 0 (Fullscreen), 1 (Borderless) or 2 (Windowed).".into()); } }
-    let p = ini_path(app); let old = read_ini(&p)?; let new = edit(&old, x, y, m);
+    let p = ini_path(app); let old = read_ini(&p)?;
+    let mut set: Vec<(usize, V)> = vec![]; let have = read_opts(&old);
+    for (id, v) in a.get("o").map(|o| o.obj()).unwrap_or(&[]) {
+        let Some(idx) = OPTS.iter().position(|o| o.id == id) else { return Err(format!("Unknown setting: {id}")) }; let o = &OPTS[idx];
+        if have[idx].is_none() { return Err(format!("{} is not in GameUserSettings.ini.", o.label)); }
+        if o.toggle { if v.bool().is_none() { return Err(format!("{} is either on or off.", o.label)); } }
+        else { match as_f64(v) { Some(f) if f >= o.min && f <= o.max => {} _ => return Err(format!("{} must be between {} and {}.", o.label, o.min, o.max)) } }
+        set.push((idx, v.clone()));
+    }
+    let new = edit_opts(&edit(&old, x, y, m), &set);
     let changed = new != old;
     if changed {
         let b = backup_path(app);
@@ -198,6 +299,33 @@ mod tests {
         let ini = "\u{feff}[/Script/Marvel.MarvelGameUserSettings]\nResolutionSizeX = 800\nResolutionSizeY=600\n";
         assert_eq!(read_values(ini), (Some(800), Some(600), None));
         let out = edit(ini, Some(1024), None, None); assert!(out.starts_with("\u{feff}[/Script") && out.contains("ResolutionSizeX=1024\n") && out.contains("ResolutionSizeY=600\n"));
+    }
+    const FULL: &str = "[/Script/Engine.GameUserSettings]\r\nbUseVSync=True\r\n\r\n[/Script/Marvel.MarvelGameUserSettings]\r\nbUseVSync=False\r\nFrameRateLimit=0.000000\r\nFrameRateLimitLobby=120.000000\r\nCASSharpness=0.800000\r\nSuperSamplingQuality=2\r\nbNvidiaReflex=false\r\nbAMDAntiLag2=0\r\n  ScreenPercentage = 100.000000\r\n\r\n[ScalabilityGroups]\r\nsg.ShadowQuality=3\r\nsg.ResolutionQuality=100.000000\r\n";
+    fn idx(id: &str) -> usize { OPTS.iter().position(|o| o.id == id).unwrap() }
+    #[test]
+    fn the_settings_are_read_from_their_own_sections() {
+        let r = read_opts(FULL);
+        assert_eq!(r[idx("vsync")].as_deref(), Some("False"), "the game's section, not the engine's");
+        assert_eq!(r[idx("fpsLobby")].as_deref(), Some("120.000000")); assert_eq!(r[idx("sgShadow")].as_deref(), Some("3")); assert_eq!(r[idx("screenpct")].as_deref(), Some("100.000000"));
+        assert_eq!(r[idx("sgTexture")], None); assert_eq!(r[idx("hdr")], None);
+        let o = opts_state(Some(FULL)); let get = |id: &str| o.arr().iter().find(|e| e.get("id").and_then(|i| i.str()) == Some(id)).cloned();
+        assert_eq!(get("fps").unwrap().get("v").unwrap().int(), Some(0)); assert!(get("cas").unwrap().get("v").map_or(false, |v| matches!(v, V::Num(f) if (*f - 0.8).abs() < 1e-9)));
+        assert_eq!(get("reflex").unwrap().get("v").unwrap().bool(), Some(false)); assert_eq!(get("antilag").unwrap().get("v").unwrap().bool(), Some(false));
+        assert!(get("hdr").is_none() && get("sgTexture").is_none()); assert_eq!(opts_state(None).arr().len(), 0);
+    }
+    #[test]
+    fn a_setting_is_written_the_way_the_line_was_written() {
+        let out = edit_opts(FULL, &[(idx("fps"), V::Int(144)), (idx("cas"), V::Num(0.55)), (idx("sampling"), V::Int(4)), (idx("vsync"), V::Bool(true)), (idx("reflex"), V::Bool(true)), (idx("antilag"), V::Bool(true)), (idx("sgShadow"), V::Int(1)), (idx("screenpct"), V::Int(75))]);
+        for l in ["FrameRateLimit=144.000000\r\n", "CASSharpness=0.550000\r\n", "SuperSamplingQuality=4\r\n", "bUseVSync=True\r\n", "bNvidiaReflex=True\r\n", "bAMDAntiLag2=1\r\n", "sg.ShadowQuality=1\r\n", "  ScreenPercentage=75.000000\r\n"] { assert!(out.contains(l), "{l:?} in {out:?}"); }
+        assert!(out.starts_with("[/Script/Engine.GameUserSettings]\r\nbUseVSync=True\r\n\r\n[/Script/Marvel"), "the engine's own line is left alone");
+        assert_eq!(out.lines().count(), FULL.lines().count()); assert!(!out.contains("\r\r"));
+        let back = edit_opts(&out, &[(idx("fps"), V::Int(0)), (idx("cas"), V::Num(0.8)), (idx("sampling"), V::Int(2)), (idx("vsync"), V::Bool(false)), (idx("reflex"), V::Bool(false)), (idx("antilag"), V::Bool(false)), (idx("sgShadow"), V::Int(3)), (idx("screenpct"), V::Int(100))]);
+        assert_eq!(back, FULL.replace("  ScreenPercentage = 100.000000", "  ScreenPercentage=100.000000").replace("bNvidiaReflex=false", "bNvidiaReflex=False"));   // only the spelling of a switch we wrote is normalised
+    }
+    #[test]
+    fn a_setting_without_a_line_is_not_added() {
+        assert_eq!(edit_opts(FULL, &[(idx("hdr"), V::Bool(true)), (idx("sgTexture"), V::Int(1))]), FULL);
+        assert_eq!(edit_opts(FULL, &[]), FULL);
     }
     #[test]
     fn nothing_to_write_returns_the_file_unchanged() { assert_eq!(edit(INI, None, None, None), INI); }

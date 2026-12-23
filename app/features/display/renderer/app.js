@@ -1,5 +1,5 @@
 'use strict';
-// Display: resolution + window mode of the game (GameUserSettings.ini). The file is read and written by the app (channels ds:*).
+// Display: resolution, window mode and the other game settings (frame caps, latency, upscaling, HDR, quality) of GameUserSettings.ini. The file is read and written by the app (channels ds:*).
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MIN = 320, MAX = 16384;                       // what the app accepts for a width / height
@@ -15,7 +15,10 @@ const MODES = [
   [1, 'Borderless', 'A fullscreen window at the desktop size. Switching to another window is instant.'],
   [2, 'Windowed', 'A normal window. Pick a resolution smaller than your screen so it fits.']
 ];
-const S = { st: null, draft: { x: 1920, y: 1080, mode: 1 }, busy: false };
+const GROUPS = ['Frame rate', 'Latency', 'Frame generation', 'Upscaling', 'HDR', 'Quality'];     // the cards of the other settings, in this order
+const LEVELS = ['Low', 'Medium', 'High', 'Epic'];
+// draft.o holds only the settings you changed (id -> value): the rest follows the file
+const S = { st: null, draft: { x: 1920, y: 1080, mode: 1, o: {} }, busy: false };
 
 function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
 const fail = e => toast(String(e && e.message || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''), 5200);
@@ -34,10 +37,13 @@ function aspect(x, y) {
 const native = () => ({ x: Math.round(screen.width * (devicePixelRatio || 1)), y: Math.round(screen.height * (devicePixelRatio || 1)) });
 const ready = () => !!(S.st && S.st.exists && S.st.readable);
 const saved = () => ({ x: S.st && S.st.x, y: S.st && S.st.y, mode: S.st && S.st.mode });
-const dirty = () => { const s = saved(); return ready() && (S.draft.x !== s.x || S.draft.y !== s.y || S.draft.mode !== s.mode); };
+const savedO = () => Object.fromEntries(((S.st && S.st.opts) || []).map(o => [o.id, o.v]));
+const ov = id => (id in S.draft.o ? S.draft.o[id] : savedO()[id]);                     // what the page shows for a setting
+const editedO = () => { const sv = savedO(); return Object.fromEntries(Object.entries(S.draft.o).filter(([k, v]) => k in sv && v !== sv[k])); };
+const dirty = () => { const s = saved(); return ready() && (S.draft.x !== s.x || S.draft.y !== s.y || S.draft.mode !== s.mode || Object.keys(editedO()).length > 0); };
 
 function setDraftFrom(st) {
-  const d = S.draft; S.draft = { x: Number.isInteger(st.x) ? st.x : d.x, y: Number.isInteger(st.y) ? st.y : d.y, mode: [0, 1, 2].includes(st.mode) ? st.mode : d.mode };
+  const d = S.draft; S.draft = { x: Number.isInteger(st.x) ? st.x : d.x, y: Number.isInteger(st.y) ? st.y : d.y, mode: [0, 1, 2].includes(st.mode) ? st.mode : d.mode, o: {} };
 }
 /** read the file now. The page follows the file unless there are changes of your own waiting to be saved (keepDraft) */
 async function load(keepDraft) {
@@ -60,7 +66,7 @@ setInterval(() => { if (idle()) load(true); }, 2500);
 async function commit() {
   if (!ready() || S.busy) return; S.busy = true;
   try {
-    const r = await api.apply({ x: S.draft.x, y: S.draft.y, mode: S.draft.mode });
+    const o = editedO(), r = await api.apply({ x: S.draft.x, y: S.draft.y, mode: S.draft.mode, ...(Object.keys(o).length ? { o } : {}) });
     S.st = r; setDraftFrom(r); toast(r.changed ? 'Saved to GameUserSettings.ini' : 'Already saved');
     if (r.running) toast('Saved - close the game first, it rewrites the file when it quits', 5200);
   } catch (e) { fail(e); }
@@ -74,6 +80,15 @@ function change(patch, wait = 0) {
 }
 
 // ------------------------------------------------------------------ drawing
+/** a setting's number as shown: with the decimals its step has */
+const shown = (o, v) => { const d = (String(o.step).split('.')[1] || '').length; return Number(v).toFixed(d); };
+function setOpt(id, v, wait = 0) { S.draft.o = { ...S.draft.o, [id]: v }; change({}, wait); }
+function optRow(o) {
+  const v = ov(o.id), dis = ready() ? '' : 'disabled', head = `<div class="otxt"><b>${esc(o.label)}</b>${o.help ? `<small>${esc(o.help)}</small>` : ''}</div>`;
+  if (o.toggle) return `<div class="orow">${head}<button class="utog ${v ? 'on' : ''}" data-opt="${o.id}" role="switch" aria-checked="${!!v}" aria-label="${esc(o.label)}" ${dis}></button></div>`;
+  if (o.group === 'Quality') return `<div class="orow">${head}<div class="seg small">${LEVELS.map((n, i) => `<button class="${Math.round(v) === i ? 'on' : ''}" data-lvl="${o.id}:${i}" ${dis}>${n}</button>`).join('')}</div></div>`;
+  return `<div class="orow">${head}<div class="octl"><input type="range" id="o-${o.id}" data-o="${o.id}" min="${o.min}" max="${o.max}" step="${o.step}" value="${clamp(v, o.min, o.max)}" ${dis}><input class="input mono" id="n-${o.id}" data-on="${o.id}" type="number" min="${o.min}" max="${o.max}" step="${o.step}" value="${shown(o, v)}" ${dis}></div></div>`;
+}
 const chip = (x, y, name, own, id) => {
   const on = S.draft.x === x && S.draft.y === y;
   return `<span class="chipwrap"><button class="chip ${on ? 'on' : ''} ${own ? 'own' : ''}" data-size="${x}x${y}" ${ready() ? '' : 'disabled'}><b>${fmt(x, y)}</b><small>${esc(name || aspect(x, y))}</small></button>${own ? `<button class="x" data-del="${esc(id)}" title="Delete this preset" aria-label="Delete preset ${esc(name)}">\u00d7</button>` : ''}</span>`;
@@ -113,7 +128,8 @@ function render() {
     <div class="modehelp">${esc(mode[2])}</div></section>`;
   // keep the scroll position and the focused field while the cards are redrawn
   const page = $('#page'), top = page.scrollTop, a = document.activeElement, fid = a && a.id && a.tagName === 'INPUT' ? a.id : '', pos = fid && a.type !== 'range' ? a.selectionStart : null;
-  $('#cards').innerHTML = file + res + pre + win; page.scrollTop = top;
+  const more = GROUPS.map(g => { const list = (st.opts || []).filter(o => o.group === g); return list.length ? `<section class="ucard"><h2>${g === 'Quality' ? 'Quality levels' : g}${g === 'Quality' ? '<span class="hint">the game\'s own Low to Epic choices</span>' : ''}</h2>${list.map(optRow).join('')}</section>` : ''; }).join('');
+  $('#cards').innerHTML = file + res + pre + win + more; page.scrollTop = top;
   if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); if (pos != null && el.type !== 'number') try { el.setSelectionRange(pos, pos); } catch {} } }
 }
 
@@ -127,6 +143,8 @@ document.addEventListener('click', async ev => {
   }
   if ((el = t.closest('[data-size]'))) { const [x, y] = el.dataset.size.split('x').map(Number); return change({ x, y }); }
   if ((el = t.closest('[data-mode]'))) return change({ mode: Number(el.dataset.mode) });
+  if ((el = t.closest('[data-opt]'))) return setOpt(el.dataset.opt, !ov(el.dataset.opt));
+  if ((el = t.closest('[data-lvl]'))) { const [id, n] = el.dataset.lvl.split(':'); return setOpt(id, Number(n)); }
   if (t.closest('[data-instant]')) {
     const on = !S.st.instant; try { S.st = await api.setInstant(on); } catch (e) { return fail(e); } render();
     if (on && dirty()) return commit();                // turning it on writes what is waiting
@@ -145,8 +163,10 @@ document.addEventListener('click', async ev => {
   }
 });
 // the sliders follow the finger; the number boxes take a typed value when it is finished
+const optOf = id => ((S.st && S.st.opts) || []).find(o => o.id === id);
 document.addEventListener('input', ev => {
-  const id = ev.target.id;
+  const id = ev.target.id, oid = ev.target.dataset && ev.target.dataset.o;
+  if (oid) { const o = optOf(oid); if (!o) return; S.draft.o = { ...S.draft.o, [oid]: Number(ev.target.value) }; $('#n-' + oid).value = shown(o, S.draft.o[oid]); return renderActions(); }
   if (id === 'rx' || id === 'ry') {
     const k = id === 'rx' ? 'x' : 'y'; S.draft[k] = Number(ev.target.value);
     $('#' + (k === 'x' ? 'nx' : 'ny')).value = S.draft[k]; const big = $('.readout .big'); if (big) big.innerHTML = `${S.draft.x}<i>\u00d7</i>${S.draft.y}`;
@@ -154,7 +174,12 @@ document.addEventListener('input', ev => {
   }
 });
 document.addEventListener('change', ev => {
-  const id = ev.target.id;
+  const id = ev.target.id, d = ev.target.dataset || {};
+  if (d.o) return setOpt(d.o, Number(ev.target.value), 250);
+  if (d.on) {
+    const o = optOf(d.on), v = Number(ev.target.value); if (!o || ev.target.value === '' || !Number.isFinite(v)) return render();
+    return setOpt(d.on, Math.round(clamp(v, o.min, o.max) * 1e6) / 1e6, 400);
+  }
   if (id === 'rx' || id === 'ry') return change({ [id === 'rx' ? 'x' : 'y']: Number(ev.target.value) }, 250);
   if (id === 'nx' || id === 'ny') {
     const v = Math.round(Number(ev.target.value)); if (!Number.isFinite(v)) return render();

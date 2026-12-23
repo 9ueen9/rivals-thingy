@@ -7,7 +7,7 @@ use std::sync::Arc;
 fn j(t: &str) -> V { json::parse(t).unwrap() }
 fn n(v: &V, k: &str) -> i64 { v.get(k).and_then(|x| x.int()).unwrap_or(-1) }
 fn bs(v: &V, k: &str) -> bool { v.get(k).map_or(false, |x| x.truthy()) }
-const INI: &str = "[/Script/Engine.GameUserSettings]\r\nbUseVSync=False\r\n\r\n[/Script/Marvel.MarvelGameUserSettings]\r\nResolutionSizeX=1920\r\nResolutionSizeY=1080\r\nLastUserConfirmedResolutionSizeX=1920\r\nLastUserConfirmedResolutionSizeY=1080\r\nDesiredScreenWidth=1920\r\nDesiredScreenHeight=1080\r\nFullscreenMode=1\r\nLastConfirmedFullscreenMode=1\r\n";
+const INI: &str = "[/Script/Engine.GameUserSettings]\r\nbUseVSync=False\r\n\r\n[/Script/Marvel.MarvelGameUserSettings]\r\nResolutionSizeX=1920\r\nResolutionSizeY=1080\r\nLastUserConfirmedResolutionSizeX=1920\r\nLastUserConfirmedResolutionSizeY=1080\r\nDesiredScreenWidth=1920\r\nDesiredScreenHeight=1080\r\nFullscreenMode=1\r\nLastConfirmedFullscreenMode=1\r\nFrameRateLimit=0.000000\r\nbUseVSync=False\r\nCASSharpness=0.800000\r\n\r\n[ScalabilityGroups]\r\nsg.ShadowQuality=3\r\n";
 
 #[test]
 fn display_flow() {
@@ -26,8 +26,11 @@ fn display_flow() {
     let s = call("ds:state", "[]"); assert!(bs(&s, "exists") && bs(&s, "readable") && !bs(&s, "readOnly") && !bs(&s, "hasBackup") && !bs(&s, "instant"), "{s:?}");
     assert_eq!((n(&s, "x"), n(&s, "y"), n(&s, "mode")), (1920, 1080, 1));
 
+    // the other settings: only those with a line in the file are listed
+    let ids: Vec<String> = s.get("opts").unwrap().arr().iter().map(|o| o.get("id").unwrap().str().unwrap().to_string()).collect();
+    assert_eq!(ids, ["fps", "vsync", "cas", "sgShadow"], "{ids:?}");
     // a bad value is refused and the file stays
-    for bad in [r#"[{"x":100,"y":720}]"#, r#"[{"x":1280,"y":99999}]"#, r#"[{"mode":3}]"#] { assert!(call("ds:apply", bad).get("error").is_some(), "{bad}"); }
+    for bad in [r#"[{"x":100,"y":720}]"#, r#"[{"x":1280,"y":99999}]"#, r#"[{"mode":3}]"#, r#"[{"o":{"fps":9999}}]"#, r#"[{"o":{"vsync":5}}]"#, r#"[{"o":{"nope":1}}]"#, r#"[{"o":{"hdr":true}}]"#] { assert!(call("ds:apply", bad).get("error").is_some(), "{bad}"); }
     assert_eq!(fs::read_to_string(&ini).unwrap(), INI);
 
     // resolution + mode written to every key; the first change keeps a copy of the original
@@ -37,6 +40,15 @@ fn display_flow() {
     for k in ["ResolutionSizeX", "LastUserConfirmedResolutionSizeX", "DesiredScreenWidth"] { assert!(t.contains(&format!("{k}=2560\r\n")), "{k}"); }
     for k in ["ResolutionSizeY", "LastUserConfirmedResolutionSizeY", "DesiredScreenHeight"] { assert!(t.contains(&format!("{k}=1440\r\n")), "{k}"); }
     assert!(t.contains("FullscreenMode=2\r\n") && t.contains("LastConfirmedFullscreenMode=2\r\n") && t.contains("bUseVSync=False\r\n"));
+    // the other settings, with the resolution in the same save; the file keeps its own spelling
+    let s = call("ds:apply", r#"[{"o":{"fps":144,"vsync":true,"cas":0.55,"sgShadow":1}}]"#); assert!(s.get("error").is_none() && bs(&s, "changed"), "{s:?}");
+    let t = fs::read_to_string(&ini).unwrap();
+    for l in ["FrameRateLimit=144.000000\r\n", "bUseVSync=True\r\n", "CASSharpness=0.550000\r\n", "sg.ShadowQuality=1\r\n", "FullscreenMode=2\r\n"] { assert!(t.contains(l), "{l}"); }
+    let val = |s: &V, id: &str| s.get("opts").unwrap().arr().iter().find(|o| o.get("id").unwrap().str() == Some(id)).unwrap().get("v").unwrap().clone();
+    assert_eq!(val(&s, "fps").int(), Some(144)); assert_eq!(val(&s, "vsync").bool(), Some(true)); assert_eq!(val(&s, "sgShadow").int(), Some(1));
+    let s = call("ds:apply", r#"[{"o":{"fps":144,"vsync":true,"cas":0.55,"sgShadow":1}}]"#); assert!(!bs(&s, "changed"));
+    let s = call("ds:apply", r#"[{"o":{"fps":0,"vsync":false,"cas":0.8,"sgShadow":3}}]"#); assert!(bs(&s, "changed"));
+    assert_eq!(fs::read_to_string(&ini).unwrap(), t.replace("FrameRateLimit=144.000000", "FrameRateLimit=0.000000").replace("bUseVSync=True", "bUseVSync=False").replace("CASSharpness=0.550000", "CASSharpness=0.800000").replace("sg.ShadowQuality=1", "sg.ShadowQuality=3"));
     // the same values again write nothing
     let s = call("ds:apply", r#"[{"x":2560,"y":1440,"mode":2}]"#); assert!(!bs(&s, "changed"));
     // one part alone
