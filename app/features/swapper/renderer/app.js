@@ -4,6 +4,7 @@ const showStop = on => { const b = document.getElementById('btn-stop'); if (b) b
      main -> rivals-cli (takes the files out of the game, packs + installs the mod)  and  bridge.py -> mrswap.py (the swap engine). */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const KEEP_BOTH_OPTION = false;     // "Keep both skins' sounds (test)": switched off for now
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const ICON = {
@@ -258,7 +259,8 @@ function planRows() {
     rows.push({ key: 'lookRes', title: 'Ability animations', desc: 'Skin table: AbilityResTable', src: 'MarvelHeroSkinTable/ResTable', on: S.parts.lookRes !== false, avail: true });
     rows.push({ key: 'lookFiles', title: 'Animation data files', desc: 'Replaces the default\'s walk / hit / aim sets and ability animation tables with this skin\'s', src: 'AnimationDataAssets, AbilityResTable, GAS_AbilityResTable', on: S.parts.lookFiles !== false, avail: true });
   }
-  if (gameMode() && e) rows.push({ key: 'both', title: 'Keep both skins\' sounds (test)', desc: 'Also keeps the sounds of your other swap of this hero (the default skin\'s and a replaced skin\'s), so the mod that loads last does not undo the other. Build both swaps with this on.', src: `${c}001/Animations (shared by all skins)`, on: !!S.parts.both, avail: true, opt: true });
+  // "Keep both skins' sounds (test)" is switched off for now (set KEEP_BOTH_OPTION to true to show it again): the row is hidden and builds never send it
+  if (KEEP_BOTH_OPTION && gameMode() && e) rows.push({ key: 'both', title: 'Keep both skins\' sounds (test)', desc: 'Also keeps the sounds of your other swap of this hero (the default skin\'s and a replaced skin\'s), so the mod that loads last does not undo the other. Build both swaps with this on.', src: `${c}001/Animations (shared by all skins)`, on: !!S.parts.both, avail: true, opt: true });
   // the 'other skins' step is always on and not changeable, so it is not shown
   return rows;
 }
@@ -595,7 +597,7 @@ async function build() {
   }
   const hd = S.heroData[S.hero], e = sfxSkin(), ei = e ? skinInfo(S.hero, e) : null, ti = isDefaultTarget() ? null : skinInfo(S.hero, S.target);
   const avail = { soundTable: !!ei?.soundTable, gas: !!(hd.hasGasRows && ei?.gas && (isDefaultTarget() || ti?.gas)), anim: !!(hd.animAssets > 0 && ei?.animSounds > 0) };
-  const parts = { child: S.parts.child, show: S.parts.show, like: S.parts.like, mvp: !!S.parts.mvp && gameMode(), bg: !!S.parts.bg && gameMode(), pt: gameMode(), lookState: S.parts.lookState !== false, lookRes: S.parts.lookRes !== false, lookFiles: S.parts.lookFiles !== false, both: !!S.parts.both };
+  const parts = { child: S.parts.child, show: S.parts.show, like: S.parts.like, mvp: !!S.parts.mvp && gameMode(), bg: !!S.parts.bg && gameMode(), pt: gameMode(), lookState: S.parts.lookState !== false, lookRes: S.parts.lookRes !== false, lookFiles: S.parts.lookFiles !== false, both: KEEP_BOTH_OPTION && !!S.parts.both };
   ['soundTable', 'gas', 'anim'].forEach(k => parts[k] = avail[k] ? S.parts[k] : true);   // unavailable parts must not force the custom path
   S.lastResult = null; clearLog(true); switchTab('log'); setBusy(true); showStop(true);
   save({ hero: S.hero, skin: S.skin, target: S.target, sfx: S.sfx, outDir: S.cfg.outDir });
