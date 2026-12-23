@@ -78,3 +78,35 @@ fn only_lady_lokis_hero_reads_the_costume_animations() {
     assert!(rms_core::app_swapper::has_animation_toggle("1016"));
     for h in ["1048", "1014", "1011", "9996", ""] { assert!(!rms_core::app_swapper::has_animation_toggle(h), "{h}"); }
 }
+
+#[test]
+fn deleting_the_newest_swap_brings_the_one_before_it_back() {
+    let f = tmpfile("newest");
+    let sfx_of = |f: &std::path::Path, hero: &str| u::newest_choice(u::read_swap_sfx(f)).into_iter().filter(|x| x.ch == hero).map(|x| format!("{}/{}", x.sfx, x.target)).collect::<Vec<_>>();
+    // the default swap (sounds of 301), then another skin's swap (sounds of 506), both built without the option: the newest decides, as before
+    u::record_swap_sfx(&f, Rec::SetKeep(&e("1048", "301", "001", "!ss_default", false)));
+    u::record_swap_sfx(&f, Rec::SetKeep(&e("1048", "506", "100", "!ss_100", false)));
+    assert_eq!(sfx_of(&f, "1048"), vec!["506/100"]);
+    // deleting it: the default swap's own choice is back (not a guess from its name)
+    u::record_swap_sfx(&f, Rec::RemoveName("!ss_100"));
+    assert_eq!(sfx_of(&f, "1048"), vec!["301/001"]);
+    // another skin's swap built with the default sounds: the montages carry nothing for the hero while it is the newest, and the default's choice returns when it is deleted
+    u::record_swap_sfx(&f, Rec::SetKeep(&e("1048", u::NO_SFX, "100", "!ss_100b", false)));
+    assert!(sfx_of(&f, "1048").is_empty());
+    u::record_swap_sfx(&f, Rec::RemoveName("!ss_100b"));
+    assert_eq!(sfx_of(&f, "1048"), vec!["301/001"]);
+    // rebuilding a swap replaces its own entry and makes it the newest
+    u::record_swap_sfx(&f, Rec::SetKeep(&e("1048", "506", "100", "!ss_100", false)));
+    u::record_swap_sfx(&f, Rec::SetKeep(&e("1048", "302", "001", "!ss_default", false)));
+    assert_eq!(sfx_of(&f, "1048"), vec!["302/001"]);
+    u::record_swap_sfx(&f, Rec::RemoveName("!ss_default"));
+    assert_eq!(sfx_of(&f, "1048"), vec!["506/100"]);
+    let _ = std::fs::remove_dir_all(f.parent().unwrap());
+}
+
+#[test]
+fn a_newest_swap_with_the_option_carries_all_of_the_heros_swaps() {
+    let all = vec![e("1048", "301", "001", "a", false), e("1048", "506", "100", "b", true), e("1048", u::NO_SFX, "200", "c", true), e("1016", "502", "001", "d", false)];
+    let got: Vec<String> = u::newest_choice(all).into_iter().map(|x| format!("{}:{}/{}", x.ch, x.sfx, x.target)).collect();
+    assert_eq!(got, vec!["1048:301/001", "1048:506/100", "1016:502/001"]);
+}

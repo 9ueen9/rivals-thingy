@@ -221,7 +221,8 @@ fn prune_bad_settings(app: &App) { let s = app.load_settings(); if !install::has
 
 // ---------------------------------------------------------------------------------------------------- Skin Swap's sound choice
 /// Skin Swap's sound choice for the heroes in scope (what the montages must carry)
-fn current_swap_sfx(app: &App) -> Vec<SwapSfx> { let act: HashSet<String> = default_heroes(app).into_iter().collect(); u::read_swap_sfx(&swap_sfx_file(app)).into_iter().filter(|e| act.contains(&e.ch)).collect() }
+fn recorded_swaps(app: &App) -> Vec<SwapSfx> { let act: HashSet<String> = default_heroes(app).into_iter().collect(); u::read_swap_sfx(&swap_sfx_file(app)).into_iter().filter(|e| act.contains(&e.ch)).collect() }
+fn current_swap_sfx(app: &App) -> Vec<SwapSfx> { u::newest_choice(recorded_swaps(app)) }
 fn skin_names(app: &App) -> HashMap<String, String> {
     let s = app.load_settings(); let mut files: Vec<PathBuf> = vec![]; let ids = sget(&s, "ids"); if !ids.is_empty() { files.push(PathBuf::from(ids)); }
     files.push(app.user_dir().join("MRSwapperData").join("MarvelRivalsCharacterIDs.md")); files.push(app.engine_dir().join("hero_id.txt")); u::load_skin_names(&files)
@@ -230,7 +231,7 @@ fn sfx_label(hs: &HashMap<String, String>, sn: &HashMap<String, String>, e: &Swa
 fn mod_names(cli: &Cli) -> Result<Vec<String>, String> { Ok(nia::list_mods(cli)?.iter().map(|m| sget(m, "name")).collect()) }
 /// the recorded sound choice plus Skin Swap mods found by name for heroes that have none. Detected ones are recorded, so later steps agree. -> (all, recorded before the name detection)
 fn effective_swap_sfx(app: &App, cli: &Cli, emit: Option<&(dyn Fn(Event) + Sync)>, record: bool) -> (Vec<SwapSfx>, Vec<SwapSfx>) {
-    let mut rec = current_swap_sfx(app); let mut found: Vec<SwapSfx> = vec![]; let hs = heroes(app);
+    let mut rec = recorded_swaps(app); let mut found: Vec<SwapSfx> = vec![]; let hs = heroes(app);      // every recorded swap, oldest first: the newest decides, and when it is deleted the one before it is back
     if let Ok(names) = mod_names(cli) {
         let act: HashSet<String> = default_heroes(app).into_iter().collect(); found = u::detect_swap_mods(&names, &hs).into_iter().filter(|e| act.contains(&e.ch)).collect();
         // a Skin Swap mod that was deleted (by hand, outside the app) must not keep its sound choice
@@ -240,11 +241,13 @@ fn effective_swap_sfx(app: &App, cli: &Cli, emit: Option<&(dyn Fn(Event) + Sync)
         for e in &gone { if record { u::record_swap_sfx(&swap_sfx_file(app), Rec::RemoveName(&e.name)); if let Some(em) = emit { em(Event::Log { line: format!("Skin Swap mod {} is no longer installed - its sound choice for {} is dropped", e.name, hero_or_id(&hs, &e.ch)), level: "dim".into() }); } } }
         if !gone.is_empty() { rec.retain(|e| !gone.contains(e)); }
     }
-    let merged = u::merge_swap_sfx(&rec, &found); let add: Vec<SwapSfx> = merged.iter().filter(|e| e.detected).cloned().collect();
-    if !record { return (merged, rec); }
+    let known: HashSet<String> = rec.iter().map(|e| e.ch.clone()).collect(); found.retain(|e| !known.contains(&e.ch));      // a hero the app recorded a swap for keeps its recorded choice (also "no sound change"); only mods the app knows nothing about are read from their name
+    let eff = u::newest_choice(rec);
+    let merged = u::merge_swap_sfx(&eff, &found); let add: Vec<SwapSfx> = merged.iter().filter(|e| e.detected).cloned().collect();
+    if !record { return (merged, eff); }
     let sn = skin_names(app);
     for e in &add { u::record_swap_sfx(&swap_sfx_file(app), Rec::Set(e)); if let Some(em) = emit { em(Event::Log { line: format!("Skin Swap mod {}: sound choice {} found from its name", e.name, sfx_label(&hs, &sn, e)), level: "dim".into() }); } }
-    let all = if add.is_empty() { rec.clone() } else { current_swap_sfx(app) }; (all, rec)
+    let all = if add.is_empty() { eff.clone() } else { current_swap_sfx(app) }; (all, eff)
 }
 /// per hero "sfx/target" - with several swaps of one hero ("keep both skins' sounds") the choices joined with "+" in a fixed order, so a change in any of them makes the montages again
 fn map_of(l: &[SwapSfx]) -> Vec<(String, String)> {

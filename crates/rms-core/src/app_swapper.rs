@@ -397,7 +397,7 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
     if both && !want_install { log(app, "Keep both skins' sounds: needs \"Install into the game\" (it reads the installed mods) - not used for this build.", "warn"); }
     if both && want_install {
         let live: HashSet<String> = nia::list_mods(cli.as_ref().unwrap()).unwrap_or_default().iter().map(|m| { let n = sget(m, "name").to_ascii_lowercase(); n.strip_suffix(".pak").map(String::from).unwrap_or(n) }).collect();
-        also = u::read_swap_sfx(&app.user_dir().join("swap-sfx.json")).into_iter().filter(|e| e.ch == ch && e.target != target && !e.name.is_empty() && e.name != name && live.contains(&e.name.to_ascii_lowercase())).collect();
+        also = u::read_swap_sfx(&app.user_dir().join("swap-sfx.json")).into_iter().filter(|e| e.ch == ch && e.target != target && e.sfx != u::NO_SFX && !e.name.is_empty() && e.name != name && live.contains(&e.name.to_ascii_lowercase())).collect();
         for e in &also { log(app, &format!("Keep both skins' sounds: your swap {} ({} <- skin {}) keeps its sounds in this build too{}", e.name, if e.target == "001" { "default".to_string() } else { format!("skin {}", e.target) }, e.sfx, if e.both { "" } else { " - it was built without this option, so rebuild it too (with the option on) or the mod that loads last decides which skin keeps its sounds" }), if e.both { "dim" } else { "warn" }); }
         if also.is_empty() { log(app, "Keep both skins' sounds: no other swap of this hero is installed and recorded - nothing to keep yet (build the other swap with this option on as well).", "dim"); }
     }
@@ -444,8 +444,8 @@ fn build_inner(app: &App, a: &V, work: &mut PathBuf) -> Result<V, String> {
         { let at = sget(&r, "animTag"); if at.len() == 3 && at.bytes().all(|c| c.is_ascii_digit()) { eff = at; } }      // the tag the sounds carry inside the animations (002 -> 502 for a skin with its own SoundTable)
         let anim_on = !off("anim") && sfx != "default" && d3(&eff);
         let f = app.user_dir().join("swap-sfx.json");
-        let rec = u::SwapSfx { ch: ch.clone(), sfx: eff, target: target.clone(), name: res_name.clone(), detected: false, both: both && want_install };
-        if anim_on && want_install { u::record_swap_sfx(&f, if both { u::Rec::SetKeep(&rec) } else { u::Rec::Set(&rec) }); } else if both { u::record_swap_sfx(&f, u::Rec::ClearTarget(&ch, &target)); } else { u::record_swap_sfx(&f, u::Rec::Clear(&ch)); }
+        // every installed swap keeps its own record (a swap built with the default sounds is recorded as "no sound change"): the newest decides what No Shake's montages carry, and deleting it brings the one before it back
+        if want_install { let rec = u::SwapSfx { ch: ch.clone(), sfx: if anim_on { eff } else { u::NO_SFX.to_string() }, target: target.clone(), name: res_name.clone(), detected: false, both }; u::record_swap_sfx(&f, u::Rec::SetKeep(&rec)); }
     }
     // a loose folder is kept when asked for, when not installing, and for inspection when something went wrong
     let mut loose = String::new();
@@ -698,7 +698,7 @@ fn mvp_recheck_inner(app: &App) -> Result<V, String> {
         if let Err(e) = prepare_hero(app, &hero, &|| false) { log(app, &format!("MVP: {name} skipped - the game files of {hn} could not be read ({e})"), "warn"); failed.push(name); continue; }
         let mut chain = vec![skin.clone()];
         if let Ok(c) = request(app, "mvpchain", &V::obj_of(vec![("vanilla", V::s(&vanilla_dir(app))), ("char", V::s(&hero)), ("skin", V::s(&skin))])) { let v = c.get("chain").map(strs_of).unwrap_or_default(); if !v.is_empty() { chain = v; } }   // no parent info: only the skin itself
-        let voice = sfx_rec.iter().find(|e| sget(e, "name") == name).map(|e| sget(e, "sfx")).filter(|x| d3(x) && *x != target).unwrap_or_default();
+        let voice = sfx_rec.iter().find(|e| sget(e, "name") == name).map(|e| sget(e, "sfx")).filter(|x| d3(x) && *x != target && *x != u::NO_SFX).unwrap_or_default();
         set_mvp_record(app, MvpRec::Set(V::obj_of(vec![("char", V::s(&hero)), ("skin", V::s(&skin)), ("target", V::s(&target)), ("chain", V::strs(&chain)), ("name", V::s(&name)), ("mvp", V::Bool(true)), ("bg", V::Bool(true)), ("pt", V::Bool(false)), ("look", V::Bool(true)), ("voice", V::s(&voice)), ("have", V::Arr(vec![]))])));
         log(app, &format!("MVP: {hn} skin {skin} ({name}) had no MVP scene recorded - added"), "dim"); added.push(name);
     }

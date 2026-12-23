@@ -42,6 +42,19 @@ pub fn read_swap_sfx(file: &Path) -> Vec<SwapSfx> {
     es.iter().filter_map(|e| { let c = e.get("char").and_then(|x| x.str())?; if c.len() != 4 || !c.bytes().all(|b| b.is_ascii_digit()) { return None; }
         Some(SwapSfx { ch: c.into(), sfx: d3(e.get("sfx"))?, target: d3(e.get("target"))?, name: e.get("name").and_then(|x| x.str()).unwrap_or("").into(), detected: false, both: matches!(e.get("both"), Some(V::Bool(true))) }) }).collect()
 }
+/// sound skin recorded for a swap that changes no sounds (built with the default sounds): it still counts as that hero's newest swap, but the montages carry nothing for it
+pub const NO_SFX: &str = "000";
+/// What No Shake's montages carry: with several recorded swaps of one hero (the file lists them oldest first) the newest swap decides - so deleting it brings the one before it back.
+/// A newest swap built with "keep both skins' sounds" is the exception: then all of the hero's swaps are carried together.
+pub fn newest_choice(all: Vec<SwapSfx>) -> Vec<SwapSfx> {
+    let mut heroes: Vec<String> = vec![]; for e in &all { if !heroes.contains(&e.ch) { heroes.push(e.ch.clone()); } }
+    let mut out = vec![];
+    for h in heroes {
+        let of: Vec<&SwapSfx> = all.iter().filter(|e| e.ch == h).collect(); let Some(last) = of.last() else { continue };
+        if last.both { out.extend(of.iter().filter(|e| e.sfx != NO_SFX).map(|e| (*e).clone())); } else if last.sfx != NO_SFX { out.push((*last).clone()); }
+    }
+    out
+}
 pub enum Rec<'a> { Set(&'a SwapSfx), Clear(&'a str), RemoveName(&'a str), SetKeep(&'a SwapSfx), ClearTarget(&'a str, &'a str) }
 /// one entry per hero (the newest build wins); Clear / RemoveName drop entries.
 /// SetKeep / ClearTarget ("keep both skins' sounds"): one entry per hero AND replaced skin, so the default's and another skin's sound choice are both kept
