@@ -50,7 +50,7 @@ const API = {
   display: {
     ...common,
     // GameUserSettings.ini (resolution + window mode); a Rust-only page (channels ds:*)
-    state: () => inv('ds:state'), apply: p => inv('ds:apply', p), savePreset: p => inv('ds:preset:save', p), deletePreset: id => inv('ds:preset:delete', id), setInstant: on => inv('ds:instant', !!on), restore: () => inv('ds:restore')
+    state: () => inv('ds:state'), apply: p => inv('ds:apply', p), savePreset: p => inv('ds:preset:save', p), deletePreset: id => inv('ds:preset:delete', id), setInstant: on => inv('ds:instant', !!on), setReadOnly: on => inv('ds:readonly', !!on), setRatio: r => inv('ds:ratio', r), restore: () => inv('ds:restore')
   },
   settings: {
     ...common,

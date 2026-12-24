@@ -76,5 +76,14 @@ fn display_flow() {
     // the presets and the instant-save choice are kept with the settings
     let s = call("ds:instant", "[true]"); assert!(bs(&s, "instant")); assert!(bs(&call("ds:state", "[]"), "instant")); assert_eq!(call("ds:state", "[]").get("presets").unwrap().arr().len(), 1);
     assert!(!bs(&call("ds:instant", "[false]"), "instant"));
+    // the Read only toggle locks and unlocks the file; saving still works while it is locked
+    let s = call("ds:readonly", "[true]"); assert!(bs(&s, "readOnly"), "{s:?}"); assert!(fs::metadata(&ini).unwrap().permissions().readonly());
+    let s = call("ds:apply", r#"[{"x":1366,"y":768}]"#); assert!(s.get("error").is_none() && bs(&s, "readOnly"), "{s:?}"); assert!(fs::metadata(&ini).unwrap().permissions().readonly(), "locked again");
+    let s = call("ds:readonly", "[false]"); assert!(!bs(&s, "readOnly")); assert!(!fs::metadata(&ini).unwrap().permissions().readonly());
+    // the aspect ratio lock is remembered; wrong values are refused
+    assert!(call("ds:state", "[]").get("ratio").unwrap().get("w").is_none());
+    let s = call("ds:ratio", r#"[{"on":true,"w":21,"h":9,"fill":"x"}]"#); let r = s.get("ratio").unwrap(); assert!(bs(r, "on") && r.get("w").unwrap().int() == Some(21) && r.get("h").unwrap().int() == Some(9) && r.get("fill").unwrap().str() == Some("x"), "{s:?}");
+    for bad in [r#"[{"on":true,"w":0,"h":9,"fill":"x"}]"#, r#"[{"on":true,"w":16,"h":1000,"fill":"x"}]"#, r#"[{"on":true,"w":16,"h":9,"fill":"z"}]"#, r#"[{"on":true,"w":16}]"#] { assert!(call("ds:ratio", bad).get("error").is_some(), "{bad}"); }
+    assert_eq!(call("ds:state", "[]").get("ratio").unwrap().get("w").unwrap().int(), Some(21));
     let _ = fs::remove_dir_all(&base);
 }

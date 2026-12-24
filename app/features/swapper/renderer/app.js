@@ -4,6 +4,7 @@ const showStop = on => { const b = document.getElementById('btn-stop'); if (b) b
      main -> rivals-cli (takes the files out of the game, packs + installs the mod)  and  bridge.py -> mrswap.py (the swap engine). */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const REPLACE_SKIN_OPTION = false;  // "Replace another skin": hidden for now (true shows it again); builds then always replace the default skin
 const KEEP_BOTH_OPTION = false;     // "Keep both skins' sounds (test)": switched off for now
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -379,7 +380,7 @@ function renderRight() {
   $('[data-opt="keepLoose"]').classList.toggle('dis', !S.cfg.install);
   $('#opt-loose-t').textContent = S.cfg.install ? 'Also keep a loose folder' : 'Save as a loose folder';
   $('#out-row').hidden = !loose;
-  const oth = !!S.cfg.swOtherSkin; $('#opt-other').classList.toggle('on', oth); $('#tgt-label').hidden = $('#target-select').hidden = !oth;
+  const oth = REPLACE_SKIN_OPTION && !!S.cfg.swOtherSkin; $('#swap-card').hidden = !REPLACE_SKIN_OPTION; $('#opt-other').classList.toggle('on', oth); $('#tgt-label').hidden = $('#target-select').hidden = !oth;
   if (!oth && S.target !== '001') { S.target = '001'; if (S.sfx !== 'same' && !sfxOptions().some(o => o.v === S.sfx)) S.sfx = 'same'; save({ target: '001', sfx: S.sfx }); runChecks(); }
   const hint = $('#target-hint'); hint.hidden = !oth;
   hint.innerHTML = !S.hero || !S.skin ? '' : isDefaultTarget()
@@ -578,7 +579,7 @@ async function rescan(force = false, keepSelection = true, fresh = false) {
     S.open.add(prev.hero); renderAll(); await loadHero(prev.hero);
     if (prev.skin && skinInfo(prev.hero, prev.skin)?.complete) {
       S.hero = prev.hero; S.skin = prev.skin;
-      S.target = S.cfg.swOtherSkin && prev.target && prev.target !== prev.skin && skinInfo(prev.hero, prev.target)?.complete ? prev.target : '001';
+      S.target = REPLACE_SKIN_OPTION && S.cfg.swOtherSkin && prev.target && prev.target !== prev.skin && skinInfo(prev.hero, prev.target)?.complete ? prev.target : '001';
       S.sfx = sfxOptions().some(o => o.v === prev.sfx) ? prev.sfx : 'same';
     }
   }

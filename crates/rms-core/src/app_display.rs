@@ -156,7 +156,7 @@ fn opts_state(text: Option<&str>) -> V {
     let raw = text.map(read_opts).unwrap_or_else(|| vec![None; OPTS.len()]); let mut out = vec![];
     for (o, r) in OPTS.iter().zip(raw) {
         let Some(v) = r.and_then(|r| opt_value(o, &r)) else { continue };
-        out.push(V::obj_of(vec![("id", V::s(o.id)), ("group", V::s(o.group)), ("label", V::s(o.label)), ("help", V::s(o.help)), ("toggle", V::Bool(o.toggle)),
+        out.push(V::obj_of(vec![("id", V::s(o.id)), ("group", V::s(o.group)), ("label", V::s(o.label)), ("toggle", V::Bool(o.toggle)),
             ("min", V::Num(o.min)), ("max", V::Num(o.max)), ("step", V::Num(o.step)), ("v", v)]));
     }
     V::Arr(out)
@@ -194,7 +194,7 @@ pub fn state(app: &App) -> V {
     let running = crate::launcher::state(app).get("running").map_or(false, |r| r.truthy());
     V::obj_of(vec![("path", V::s(&p.to_string_lossy())), ("exists", V::Bool(exists)), ("readable", V::Bool(exists && text.is_some())), ("readOnly", V::Bool(exists && is_readonly(&p))), ("running", V::Bool(running)),
         ("x", opt(x)), ("y", opt(y)), ("mode", opt(m)), ("opts", opts_state(text.as_deref())), ("hasBackup", V::Bool(backup_path(app).exists())),
-        ("instant", V::Bool(app.load_settings().get("dsInstant").map_or(false, |v| v.truthy()))), ("presets", V::Arr(presets(app)))])
+        ("instant", V::Bool(app.load_settings().get("dsInstant").map_or(false, |v| v.truthy()))), ("ratio", app.load_settings().get("dsRatio").cloned().unwrap_or(V::Null)), ("presets", V::Arr(presets(app)))])
 }
 
 /// { x?, y?, mode? } -> the page state (with `changed`)
@@ -236,6 +236,19 @@ fn preset_delete(app: &App, id: &str) -> Result<V, String> {
     let list: Vec<V> = presets(app).into_iter().filter(|e| e.get("id").and_then(|x| x.str()) != Some(id)).collect(); save_presets(app, list); Ok(state(app))
 }
 /// put the file back the way it was before this app first changed it
+/// lock (read-only) or unlock the file. Saving from this page still works while it is locked: the file is unlocked for the write and locked again
+fn lock(app: &App, on: bool) -> Result<V, String> {
+    let p = ini_path(app); if p.as_os_str().is_empty() || !p.exists() { return Err("GameUserSettings.ini was not found. Start Marvel Rivals once so it is created, then open this page again.".into()); }
+    set_readonly(&p, on).map_err(|e| format!("Could not {} {}: {e}", if on { "lock" } else { "unlock" }, p.display()))?; Ok(state(app))
+}
+/// { on, w, h, fill } - the aspect ratio lock of the resolution: w:h is the ratio, `fill` ("x" or "y") the side that is calculated from the other
+fn ratio_save(app: &App, a: &V) -> Result<V, String> {
+    let (w, h) = (num(a, "w"), num(a, "h")); let fill = a.get("fill").and_then(|f| f.str()).unwrap_or("");
+    let (Some(w), Some(h)) = (w, h) else { return Err("The aspect ratio needs two whole numbers, like 16 and 9.".into()) };
+    if !(1..=999).contains(&w) || !(1..=999).contains(&h) { return Err("The aspect ratio numbers must be between 1 and 999.".into()); }
+    if fill != "x" && fill != "y" { return Err("Choose which side is calculated: the width (x) or the height (y).".into()); }
+    app.save_settings(&V::obj_of(vec![("dsRatio", V::obj_of(vec![("on", V::Bool(a.get("on").map_or(false, |v| v.truthy()))), ("w", V::Int(w)), ("h", V::Int(h)), ("fill", V::s(fill))]))])); Ok(state(app))
+}
 fn restore(app: &App) -> Result<V, String> {
     let b = backup_path(app); let p = ini_path(app);
     let text = fs::read(&b).map_err(|_| "There is no saved copy of the original file.".to_string())?;
@@ -251,6 +264,8 @@ pub fn route(app: &App, ch: &str, a: &[V]) -> Option<Result<V, String>> {
         "ds:preset:save" => preset_save(app, &a0),
         "ds:preset:delete" => preset_delete(app, a0.str().unwrap_or("")),
         "ds:instant" => { app.save_settings(&V::obj_of(vec![("dsInstant", V::Bool(a0.truthy()))])); Ok(state(app)) }
+        "ds:readonly" => lock(app, a0.truthy()),
+        "ds:ratio" => ratio_save(app, &a0),
         "ds:restore" => restore(app),
         _ => return None,
     })
