@@ -5,7 +5,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const MIN = 320, MAX = 16384;                       // what the app accepts for a width / height
 const W_RANGE = [640, 7680], H_RANGE = [360, 4320];  // the sliders (a typed value can go beyond them)
 const MODES = [[0, 'Fullscreen'], [1, 'Borderless'], [2, 'Windowed']];
-const GROUPS = ['Frame rate', 'Latency', 'Frame generation', 'Upscaling', 'HDR', 'Quality'];     // the cards of the other settings, in this order
+const GROUPS = ['Frame rate', 'Latency', 'Frame generation', 'Upscaling', 'Quality'];     // the cards of the other settings, in this order (HDR is left out on purpose)
 const LEVELS = ['Low', 'Medium', 'High', 'Epic'];
 // draft.o holds only the settings you changed (id -> value): the rest follows the file
 // ratio: the aspect ratio lock of the resolution - w:h is the ratio, fill the side ('x' width / 'y' height) that is calculated from the other
