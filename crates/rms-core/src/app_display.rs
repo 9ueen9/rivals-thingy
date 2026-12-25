@@ -241,13 +241,12 @@ fn lock(app: &App, on: bool) -> Result<V, String> {
     let p = ini_path(app); if p.as_os_str().is_empty() || !p.exists() { return Err("GameUserSettings.ini was not found. Start Marvel Rivals once so it is created, then open this page again.".into()); }
     set_readonly(&p, on).map_err(|e| format!("Could not {} {}: {e}", if on { "lock" } else { "unlock" }, p.display()))?; Ok(state(app))
 }
-/// { on, w, h, fill } - the aspect ratio lock of the resolution: w:h is the ratio, `fill` ("x" or "y") the side that is calculated from the other
+/// { on, w, h } - the aspect ratio lock of the resolution: w:h is the locked ratio
 fn ratio_save(app: &App, a: &V) -> Result<V, String> {
-    let (w, h) = (num(a, "w"), num(a, "h")); let fill = a.get("fill").and_then(|f| f.str()).unwrap_or("");
+    let (w, h) = (num(a, "w"), num(a, "h"));
     let (Some(w), Some(h)) = (w, h) else { return Err("The aspect ratio needs two whole numbers, like 16 and 9.".into()) };
     if !(1..=999).contains(&w) || !(1..=999).contains(&h) { return Err("The aspect ratio numbers must be between 1 and 999.".into()); }
-    if fill != "x" && fill != "y" { return Err("Choose which side is calculated: the width (x) or the height (y).".into()); }
-    app.save_settings(&V::obj_of(vec![("dsRatio", V::obj_of(vec![("on", V::Bool(a.get("on").map_or(false, |v| v.truthy()))), ("w", V::Int(w)), ("h", V::Int(h)), ("fill", V::s(fill))]))])); Ok(state(app))
+    app.save_settings(&V::obj_of(vec![("dsRatio", V::obj_of(vec![("on", V::Bool(a.get("on").map_or(false, |v| v.truthy()))), ("w", V::Int(w)), ("h", V::Int(h))]))])); Ok(state(app))
 }
 fn restore(app: &App) -> Result<V, String> {
     let b = backup_path(app); let p = ini_path(app);

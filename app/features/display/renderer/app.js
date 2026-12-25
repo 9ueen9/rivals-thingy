@@ -8,8 +8,8 @@ const MODES = [[0, 'Fullscreen'], [1, 'Borderless'], [2, 'Windowed']];
 const GROUPS = ['Frame rate', 'Latency', 'Frame generation', 'Upscaling', 'Quality'];     // the cards of the other settings, in this order (HDR is left out on purpose)
 const LEVELS = ['Low', 'Medium', 'High', 'Epic'];
 // draft.o holds only the settings you changed (id -> value): the rest follows the file
-// ratio: the aspect ratio lock of the resolution - w:h is the ratio, fill the side ('x' width / 'y' height) that is calculated from the other
-const S = { st: null, draft: { x: 1920, y: 1080, mode: 1, o: {} }, busy: false, ratio: { on: false, w: 16, h: 9, fill: 'y' }, ratioInit: false };
+// ratio: the aspect ratio lock of the resolution - w:h is the locked ratio; last: the side you edited last ('x' / 'y')
+const S = { st: null, draft: { x: 1920, y: 1080, mode: 1, o: {} }, busy: false, ratio: { on: false, w: 16, h: 9 }, last: 'x', ratioInit: false };
 
 function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
 const fail = e => toast(String(e && e.message || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''), 5200);
@@ -26,20 +26,28 @@ function aspect(x, y) {
   return r.toFixed(2) + ':1';
 }
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
-/** the lock: with it on, the side that is filled in follows the other one (a patch that sets both sides, like a preset, is left alone) */
+/** the ratio of a size, in whole numbers of at most 999 */
+function ratioOf(x, y) {
+  const g = gcd(x, y) || 1; let w = x / g, h = y / g;
+  if (w > 999 || h > 999) { const k = 999 / Math.max(w, h); w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k)); }
+  return [w, h];
+}
+/** what the ratio boxes show: the locked ratio, or - with the lock off - the ratio of the size on screen */
+const shownRatio = () => (S.ratio.on ? [S.ratio.w, S.ratio.h] : ratioOf(S.draft.x, S.draft.y));
+/** the lock: with it on, whichever side you change, the other one follows (a patch that sets both sides, like a preset, is left alone) */
 function withLock(p) {
+  if (('x' in p) !== ('y' in p)) S.last = 'x' in p ? 'x' : 'y';
   const r = S.ratio; if (!r.on || ('x' in p) === ('y' in p)) return p; const q = { ...p };
-  if (r.fill === 'y' && 'x' in p) { q.y = Math.round(p.x * r.h / r.w); if (q.y < MIN || q.y > MAX) { q.y = clamp(q.y, MIN, MAX); q.x = clamp(Math.round(q.y * r.w / r.h), MIN, MAX); } }
-  if (r.fill === 'x' && 'y' in p) { q.x = Math.round(p.y * r.w / r.h); if (q.x < MIN || q.x > MAX) { q.x = clamp(q.x, MIN, MAX); q.y = clamp(Math.round(q.x * r.h / r.w), MIN, MAX); } }
+  if ('x' in p) { q.y = Math.round(p.x * r.h / r.w); if (q.y < MIN || q.y > MAX) { q.y = clamp(q.y, MIN, MAX); q.x = clamp(Math.round(q.y * r.w / r.h), MIN, MAX); } }
+  else { q.x = Math.round(p.y * r.w / r.h); if (q.x < MIN || q.x > MAX) { q.x = clamp(q.x, MIN, MAX); q.y = clamp(Math.round(q.x * r.h / r.w), MIN, MAX); } }
   return q;
 }
-const driver = () => (S.ratio.fill === 'y' ? { x: S.draft.x } : { y: S.draft.y });      // the side you set
-function saveRatio() { api.setRatio({ ...S.ratio }).catch(fail); }
-/** the ratio starts as the saved one, else the ratio of the resolution in the file */
+const driver = () => (S.last === 'y' ? { y: S.draft.y } : { x: S.draft.x });      // the side you edited last: it stays when the ratio changes
+function saveRatio() { api.setRatio({ on: S.ratio.on, w: S.ratio.w, h: S.ratio.h }).catch(fail); }
+/** a saved lock is back on at start with its ratio */
 function initRatio(st) {
   if (S.ratioInit) return; S.ratioInit = true;
-  const r = st.ratio; if (r && Number.isInteger(r.w) && Number.isInteger(r.h)) { S.ratio = { on: !!r.on, w: r.w, h: r.h, fill: r.fill === 'x' ? 'x' : 'y' }; return; }
-  if (Number.isInteger(st.x) && Number.isInteger(st.y)) { const g = gcd(st.x, st.y); if (st.x / g <= 999 && st.y / g <= 999) { S.ratio.w = st.x / g; S.ratio.h = st.y / g; } }
+  const r = st.ratio; if (r && r.on && Number.isInteger(r.w) && Number.isInteger(r.h)) S.ratio = { on: true, w: clamp(r.w, 1, 999), h: clamp(r.h, 1, 999) };
 }
 const ready = () => !!(S.st && S.st.exists && S.st.readable);
 const saved = () => ({ x: S.st && S.st.x, y: S.st && S.st.y, mode: S.st && S.st.mode });
@@ -108,8 +116,7 @@ function renderActions() {
 }
 function render() {
   renderActions();
-  const st = S.st; if (!st) return; const d = S.draft, ok = ready(), dis = ok ? '' : 'disabled', r = S.ratio;
-  const lockX = ok && r.on && r.fill === 'x' ? 'disabled' : dis, lockY = ok && r.on && r.fill === 'y' ? 'disabled' : dis;
+  const st = S.st; if (!st) return; const d = S.draft, ok = ready(), dis = ok ? '' : 'disabled', r = S.ratio, [rw, rh] = shownRatio();
   const file = `<section class="ucard"><h2>File</h2>
     <div class="fileline"><span class="stat ${ok ? 'ok' : 'bad'}">${ok ? 'Found' : st.exists ? 'Cannot be read' : 'Not found'}</span><span class="path mono">${esc(st.path || '%LOCALAPPDATA%\\Marvel\\Saved\\Config\\Windows\\GameUserSettings.ini')}</span>
       <button class="btn" data-reload>Rescan</button>${st.exists ? '<button class="btn" data-folder>Open folder</button>' : ''}</div>
@@ -117,14 +124,11 @@ function render() {
     ${ok && st.running ? '<div class="banner">Marvel Rivals is running. It writes this file again when it closes, so close the game first or your change is lost.</div>' : ''}
   </section>`;
   const res = `<section class="ucard"><h2>Resolution</h2>
-    <div class="readout"><span class="big">${d.x}<i>\u00d7</i>${d.y}</span><span class="meta">${aspect(d.x, d.y)}</span></div>
-    <div class="infile">${ok ? `In the game file now: <b>${Number.isInteger(st.x) && Number.isInteger(st.y) ? esc(fmt(st.x, st.y)) : 'not set'}</b> &middot; <b>${esc((MODES.find(m => m[0] === st.mode) || ['', 'not set'])[1])}${[0, 1, 2].includes(st.mode) ? ` (${st.mode})` : ''}</b>${dirty() ? ' &middot; <span class="stat warn">your changes are not saved yet</span>' : ''}` : 'The file cannot be read.'}</div>
-    <div class="dim"><label for="rx">Width</label><input type="range" id="rx" min="${W_RANGE[0]}" max="${W_RANGE[1]}" step="1" value="${clamp(d.x, W_RANGE[0], W_RANGE[1])}" ${lockX}><input class="input mono" id="nx" type="number" min="${MIN}" max="${MAX}" value="${d.x}" ${lockX}></div>
-    <div class="dim"><label for="ry">Height</label><input type="range" id="ry" min="${H_RANGE[0]}" max="${H_RANGE[1]}" step="1" value="${clamp(d.y, H_RANGE[0], H_RANGE[1])}" ${lockY}><input class="input mono" id="ny" type="number" min="${MIN}" max="${MAX}" value="${d.y}" ${lockY}></div>
+    <div class="dim"><label for="rx">Width</label><input type="range" id="rx" min="${W_RANGE[0]}" max="${W_RANGE[1]}" step="1" value="${clamp(d.x, W_RANGE[0], W_RANGE[1])}" ${dis}><input class="input mono" id="nx" type="number" min="${MIN}" max="${MAX}" value="${d.x}" ${dis}></div>
+    <div class="dim"><label for="ry">Height</label><input type="range" id="ry" min="${H_RANGE[0]}" max="${H_RANGE[1]}" step="1" value="${clamp(d.y, H_RANGE[0], H_RANGE[1])}" ${dis}><input class="input mono" id="ny" type="number" min="${MIN}" max="${MAX}" value="${d.y}" ${dis}></div>
     <div class="ratio"><b>Aspect ratio</b>
-      <span class="rin"><input class="input mono" id="aw" type="number" min="1" max="999" value="${r.w}" aria-label="Ratio width"><i>:</i><input class="input mono" id="ah" type="number" min="1" max="999" value="${r.h}" aria-label="Ratio height"></span>
-      <label class="instant"><span>Lock</span><button class="utog ${r.on ? 'on' : ''}" data-rlock role="switch" aria-checked="${r.on}" ${dis}></button></label>
-      <span class="rfill"><span>Fill in</span><span class="seg small"><button class="${r.fill === 'y' ? 'on' : ''}" data-fill="y">Height</button><button class="${r.fill === 'x' ? 'on' : ''}" data-fill="x">Width</button></span></span></div>
+      <span class="rin"><input class="input mono" id="aw" type="number" min="1" max="999" value="${rw}" aria-label="Ratio width" ${r.on ? dis : 'disabled'}><i>:</i><input class="input mono" id="ah" type="number" min="1" max="999" value="${rh}" aria-label="Ratio height" ${r.on ? dis : 'disabled'}></span>
+      <label class="instant"><span>Lock</span><button class="utog ${r.on ? 'on' : ''}" data-rlock role="switch" aria-checked="${r.on}" ${dis}></button></label></div>
     <div class="saveas"><input class="input" id="pname" maxlength="40" placeholder="Preset name (optional)" ${dis}><button class="btn" data-savepreset ${dis}>Save ${esc(fmt(d.x, d.y))} as preset</button></div>
   </section>`;
   const win = `<section class="ucard"><h2>Window mode</h2>
@@ -149,11 +153,10 @@ document.addEventListener('click', async ev => {
   }
   if ((el = t.closest('[data-size]'))) {
     const [x, y] = el.dataset.size.split('x').map(Number);
-    if (S.ratio.on) { const g = gcd(x, y); if (x / g <= 999 && y / g <= 999) { S.ratio.w = x / g; S.ratio.h = y / g; saveRatio(); } }      // the lock follows a preset's ratio
+    if (S.ratio.on) { [S.ratio.w, S.ratio.h] = ratioOf(x, y); saveRatio(); }      // the lock follows a preset's ratio
     return change({ x, y });
   }
-  if (t.closest('[data-rlock]')) { S.ratio.on = !S.ratio.on; saveRatio(); return S.ratio.on ? change(withLock(driver())) : render(); }
-  if ((el = t.closest('[data-fill]'))) { S.ratio.fill = el.dataset.fill; saveRatio(); return S.ratio.on ? change(withLock(driver())) : render(); }
+  if (t.closest('[data-rlock]')) { S.ratio = S.ratio.on ? { ...S.ratio, on: false } : { on: true, w: shownRatio()[0], h: shownRatio()[1] }; saveRatio(); return render(); }      // turning it on locks the ratio on screen
   if ((el = t.closest('[data-mode]'))) return change({ mode: Number(el.dataset.mode) });
   if ((el = t.closest('[data-opt]'))) return setOpt(el.dataset.opt, !ov(el.dataset.opt));
   if ((el = t.closest('[data-lvl]'))) { const [id, n] = el.dataset.lvl.split(':'); return setOpt(id, Number(n)); }
@@ -176,10 +179,15 @@ const optOf = id => ((S.st && S.st.opts) || []).find(o => o.id === id);
 document.addEventListener('input', ev => {
   const id = ev.target.id, oid = ev.target.dataset && ev.target.dataset.o;
   if (oid) { const o = optOf(oid); if (!o) return; S.draft.o = { ...S.draft.o, [oid]: Number(ev.target.value) }; $('#n-' + oid).value = shown(o, S.draft.o[oid]); return renderActions(); }
+  if ((id === 'nx' || id === 'ny') && S.ratio.on) {       // typing: the other side follows while you type
+    const v = Number(ev.target.value); if (ev.target.value === '' || !Number.isFinite(v)) return;
+    const k = id === 'nx' ? 'x' : 'y', o = k === 'x' ? 'y' : 'x', p = withLock({ [k]: clamp(Math.round(v), MIN, MAX) });
+    S.draft[k] = p[k]; S.draft[o] = p[o]; $('#n' + o).value = p[o]; $('#r' + o).value = clamp(p[o], (o === 'x' ? W_RANGE : H_RANGE)[0], (o === 'x' ? W_RANGE : H_RANGE)[1]); return renderActions();
+  }
   if (id === 'rx' || id === 'ry') {
     Object.assign(S.draft, withLock({ [id === 'rx' ? 'x' : 'y']: Number(ev.target.value) })); const d = S.draft;
     $('#nx').value = d.x; $('#ny').value = d.y; $('#rx').value = clamp(d.x, W_RANGE[0], W_RANGE[1]); $('#ry').value = clamp(d.y, H_RANGE[0], H_RANGE[1]);
-    const big = $('.readout .big'); if (big) big.innerHTML = `${d.x}<i>\u00d7</i>${d.y}`; const meta = $('.readout .meta'); if (meta) meta.textContent = aspect(d.x, d.y);
+    if (!S.ratio.on) { const [w, h] = shownRatio(); $('#aw').value = w; $('#ah').value = h; }
     document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.size === `${d.x}x${d.y}`)); renderActions();
   }
 });
@@ -192,7 +200,8 @@ document.addEventListener('change', ev => {
   }
   if (id === 'aw' || id === 'ah') {
     const v = Math.round(Number(ev.target.value)); if (!Number.isFinite(v) || v < 1) return render();
-    S.ratio[id === 'aw' ? 'w' : 'h'] = clamp(v, 1, 999); saveRatio(); return S.ratio.on ? change(withLock(driver()), 400) : render();
+    if (!S.ratio.on) return render();
+    S.ratio[id === 'aw' ? 'w' : 'h'] = clamp(v, 1, 999); saveRatio(); return change(withLock(driver()), 400);
   }
   if (id === 'rx' || id === 'ry') return change(withLock({ [id === 'rx' ? 'x' : 'y']: Number(ev.target.value) }), 250);
   if (id === 'nx' || id === 'ny') {
