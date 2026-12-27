@@ -27,7 +27,7 @@ fn main() {
         Some("sleep") => { std::thread::sleep(std::time::Duration::from_millis(a[1].parse().unwrap_or(0))); println!("slept"); }
         Some("mods") if a.get(1).map(|s| s.as_str()) == Some("extract") => extract(&a[2..]),
         Some("mods") if a.get(1).map(|s| s.as_str()) == Some("conflicts") => conflicts(),
-        Some("mods") if matches!(a.get(1).map(|s| s.as_str()), Some("pack" | "check" | "overrides" | "copy" | "delete" | "rename" | "list" | "convert")) => mods_store(&a[1..], json),
+        Some("mods") if matches!(a.get(1).map(|s| s.as_str()), Some("pack" | "check" | "overrides" | "copy" | "delete" | "rename" | "list" | "convert" | "files" | "disable" | "enable")) => mods_store(&a[1..], json),
         Some("asset") => asset(&a[1..]),
         _ => { eprintln!("fake-cli: unknown command {a:?}"); std::process::exit(2); }
     }
@@ -66,6 +66,25 @@ fn conflicts() {
 fn copy_tree(from: &Path, to: &Path) { fs::create_dir_all(to).unwrap(); for e in fs::read_dir(from).unwrap().flatten() { let p = e.path(); let d = to.join(e.file_name()); if p.is_dir() { copy_tree(&p, &d); } else { fs::copy(&p, &d).unwrap(); } } }
 fn rel_files(root: &Path, dir: &Path, out: &mut Vec<String>) { if let Ok(rd) = fs::read_dir(dir) { for e in rd.flatten() { let p = e.path(); if p.is_dir() { rel_files(root, &p, out); } else { out.push(p.strip_prefix(root).unwrap().to_string_lossy().replace('\\', "/")); } } } }
 fn has_file_with(dir: &Path, needle: &str) -> bool { fs::read_dir(dir).map(|rd| rd.flatten().any(|e| { let p = e.path(); if p.is_dir() { has_file_with(&p, needle) } else { p.to_string_lossy().replace('\\', "/").contains(needle) } })).unwrap_or(false) }
+/// the packages (`/Game/...`, no extension) and loose files of a fake mod: a folder of the store, or a `.utoc` path whose text lists one package per line
+fn mod_files(store: &Path, name: &str) -> (Vec<String>, Vec<String>) {
+    let low = name.to_lowercase();
+    if low.ends_with(".utoc") || low.ends_with(".pak") { let t = fs::read_to_string(Path::new(name).with_extension("utoc")).unwrap_or_default(); let mut loose = vec![]; let mut pk = vec![]; for l in t.lines().map(|l| l.trim()).filter(|l| !l.is_empty()) { if l.ends_with(".uasset") { pk.push(l.to_string()); } else { loose.push(l.to_string()); } } return (pk, loose); }
+    let d = store.join(name); let mut all = vec![]; rel_files(&d, &d, &mut all); all.retain(|f| !f.starts_with('.')); all.sort();
+    (all.iter().filter(|f| f.ends_with(".uasset")).cloned().collect(), all.iter().filter(|f| !f.ends_with(".uasset") && !f.ends_with(".uexp")).cloned().collect())
+}
+/// `mods copy X --to NAME [--overwrite]` / `mods copy X --into NAME`: the packages of X go into the mod NAME of the store
+fn bundle_copy(store: &Path, name: &str, a: &[String], flag: &dyn Fn(&str) -> Option<String>) {
+    if let Ok(m) = std::env::var("FAKE_COPY_FAIL") { if !m.is_empty() && name.contains(&m) { eprintln!("error: could not copy {name}"); std::process::exit(1); } }
+    let (pk, _) = mod_files(store, name); let pk: Vec<String> = pk.iter().map(|x| x.trim_end_matches(".uasset").to_string()).collect(); let into = flag("--into"); let to = flag("--to").unwrap_or_default(); let dst_name = into.clone().unwrap_or(to); let dst = store.join(&dst_name);
+    if into.is_some() { if !dst.exists() { eprintln!("error: no mod named '{dst_name}'"); std::process::exit(1); } }
+    else { if dst.exists() && !a.iter().any(|x| x == "--overwrite") { eprintln!("error: {dst_name} is already there: pass --overwrite to write over it"); std::process::exit(1); } let _ = fs::remove_dir_all(&dst); fs::create_dir_all(&dst).unwrap(); }
+    let mut replaced = vec![]; for p in &pk { let f = dst.join(format!("{p}.uasset")); if f.exists() { replaced.push(p.clone()); } fs::create_dir_all(f.parent().unwrap()).unwrap(); fs::write(&f, name).unwrap(); }
+    let q = |v: &[String]| v.iter().map(|x| format!("\"{}\"", esc(&format!("/Game/{x}")))).collect::<Vec<_>>().join(", ");
+    let warn = if store.join(name).exists() && !store.join(name).join(".disabled").exists() { format!("\"{name} is still switched on and holds the same packages, so whichever mounts later wins: switch one off\"") } else { String::new() };
+    if into.is_some() { println!("{{\"from\": \"{}\", \"into\": \"{}\", \"copied\": [{}], \"replaced\": [{}], \"needed\": [], \"warnings\": [{}], \"written\": true}}", esc(name), esc(&dst_name), q(&pk), q(&replaced), warn); }
+    else { println!("{{\"from\": \"{}\", \"to\": \"{}\", \"kept\": [{}], \"dropped\": [], \"needed\": [], \"warnings\": [{}], \"written\": true}}", esc(name), esc(&dst_name), q(&pk), warn); }
+}
 fn mods_store(a: &[String], json: bool) {
     let store = std::path::PathBuf::from(std::env::var("FAKE_MODS").unwrap_or_else(|_| "fake-mods".into())); fs::create_dir_all(&store).unwrap();
     if let Some(par) = store.parent() { use std::io::Write; if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(par.join("mods-calls.log")) { let _ = writeln!(f, "{}", a.join(" ")); } }
@@ -81,11 +100,17 @@ fn mods_store(a: &[String], json: bool) {
         }
         "check" => { fail("FAKE_CHECK_FAIL"); println!("checked {name}: 1 package(s) read back"); }
         "overrides" => { match std::env::var("FAKE_OVERRIDES_FILE").ok().and_then(|f| fs::read_to_string(f).ok()) { Some(t) => print!("{t}"), None => println!("Overrides in {name}:\n  Game/Content/a.uasset  (Blueprint)\n    matches the game's current layout\n") } }
+        "copy" if flag("--into").is_some() || flag("--to").map_or(false, |t| !t.contains('/') && !t.contains('\\')) => bundle_copy(&store, &name, &a, &flag),
+        "files" => {
+            let (pk, loose) = mod_files(&store, &name); let q = |v: &[String]| v.iter().map(|x| format!("\"{}\"", esc(x))).collect::<Vec<_>>().join(", ");
+            println!("{{\"container\": [{}], \"enabled\": {}, \"kind\": \"iostore\", \"mod\": \"{}\", \"pak\": [{}]}}", q(&pk), !store.join(&name).join(".disabled").exists(), esc(&name), q(&loose));
+        }
+        "disable" | "enable" => { let d = store.join(&name); if !d.exists() { eprintln!("error: no mod named '{name}'"); std::process::exit(1); } fail("FAKE_SWITCH_FAIL"); if a[0] == "disable" { fs::write(d.join(".disabled"), "1").unwrap(); } else { let _ = fs::remove_file(d.join(".disabled")); } println!("{}d {name}", a[0]); }
         "copy" => { fail("FAKE_COPY_FAIL"); let to = flag("--to").unwrap_or_default(); let dst = Path::new(&to).join(&name); if dst.exists() && !a.iter().any(|x| x == "--overwrite") { eprintln!("error: {} is already there: pass --overwrite to write over it", dst.display()); std::process::exit(1); } let _ = fs::remove_dir_all(&dst); copy_tree(&store.join(&name), &dst); println!("copied {name}"); }   // like the real rivals-cli
         "rename" => { fail("FAKE_RENAME_FAIL"); let to = flag("--to").unwrap_or_default(); fs::rename(store.join(&name), store.join(&to)).unwrap(); println!("renamed {name} to {to}"); }
         "list" => {
             let mut names: Vec<String> = fs::read_dir(&store).map(|rd| rd.flatten().filter(|e| e.path().is_dir()).map(|e| e.file_name().to_string_lossy().to_string()).collect()).unwrap_or_default(); names.sort();
-            let ms: Vec<String> = names.iter().map(|n| format!("{{\"display_name\": \"{}.pak\", \"kind\": \"iostore\", \"enabled\": true, \"obfuscated\": {}}}", n, store.join(n).join(".obf").exists())).collect();
+            let ms: Vec<String> = names.iter().map(|n| { let off = store.join(n).join(".disabled").exists(); format!("{{\"full_name\": \"{}.pak{}\", \"display_name\": \"{}.pak\", \"kind\": \"iostore\", \"enabled\": {}, \"size_bytes\": {}, \"obfuscated\": {}}}", n, if off { ".disabled" } else { "" }, n, !off, 100 + mod_files(&store, n).0.len(), store.join(n).join(".obf").exists()) }).collect();
             println!("{{\"mods\": [{}]}}", ms.join(", "));
         }
         "convert" => {

@@ -21,6 +21,7 @@ pub mod conflicts;
 pub mod install;
 pub mod b64;
 pub mod app_display;
+pub mod app_bundle;
 pub mod app_hitmarker;
 pub mod app_noimpact;
 pub mod app_noshake;

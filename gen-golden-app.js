@@ -11,9 +11,9 @@ process.resourcesPath = path.join(R, 'resources');
 const C = require(path.join(R, 'app/core.js'));
 // the page logic of main.js, taken from its source text
 const msrc = fs.readFileSync(path.join(APP, 'main.js'), 'utf8');
-// the Display page exists only in the Rust app (the Electron app is no longer developed): it sits after Hitmarker in the list
-const pagesSrc = /const PAGES = \[[\s\S]*?\];/.exec(msrc)[0].replace("{ id: 'hitmarker', label: 'Hitmarker' },", "{ id: 'hitmarker', label: 'Hitmarker' }, { id: 'display', label: 'Display' },");
-if (!pagesSrc.includes("id: 'display'")) throw new Error('the page list in main.js changed: add the Display page to it here');
+// the Display and Bundle pages exist only in the Rust app (the Electron app is no longer developed): they sit after Hitmarker in the list
+const pagesSrc = /const PAGES = \[[\s\S]*?\];/.exec(msrc)[0].replace("{ id: 'hitmarker', label: 'Hitmarker' },", "{ id: 'hitmarker', label: 'Hitmarker' }, { id: 'display', label: 'Display' }, { id: 'bundle', label: 'Bundle' },");
+if (!pagesSrc.includes("id: 'display'") || !pagesSrc.includes("id: 'bundle'")) throw new Error('the page list in main.js changed: add the Display and Bundle pages to it here');
 const logicSrc = msrc.slice(msrc.indexOf('const pageOff'), msrc.indexOf('function ensureView'));
 const L = new Function('C', pagesSrc + '\n' + logicSrc + '\nreturn { pageOff, pageOn, ordered, PAGES };')(C);
 const sub = s => s.split('$R').join(R);
