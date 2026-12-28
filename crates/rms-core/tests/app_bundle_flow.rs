@@ -61,7 +61,7 @@ fn bundle_flow() {
     assert_eq!(r.get("skipped").unwrap().arr().len(), 1); assert!(r.get("skipped").unwrap().arr()[0].str().unwrap().starts_with("Lone_9999999_P: needs"));
     assert!(base.join("u/MRSwapperData/bundle-sources/Extra_9999999_P/Extra_9999999_P.ucas").exists(), "copied into the app's folder");
     assert_eq!(r.get("overlaps").unwrap().arr().len(), 1, "the downloaded mod also adds to the login panel");
-    let _ = call("bd:remove", &format!("[\"{}\"]", st(&r.get("mods").unwrap().arr()[2], "id")));
+    let _ = call("bd:remove", &V::Arr(vec![V::s(st(&r.get("mods").unwrap().arr()[2], "id"))]).dump());   // the id of a file holds a path: escape it
 
     // build: not enough mods / a mod that vanished
     let one = call("bd:state", "[]"); assert_eq!(one.get("mods").unwrap().arr().len(), 2);
