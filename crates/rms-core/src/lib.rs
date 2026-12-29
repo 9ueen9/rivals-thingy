@@ -20,6 +20,7 @@ pub mod extract;
 pub mod conflicts;
 pub mod install;
 pub mod b64;
+pub mod app_gamemod;
 pub mod app_display;
 pub mod app_ingame;
 pub mod app_hitmarker;

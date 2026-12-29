@@ -194,7 +194,7 @@ pub fn state(app: &App) -> V {
     let running = crate::launcher::state(app).get("running").map_or(false, |r| r.truthy());
     V::obj_of(vec![("path", V::s(&p.to_string_lossy())), ("exists", V::Bool(exists)), ("readable", V::Bool(exists && text.is_some())), ("readOnly", V::Bool(exists && is_readonly(&p))), ("running", V::Bool(running)),
         ("x", opt(x)), ("y", opt(y)), ("mode", opt(m)), ("opts", opts_state(text.as_deref())), ("hasBackup", V::Bool(backup_path(app).exists())),
-        ("instant", V::Bool(app.load_settings().get("dsInstant").map_or(false, |v| v.truthy()))), ("ratio", app.load_settings().get("dsRatio").cloned().unwrap_or(V::Null)), ("presets", V::Arr(presets(app)))])
+        ("instant", V::Bool(app.load_settings().get("dsInstant").map_or(false, |v| v.truthy()))), ("ratio", app.load_settings().get("dsRatio").cloned().unwrap_or(V::Null)), ("presets", V::Arr(presets(app))), ("gameMod", app.load_settings().get("dsGameMod").cloned().unwrap_or(V::Null))])
 }
 
 /// { x?, y?, mode? } -> the page state (with `changed`)
@@ -266,6 +266,7 @@ pub fn route(app: &App, ch: &str, a: &[V]) -> Option<Result<V, String>> {
         "ds:readonly" => lock(app, a0.truthy()),
         "ds:ratio" => ratio_save(app, &a0),
         "ds:restore" => restore(app),
+        "ds:mod" => crate::app_gamemod::run(app, &a0),
         _ => return None,
     })
 }
