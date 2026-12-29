@@ -72,14 +72,19 @@ Jump @notmount unless LocalVariable(IsMount)
 Let LocalVariable(Offset) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(500, LocalVariable(Index))
 Let LocalVariable(Order) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(InstanceVariable(MountOrder), LocalVariable(Offset))
 LetBool LocalVariable(Mounted) = CallMath /Script/NePatchUtility.NePatchUtility:MountPak(LocalVariable(Path), LocalVariable(Order))
-Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] mount ", LocalVariable(A1))
+Jump @mountfail unless LocalVariable(Mounted)
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] mounted ", LocalVariable(A1))
+InstanceVariable(LoggerRef)->LocalVirtualFunction AppendLog(LocalVariable(Line))
+Jump @next
+@mountfail:
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] could not mount ", LocalVariable(Path))
 InstanceVariable(LoggerRef)->LocalVirtualFunction AppendLog(LocalVariable(Line))
 Jump @next
 @notmount:
 LetBool LocalVariable(IsUnmount) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Op), "unmount")
 Jump @next unless LocalVariable(IsUnmount)
 LetBool LocalVariable(Mounted) = CallMath /Script/NePatchUtility.NePatchUtility:UnmountPak(LocalVariable(Path))
-Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] unmount ", LocalVariable(A1))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] unmounted ", LocalVariable(A1))
 InstanceVariable(LoggerRef)->LocalVirtualFunction AppendLog(LocalVariable(Line))
 @next:
 Let LocalVariable(Index) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(Index), 1)

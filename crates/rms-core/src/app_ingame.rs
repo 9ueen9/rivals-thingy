@@ -144,7 +144,7 @@ fn newer_in_mods(app: &App, md: &Path, r: &Row) -> bool {
 fn write_picks(app: &App) -> Result<bool, String> {
     let Some(d) = data_dir(app) else { return Ok(false) }; let rs = rows(app); let p = picks(app);
     let rel: Vec<String> = p.iter().filter_map(|(_, id)| rs.iter().find(|r| &r.id == id)).filter(|r| in_lib(app, r)).map(|r| r.rel()).collect();
-    fs::write(d.join("RMS_Picks.txt"), if rel.is_empty() { "#".to_string() } else { picks_text(&rel) }).map_err(|e| format!("Could not write RMS_Picks.txt: {e}"))?; Ok(true)
+    fs::write(d.join("RMS_Picks.txt"), picks_text(&rel)).map_err(|e| format!("Could not write RMS_Picks.txt: {e}"))?; Ok(true)
 }
 /// queue a command for the running game: (written, the game answered within the last seconds)
 fn queue(app: &App, cmd: &str) -> Result<(bool, bool), String> {
@@ -209,7 +209,8 @@ fn build_inner(app: &App) -> Result<V, String> {
         let _ = install::uninstall_mod(&cli, MOD); if e == "Stopped." { return Ok(V::obj_of(vec![("cancelled", V::Bool(true))])); }
         log(app, "The half-built mod was removed and your mods are back on.", "warn"); return Err(e);
     }
-    let chk = cli.run(&["mods", "check", MOD], false); let ok_check = chk.error.is_empty(); if !ok_check { log(app, &format!("Check: {}", chk.error), "warn"); }
+    let chk = cli.run(&["mods", "check", MOD], false); let ok_check = chk.error.is_empty();
+    if !ok_check { log(app, &format!("Check: {}", chk.error), "warn"); for l in chk.out.lines().chain(chk.error.lines()).map(|l| l.trim()).filter(|l| !l.is_empty() && !l.starts_with("Check:")).take(60) { log(app, l, "warn"); } }
     let prev = strs_of(s.get("igBuilt").and_then(|b| b.get("disabled"))); let mut all = prev; for d in &off { if !all.iter().any(|x| x.eq_ignore_ascii_case(d)) { all.push(d.clone()); } }
     app.save_settings(&V::obj_of(vec![("igBuilt", V::obj_of(vec![("at", V::Int(now_ms())), ("pps", V::s(&pps)), ("fov", V::s(&fov)), ("disabled", V::strs(&all))])), ("igPps", V::s(&pps)), ("igFov", V::s(if fov.is_empty() { "-" } else { &fov }))]));
     log(app, &format!("Installed {MOD} in the game's ~mods folder"), "ok");

@@ -21,7 +21,7 @@ LetBool LocalVariable(Probe) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile
 Let LocalVariable(Path) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Lib), "RMS_Probe_abs.txt")
 LetBool LocalVariable(Probe) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile(LocalVariable(Path), "rms probe: absolute name", True)
 LetBool LocalVariable(HasPicks) = CallMath /Script/Marvel.MarvelFileUtil:CheckFileExist("RMS_Picks.txt")
-Jump @done unless LocalVariable(HasPicks)
+Jump @nopicks unless LocalVariable(HasPicks)
 Let LocalVariable(Picks) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("RMS_Picks.txt")
 Let LocalVariable(Entries) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(Picks), "|", True)
 Let LocalVariable(Count) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Entries))
@@ -47,6 +47,8 @@ InstanceVariable(LoggerRef)->LocalVirtualFunction AppendLog(LocalVariable(Line))
 @next:
 Let LocalVariable(Index) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(Index), 1)
 Jump @loop
+@nopicks:
+InstanceVariable(LoggerRef)->LocalVirtualFunction AppendLog("[RMS] no picks file yet")
 @done:
 InstanceVariable(LoggerRef)->LocalVirtualFunction AppendLog("[RMS] apply finished")
 Return Nothing

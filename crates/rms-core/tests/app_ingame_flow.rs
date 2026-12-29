@@ -93,7 +93,7 @@ fn ingame_flow() {
     assert_eq!(fs::read_to_string(data.join("RMS_Cmd.txt")).unwrap(), "unmount,Phoenix/Phoenix_1054102_9999999_P.pak;mount,Phoenix/Phoenix_1054500_on_1054001_9999999_P.pak");
     assert_eq!(fs::read_to_string(data.join("RMS_Picks.txt")).unwrap(), "Phoenix/Phoenix_1054500_on_1054001_9999999_P.pak");
     fs::write(data.join("RMS_Cmd.txt"), "#").unwrap();          // the game has read it
-    let r = call("ig:pick", "[{\"hero\":\"Phoenix\"}]"); assert!(bs(&r, "sent")); assert_eq!(fs::read_to_string(data.join("RMS_Cmd.txt")).unwrap(), "unmount,Phoenix/Phoenix_1054500_on_1054001_9999999_P.pak"); assert_eq!(fs::read_to_string(data.join("RMS_Picks.txt")).unwrap(), "#", "no pick: nothing to mount");
+    let r = call("ig:pick", "[{\"hero\":\"Phoenix\"}]"); assert!(bs(&r, "sent")); assert_eq!(fs::read_to_string(data.join("RMS_Cmd.txt")).unwrap(), "unmount,Phoenix/Phoenix_1054500_on_1054001_9999999_P.pak"); assert_eq!(fs::read_to_string(data.join("RMS_Picks.txt")).unwrap(), "", "no pick: nothing to mount");
 
     // resolution: live, and saved for the next start
     fs::write(data.join("RMS_Cmd.txt"), "#").unwrap();
