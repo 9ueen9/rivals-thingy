@@ -1,0 +1,6 @@
+local Line: Str
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] cvar: ", LocalVariable(Cmd))
+InstanceVariable(LoggerRef)->LocalVirtualFunction AppendLog(LocalVariable(Line))
+ObjectConst(/Script/Engine.Default__KismetSystemLibrary)->FinalFunction /Script/Engine.KismetSystemLibrary:ExecuteConsoleCommand(Self, LocalVariable(Cmd), NoObject)
+Return Nothing
+EndOfScript

@@ -15,6 +15,7 @@ local FieldCount: Int
 local Enough: Bool
 local Op: Str
 local IsRes: Bool
+local IsCvar: Bool
 local IsMount: Bool
 local IsUnmount: Bool
 local A1: Str
@@ -67,6 +68,11 @@ Let LocalVariable(Mode) = CallMath /Script/Engine.KismetStringLibrary:Conv_Strin
 LocalVirtualFunction RmsSetRes(LocalVariable(W), LocalVariable(H), LocalVariable(Mode))
 Jump @next
 @notres:
+LetBool LocalVariable(IsCvar) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Op), "cvar")
+Jump @notcvar unless LocalVariable(IsCvar)
+LocalVirtualFunction RmsCvar(LocalVariable(A1))
+Jump @next
+@notcvar:
 Let LocalVariable(Path) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Lib), LocalVariable(A1))
 LetBool LocalVariable(IsMount) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Op), "mount")
 Jump @notmount unless LocalVariable(IsMount)

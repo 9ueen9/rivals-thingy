@@ -4,7 +4,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MIN = 200, MAX = 16384;
-const S = { st: null, busy: false, log: [], gl: null, res: null, ratioInit: false, last: 'x', save: true, sent: '', q: '' };
+const S = { st: null, busy: false, log: [], gl: null, res: null, ratioInit: false, last: 'x', save: true, sent: '', q: '', cvarSent: '' };
 const CLOSE = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
 function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
@@ -102,6 +102,39 @@ function addCard(st) {
   return `<section class="ucard"><h2>Swaps in ~mods <span class="hint">built on the Skin Swap page</span> <button class="btn sm" data-addall ${S.busy ? 'disabled' : ''}>Add all</button></h2>${c.map(m => `<div class="mrow"><span class="nm" title="${esc(m.name)}">${esc(m.name)}</span><span class="meta">${esc(m.hero)}, skin ${esc(m.skin)}${m.target ? ' on ' + esc(m.target) : ''}</span><span class="meta">${kb(m.size)}</span><button class="btn sm" data-add="${esc(m.name)}" ${S.busy ? 'disabled' : ''}>Add</button></div>`).join('')}
     <div class="d pad">Adding copies a swap into the library and switches its copy in ~mods off, so the game does not load it twice.</div></section>`;
 }
+function cvarsCard(st) {
+  const list = Array.isArray(st.cvars) ? st.cvars : [];
+  const ok = !!(st.data && st.data.found);
+  const rows = list.map((c, i) => {
+    const v = clamp(Number(c.value) || 0, Number(c.min) || 0, Number(c.max) || 100);
+    return `<div class="mrow" data-cvi="${i}">
+      <span class="nm" title="${esc(c.name)}">${esc(c.label || c.name)} <span class="meta mono">${esc(c.name)}</span></span>
+      <span class="ctl" style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <input type="range" data-cvrange="${i}" min="${esc(c.min)}" max="${esc(c.max)}" step="${esc(c.step)}" value="${esc(v)}" style="width:120px">
+        <input class="input mono" type="number" data-cvnum="${i}" min="${esc(c.min)}" max="${esc(c.max)}" step="${esc(c.step)}" value="${esc(v)}" style="width:74px">
+        <button class="btn sm" data-cvapply="${i}" ${ok ? '' : 'disabled'}>Apply</button>
+        <button class="ibtn" data-cvdel="${i}" title="Remove CVar">${CLOSE}</button>
+      </span>
+    </div>`;
+  }).join('');
+  const sent = S.cvarSent ? `<div class="d">${esc(S.cvarSent)}</div>` : '';
+  return `<section class="ucard"><h2>Live CVars <span class="hint">sent to the running game via RMS_Cmd.txt</span></h2><div class="build">
+    <div class="d">Adjust console variables live without restarting. Add any CVar below—rebuild the swapper mod once so it includes <code>RmsCvar</code>.</div>
+    ${rows || '<div class="empty">No CVars added yet.</div>'}
+    <div class="frow" style="flex-wrap:wrap;gap:6px">
+      <span class="btns" style="flex-wrap:wrap;gap:6px">
+        <input class="input mono" id="cv-name" placeholder="r.ScreenPercentage" style="width:190px">
+        <input class="input" id="cv-label" placeholder="Label (optional)" style="width:130px">
+        <input class="input mono" id="cv-min" type="number" step="any" value="30" title="Min" style="width:62px">
+        <input class="input mono" id="cv-max" type="number" step="any" value="100" title="Max" style="width:62px">
+        <input class="input mono" id="cv-step" type="number" step="any" value="1" title="Step" style="width:58px">
+        <input class="input mono" id="cv-val" type="number" step="any" value="100" title="Value" style="width:66px">
+        <button class="btn sm" data-cvadd>Add</button>
+      </span>
+      <button class="btn primary" data-cvall ${ok && list.length ? '' : 'disabled'}>Apply all</button>
+    </div>${sent}
+  </div></section>`;
+}
 function resCard(st) {
   if (!S.res) return ''; const r = R(), [rw, rh] = shownRatio(), on = r.ratio.on, ok = !!(st.data && st.data.found) || S.save;
   const presets = (st.res && st.res.presets) || [], sent = S.sent ? `<div class="d">${esc(S.sent)}</div>` : '';
@@ -119,8 +152,8 @@ function render() {
   if (!st) { $('#cards').innerHTML = ''; return; }
   if (st.error) { $('#cards').innerHTML = `<div class="banner">${esc(st.error)}</div>`; return; }
   if (!st.gameFound) { $('#cards').innerHTML = '<div class="banner">Set the Marvel Rivals folder in Settings first.</div>'; return; }
-  const a = document.activeElement, keep = a && a.id && /^(rx|ry|aw|ah|lf)$/.test(a.id) ? [a.id, a.selectionStart] : null;
-  $('#cards').innerHTML = modCard(st) + linkCard(st) + skinsCard(st) + swapsCard(st) + addCard(st) + resCard(st);
+  const a = document.activeElement, keep = a && a.id && /^(rx|ry|aw|ah|lf|cv-name|cv-label|cv-min|cv-max|cv-step|cv-val)$/.test(a.id) ? [a.id, a.selectionStart] : null;
+  $('#cards').innerHTML = modCard(st) + linkCard(st) + cvarsCard(st) + skinsCard(st) + swapsCard(st) + addCard(st) + resCard(st);
   page.scrollTop = top; for (const id of ['blog', 'glog']) { const bl = $('#' + id); if (bl) bl.scrollTop = bl.scrollHeight; }
   if (keep) { const el = $('#' + keep[0]); if (el) { el.focus(); try { el.setSelectionRange(keep[1], keep[1]); } catch {} } }
 }
@@ -152,6 +185,37 @@ document.addEventListener('click', async ev => {
   if (t.closest('[data-rsave]')) { S.save = !S.save; return render(); }
   if (t.closest('[data-rlock]')) { const r = R(); r.ratio = r.ratio.on ? { ...r.ratio, on: false } : { on: true, w: shownRatio()[0], h: shownRatio()[1] }; saveRatio(); return render(); }
   if ((el = t.closest('[data-preset]'))) { const [x, y] = el.dataset.preset.split('x').map(Number); const r = R(); r.x = x; r.y = y; if (r.ratio.on) { [r.ratio.w, r.ratio.h] = ratioOf(x, y); saveRatio(); } return render(); }
+  if ((el = t.closest('[data-cvapply]'))) {
+    const i = Number(el.dataset.cvapply), c = (S.st.cvars || [])[i]; if (!c) return;
+    S.cvarSent = '';
+    try { const o = await api.cvarApply({ name: c.name, value: Number(c.value) }); if (o && o.error) throw new Error(o.error);
+      S.cvarSent = o.live ? `Sent ${c.name} ${c.value}. The game applies it within a second.` : `Queued ${c.name} ${c.value}.`; toast(o.live ? 'Applied in game' : 'Queued'); }
+    catch (e) { fail(e); }
+    return render();
+  }
+  if (t.closest('[data-cvall]')) {
+    S.cvarSent = '';
+    try { const o = await api.cvarApplyAll(); if (o && o.error) throw new Error(o.error);
+      S.cvarSent = o.live ? `Sent ${plural(o.count || 0, 'CVar')} to the running game.` : `Queued ${plural(o.count || 0, 'CVar')}.`; toast(o.live ? 'Applied all CVars' : 'Queued'); }
+    catch (e) { fail(e); }
+    return render();
+  }
+  if ((el = t.closest('[data-cvdel]'))) {
+    const list = (S.st.cvars || []).slice(); list.splice(Number(el.dataset.cvdel), 1);
+    return take(api.cvarSave(list));
+  }
+  if (t.closest('[data-cvadd]')) {
+    const name = ($('#cv-name').value || '').trim();
+    if (!/^[A-Za-z0-9._-]+$/.test(name)) return toast('Use a valid CVar name (e.g. r.ScreenPercentage)');
+    const label = ($('#cv-label').value || '').trim() || name;
+    let min = Number($('#cv-min').value), max = Number($('#cv-max').value), step = Math.abs(Number($('#cv-step').value)) || 1, value = Number($('#cv-val').value);
+    if (!Number.isFinite(min)) min = 0; if (!Number.isFinite(max)) max = 100; if (max < min) [min, max] = [max, min];
+    if (!Number.isFinite(value)) value = min; value = clamp(value, min, max);
+    const list = (S.st.cvars || []).slice();
+    if (list.some(c => c.name.toLowerCase() === name.toLowerCase())) return toast('That CVar is already in the list.');
+    list.push({ name, label, min, max, step, value });
+    return take(api.cvarSave(list), () => { S.cvarSent = `Added ${name}.`; });
+  }
   if (t.closest('[data-apply]')) {
     const r = R(); S.sent = '';
     try { const o = await api.setRes({ x: r.x, y: r.y, mode: r.mode, save: S.save }); if (o && o.error) throw new Error(o.error);
@@ -167,12 +231,26 @@ document.addEventListener('change', ev => {
   if (el.id === 'spps' || el.id === 'sfov') return take(api.setSources({ [el.id === 'spps' ? 'pps' : 'fov']: el.value }));
   if (el.dataset && el.dataset.pick !== undefined) return take(api.pick(el.dataset.pick, el.value), r => toast(!r.saved && el.value ? 'Saved. Connect the game (Connection) for it to take effect.' : r.live ? 'Sent to the running game' : el.value ? 'Saved, applies at the next login' : 'Back to the game\'s own skin at the next login'));
   if (el.dataset && el.dataset.skin !== undefined) return take(api.skin(el.dataset.skin, el.value), r => toast(!r.saved ? 'Saved. Connect the game (Connection) for it to take effect.' : r.live ? 'Sent. It changes within a second.' : 'Saved. It applies when the game runs with the mod.'));
+  if (el.dataset && (el.dataset.cvrange !== undefined || el.dataset.cvnum !== undefined)) {
+    const i = Number(el.dataset.cvrange !== undefined ? el.dataset.cvrange : el.dataset.cvnum);
+    const list = (S.st.cvars || []).map((c, idx) => idx === i ? { ...c, value: clamp(Number(el.value) || 0, Number(c.min) || 0, Number(c.max) || 100) } : c);
+    return take(api.cvarSave(list));
+  }
   if (el.id === 'rmode') { R().mode = Number(el.value); return; }
   if (el.id === 'aw' || el.id === 'ah') { const v = Math.round(Number(el.value)); if (!(v >= 1 && v <= 999)) return render(); R().ratio[el.id === 'aw' ? 'w' : 'h'] = clamp(v, 1, 999); saveRatio(); Object.assign(R(), withLock(driver())); return render(); }
   if (el.id === 'rx' || el.id === 'ry') { const v = Math.round(Number(el.value)); if (!(v >= MIN && v <= MAX)) return render(); Object.assign(R(), withLock({ [el.id === 'rx' ? 'x' : 'y']: v })); return render(); }
 });
 document.addEventListener('input', ev => {      // typing: the other side follows while you type
-  const el = ev.target; if (el && el.id === 'lf') { S.q = el.value; return render(); } if (!el || !R() || !R().ratio.on || (el.id !== 'rx' && el.id !== 'ry')) return;
+  const el = ev.target;
+  if (el && el.dataset && el.dataset.cvrange !== undefined) {
+    const i = Number(el.dataset.cvrange), n = $(`[data-cvnum="${i}"]`); if (n) n.value = el.value;
+    if (S.st && S.st.cvars && S.st.cvars[i]) S.st.cvars[i].value = Number(el.value); return;
+  }
+  if (el && el.dataset && el.dataset.cvnum !== undefined) {
+    const i = Number(el.dataset.cvnum), rg = $(`[data-cvrange="${i}"]`); if (rg) rg.value = el.value;
+    if (S.st && S.st.cvars && S.st.cvars[i]) S.st.cvars[i].value = Number(el.value); return;
+  }
+  if (el && el.id === 'lf') { S.q = el.value; return render(); } if (!el || !R() || !R().ratio.on || (el.id !== 'rx' && el.id !== 'ry')) return;
   const v = Math.round(Number(el.value)); if (!(v >= MIN && v <= MAX)) return; const k = el.id === 'rx' ? 'x' : 'y', o = k === 'x' ? 'y' : 'x', p = withLock({ [k]: v }); R()[k] = p[k]; R()[o] = p[o]; const other = $('#' + (o === 'x' ? 'rx' : 'ry')); if (other) other.value = p[o];
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target && ev.target.tagName === 'INPUT') ev.target.blur(); });

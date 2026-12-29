@@ -19,10 +19,11 @@ const F: &str = "ingame";
 pub const MOD: &str = "RivalsSwapper_9999999_P";
 const ASSET: &str = "/Game/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader";
 /// (function, signature, text): in this order, since a later one calls an earlier one
-const SCRIPTS: [(&str, &str, &str); 6] = [
+const SCRIPTS: [(&str, &str, &str); 7] = [
     ("RmsLibDir", "() -> Dir: Str", include_str!("../resources/ingame/rms_libdir.txt")),
     ("RmsApply", "()", include_str!("../resources/ingame/rms_apply.txt")),
     ("RmsSetRes", "(W: Int, H: Int, Mode: Int)", include_str!("../resources/ingame/rms_setres.txt")),
+    ("RmsCvar", "(Cmd: Str)", include_str!("../resources/ingame/rms_cvar.txt")),
     ("RmsSkin", "()", include_str!("../resources/ingame/rms_skin.txt")),
     ("RmsPoll", "()", include_str!("../resources/ingame/rms_poll.txt")),
     ("RmsStart", "()", include_str!("../resources/ingame/rms_start.txt")),
@@ -218,7 +219,7 @@ fn state(app: &App) -> Result<V, String> {
     let res = V::obj_of(vec![("x", ds.get("x").cloned().unwrap_or(V::Null)), ("y", ds.get("y").cloned().unwrap_or(V::Null)), ("mode", ds.get("mode").cloned().unwrap_or(V::Null)), ("ratio", ds.get("ratio").cloned().unwrap_or(V::Null)), ("presets", ds.get("presets").cloned().unwrap_or(V::Arr(vec![]))), ("iniReadable", ds.get("readable").cloned().unwrap_or(V::Bool(false)))]);
     Ok(V::obj_of(vec![("gameFound", V::Bool(true)), ("file", V::s(MOD)), ("exists", V::Bool(exists)), ("pps", V::s(&pps)), ("fov", V::s(&fov)), ("mods", V::Arr(mods)), ("built", s.get("igBuilt").cloned().unwrap_or(V::Null)),
         ("data", V::obj_of(vec![("dir", V::s(&dd.as_ref().map(|d| d.to_string_lossy().to_string()).unwrap_or_default())), ("found", V::Bool(dd.is_some())), ("alive", V::Bool(alive.map_or(false, |a| a <= 6))), ("age", alive.map_or(V::Null, V::Int))])),
-        ("lib", V::obj_of(vec![("dir", V::s(&lib.to_string_lossy())), ("rows", V::Arr(rows_v)), ("cand", V::Arr(cand)), ("heroes", V::strs(&heroes)), ("picks", picks_v)])), ("skins", live_state(app)), ("res", res)]))
+        ("lib", V::obj_of(vec![("dir", V::s(&lib.to_string_lossy())), ("rows", V::Arr(rows_v)), ("cand", V::Arr(cand)), ("heroes", V::strs(&heroes)), ("picks", picks_v)])), ("skins", live_state(app)), ("res", res), ("cvars", V::Arr(cvars(app)))]))
 }
 
 // ------------------------------------------------------------------ build / remove
@@ -362,6 +363,107 @@ fn res(app: &App, a: &V) -> Result<V, String> {
     Ok(V::obj_of(vec![("ok", V::Bool(true)), ("sent", V::Bool(sent)), ("live", V::Bool(live)), ("saved", V::Bool(saved))]))
 }
 
+// ------------------------------------------------------------------ live CVars
+fn num_of(v: Option<&V>, d: f64) -> f64 { match v { Some(V::Int(i)) => *i as f64, Some(V::Num(f)) if f.is_finite() => *f, Some(V::Str(s)) => s.parse::<f64>().ok().filter(|f| f.is_finite()).unwrap_or(d), _ => d } }
+fn default_cvars() -> Vec<V> {
+    vec![V::obj_of(vec![
+        ("name", V::s("r.ScreenPercentage")),
+        ("label", V::s("Screen Percentage")),
+        ("value", V::Num(100.0)),
+        ("min", V::Num(30.0)),
+        ("max", V::Num(100.0)),
+        ("step", V::Num(1.0)),
+    ])]
+}
+fn clean_cvar_name(raw: &str) -> Option<String> {
+    let n = raw.trim();
+    if n.is_empty() || n.len() > 80 { return None; }
+    if !n.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'_' || b == b'-') { return None; }
+    Some(n.to_string())
+}
+fn fmt_cvar_val(v: f64) -> String {
+    if (v - v.round()).abs() < 1e-6 { format!("{}", v.round() as i64) }
+    else { let s = format!("{v:.4}"); s.trim_end_matches('0').trim_end_matches('.').to_string() }
+}
+pub fn cvar_cmd(name: &str, value: f64) -> Result<String, String> {
+    let n = clean_cvar_name(name).ok_or_else(|| "Use a valid CVar name (letters, numbers, dots, underscores, dashes).".to_string())?;
+    if !value.is_finite() { return Err("CVar value must be a number.".into()); }
+    Ok(format!("cvar,{n} {}", fmt_cvar_val(value)))
+}
+fn normalize_cvar(v: &V) -> Option<V> {
+    let name = clean_cvar_name(&sget(v, "name"))?;
+    let label = { let l = sget(v, "label").trim().to_string(); if l.is_empty() { name.clone() } else { l.chars().take(48).collect() } };
+    let mut min = num_of(v.get("min"), 0.0);
+    let mut max = num_of(v.get("max"), 100.0);
+    if max < min { std::mem::swap(&mut min, &mut max); }
+    let step = num_of(v.get("step"), 1.0).abs();
+    let step = if step > 0.0 { step } else { 1.0 };
+    let value = num_of(v.get("value"), min).clamp(min, max);
+    Some(V::obj_of(vec![
+        ("name", V::s(&name)),
+        ("label", V::s(&label)),
+        ("value", V::Num(value)),
+        ("min", V::Num(min)),
+        ("max", V::Num(max)),
+        ("step", V::Num(step)),
+    ]))
+}
+fn cvars(app: &App) -> Vec<V> {
+    match app.load_settings().get("igCvars") {
+        Some(V::Arr(list)) => {
+            let mut seen = vec![];
+            let mut out = vec![];
+            for item in list {
+                if let Some(n) = normalize_cvar(item) {
+                    let k = sget(&n, "name").to_ascii_lowercase();
+                    if !seen.contains(&k) { seen.push(k); out.push(n); }
+                }
+            }
+            out
+        }
+        _ => default_cvars(),
+    }
+}
+fn cvar_save(app: &App, a: &V) -> Result<V, String> {
+    let list = match a {
+        V::Arr(arr) => {
+            let mut seen = vec![];
+            let mut out = vec![];
+            for item in arr {
+                if let Some(n) = normalize_cvar(item) {
+                    let k = sget(&n, "name").to_ascii_lowercase();
+                    if !seen.contains(&k) { seen.push(k); out.push(n); }
+                }
+            }
+            out
+        }
+        _ => return Err("Expected a list of CVars.".into()),
+    };
+    app.save_settings(&V::obj_of(vec![("igCvars", V::Arr(list))]));
+    state(app)
+}
+fn cvar_apply(app: &App, a: &V) -> Result<V, String> {
+    let name = sget(a, "name");
+    let value = num_of(a.get("value"), f64::NAN);
+    let cmd = cvar_cmd(&name, value)?;
+    let (sent, live) = queue(app, &cmd)?;
+    if !sent { return Err("The game has not talked to the mod yet, so there is nowhere to send this. Start the game, log in, then press Find in the Connection card.".into()); }
+    Ok(V::obj_of(vec![("ok", V::Bool(true)), ("sent", V::Bool(sent)), ("live", V::Bool(live)), ("cmd", V::s(&cmd))]))
+}
+fn cvar_apply_all(app: &App) -> Result<V, String> {
+    let list = cvars(app);
+    let mut cmds = vec![];
+    for item in &list {
+        let name = sget(item, "name");
+        let value = num_of(item.get("value"), f64::NAN);
+        cmds.push(cvar_cmd(&name, value)?);
+    }
+    if cmds.is_empty() { return Err("No CVars to apply.".into()); }
+    let (sent, live) = queue(app, &cmds.join(";"))?;
+    if !sent { return Err("The game has not talked to the mod yet, so there is nowhere to send this. Start the game, log in, then press Find in the Connection card.".into()); }
+    Ok(V::obj_of(vec![("ok", V::Bool(true)), ("sent", V::Bool(sent)), ("live", V::Bool(live)), ("count", V::Int(cmds.len() as i64))]))
+}
+
 pub fn route(app: &App, ch: &str, a: &[V]) -> Option<Result<V, String>> {
     let a0 = a.get(0).cloned().unwrap_or(V::Null);
     Some(match ch {
@@ -379,6 +481,9 @@ pub fn route(app: &App, ch: &str, a: &[V]) -> Option<Result<V, String>> {
         "ig:skin" => skin(app, &a0),
         "ig:skin-mode" => skin_mode(app, &a0),
         "ig:res" => res(app, &a0),
+        "ig:cvar-save" => cvar_save(app, &a0),
+        "ig:cvar-apply" => cvar_apply(app, &a0),
+        "ig:cvar-apply-all" => cvar_apply_all(app),
         _ => return None,
     })
 }
@@ -408,9 +513,17 @@ mod tests {
         assert!(failed_checks("ok audit\nok imports\n").is_empty());
     }
     #[test] fn every_in_game_script_is_there() {
-        assert_eq!(SCRIPTS.len(), 6); for (n, sig, t) in SCRIPTS.iter() { assert!(sig.starts_with('('), "{n}"); assert!(t.contains("Return Nothing") && t.trim_end().ends_with("EndOfScript"), "{n}"); }
-        assert!(SCRIPTS[5].2.contains("RmsApply") && SCRIPTS[4].2.contains("RmsSetRes") && SCRIPTS[4].2.contains("RmsLibDir") && SCRIPTS[4].2.contains("RmsSkin"), "later scripts call earlier ones");
-        let skin = SCRIPTS[3].2; for f in ["RMS_Skins.txt", "RMS_SkinMode.txt", "RMS_SkinLast.txt", "RMS_SkinStatus.txt", "MarvelSetMeshSkinID", "MarvelSetSkinIDPriorityArray", "GetHeroSkinIDPriorityArray"] { assert!(skin.contains(f), "{f}"); }
+        assert_eq!(SCRIPTS.len(), 7); for (n, sig, t) in SCRIPTS.iter() { assert!(sig.starts_with('('), "{n}"); assert!(t.contains("Return Nothing") && t.trim_end().ends_with("EndOfScript"), "{n}"); }
+        assert!(SCRIPTS[6].2.contains("RmsApply") && SCRIPTS[5].2.contains("RmsSetRes") && SCRIPTS[5].2.contains("RmsCvar") && SCRIPTS[5].2.contains("RmsLibDir") && SCRIPTS[5].2.contains("RmsSkin"), "later scripts call earlier ones");
+        let skin = SCRIPTS[4].2; for f in ["RMS_Skins.txt", "RMS_SkinMode.txt", "RMS_SkinLast.txt", "RMS_SkinStatus.txt", "MarvelSetMeshSkinID", "MarvelSetSkinIDPriorityArray", "GetHeroSkinIDPriorityArray"] { assert!(skin.contains(f), "{f}"); }
+        assert!(SCRIPTS[3].2.contains("ExecuteConsoleCommand"));
+    }
+    #[test] fn cvar_commands_are_validated_and_formatted() {
+        assert_eq!(cvar_cmd("r.ScreenPercentage", 75.0).unwrap(), "cvar,r.ScreenPercentage 75");
+        assert_eq!(cvar_cmd("r.ToneMapper.Sharpen", 0.5).unwrap(), "cvar,r.ToneMapper.Sharpen 0.5");
+        assert!(cvar_cmd("r.Bad;cmd", 1.0).is_err());
+        assert!(cvar_cmd("r.Bad,cmd", 1.0).is_err());
+        assert!(cvar_cmd("", 1.0).is_err());
     }
     #[test] fn skin_picks_are_written_as_hero_and_number() {
         assert_eq!(skins_text(&[("1054".into(), "1054501".into()), ("1011".into(), "1011100".into()), ("1015".into(), "x".into())]), "1054=501|1011=100");
