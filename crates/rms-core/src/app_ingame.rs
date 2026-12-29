@@ -1,7 +1,6 @@
 //! In-game Swapper page (channels "ig:*"): builds ONE mod out of pps (the mod loader), FOVv2 and our own in-game logic, keeps a library of skin swaps the mod
 //! mounts at login (one pick per hero), and talks to the running game through two small text files: `RMS_Cmd.txt` (the app writes, the game reads once a second
-//! and answers a live change of resolution or swap) and `RMS_Alive.txt` (the game writes, the app shows "running in game"). Live skins: the app writes the hero -> skin
-//! picks to `RMS_Skins.txt`, the game looks at the player's hero once a second and switches the skin of that hero's meshes (`RmsSkin`), and writes what it did to `RMS_SkinStatus.txt`.
+//! and answers a live change of resolution or swap) and `RMS_Alive.txt` (the game writes, the app shows "running in game").
 //! The in-game functions are Blueprint script written with rivals-cli's `asset assemble-script` into pps's own `SIG_ModLoader` (resources/ingame/*.txt).
 use crate::cli::Cli;
 use crate::conflicts::base_name;
@@ -19,12 +18,11 @@ const F: &str = "ingame";
 pub const MOD: &str = "RivalsSwapper_9999999_P";
 const ASSET: &str = "/Game/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader";
 /// (function, signature, text): in this order, since a later one calls an earlier one
-const SCRIPTS: [(&str, &str, &str); 7] = [
+const SCRIPTS: [(&str, &str, &str); 6] = [
     ("RmsLibDir", "() -> Dir: Str", include_str!("../resources/ingame/rms_libdir.txt")),
     ("RmsApply", "()", include_str!("../resources/ingame/rms_apply.txt")),
     ("RmsSetRes", "(W: Int, H: Int, Mode: Int)", include_str!("../resources/ingame/rms_setres.txt")),
     ("RmsCvar", "(Cmd: Str)", include_str!("../resources/ingame/rms_cvar.txt")),
-    ("RmsSkin", "()", include_str!("../resources/ingame/rms_skin.txt")),
     ("RmsPoll", "()", include_str!("../resources/ingame/rms_poll.txt")),
     ("RmsStart", "()", include_str!("../resources/ingame/rms_start.txt")),
 ];
@@ -168,38 +166,6 @@ fn queue(app: &App, cmd: &str) -> Result<(bool, bool), String> {
     Ok((true, age_secs(&d.join("RMS_Alive.txt")).map_or(false, |a| a <= 6)))
 }
 
-// ------------------------------------------------------------------ live skins
-type Cat = Vec<(String, String, Vec<(String, String)>)>;
-/// [(hero id, hero name, [(skin id, skin name)])] from the list the Skin Swap page reads, heroes by name (kept until the list file changes)
-fn catalogue(app: &App) -> Cat {
-    static C: OnceLock<Mutex<Option<((String, u64, u64), Cat)>>> = OnceLock::new();
-    let path = crate::app_swapper::active_ids(app).0;
-    let key = fs::metadata(&path).ok().map(|m| (path.clone(), m.len(), m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0))).unwrap_or((path.clone(), 0, 0));
-    let mut g = C.get_or_init(|| Mutex::new(None)).lock().unwrap();
-    if let Some((k, c)) = g.as_ref() { if *k == key { return c.clone(); } }
-    let heroes = crate::swap::read_heroes(&path).unwrap_or_default(); let names = crate::swap::read_names(&path).unwrap_or_default();
-    let mut out: Cat = heroes.into_iter().map(|(id, name)| { let skins = crate::swap::read_ids(&path, &id).unwrap_or_default().into_iter().map(|s| { let n = names.get(&s).cloned().unwrap_or_default(); (s, crate::app_noimpact::pretty(&n)) }).collect(); (id, crate::app_noimpact::pretty(&name), skins) }).collect();
-    out.sort_by_key(|h| h.1.to_ascii_lowercase()); *g = Some((key, out.clone())); out
-}
-fn digits(s: &str, n: usize) -> bool { s.len() == n && s.bytes().all(|c| c.is_ascii_digit()) }
-/// what is written to RMS_Skins.txt: `hero=skin number` joined by `|` (1054501 -> `1054=501`)
-pub fn skins_text(p: &[(String, String)]) -> String { p.iter().filter_map(|(h, id)| id.parse::<i64>().ok().map(|n| format!("{h}={}", n % 1000))).collect::<Vec<_>>().join("|") }
-fn live_picks(app: &App) -> Vec<(String, String)> { app.load_settings().get("igSkins").map(|p| p.obj().iter().filter_map(|(k, v)| v.str().map(|s| (k.clone(), s.to_string()))).collect()).unwrap_or_default() }
-fn mesh_only(app: &App) -> bool { app.load_settings().get("igSkinMesh").map_or(false, |v| v.truthy()) }
-/// RMS_Skins.txt (and RMS_SkinMode.txt: 1 = only the meshes, 0 = the character's skin id too) in the data folder
-fn write_skins(app: &App) -> Result<bool, String> {
-    let Some(d) = data_dir(app) else { return Ok(false) };
-    fs::write(d.join("RMS_Skins.txt"), skins_text(&live_picks(app))).map_err(|e| format!("Could not write RMS_Skins.txt: {e}"))?;
-    fs::write(d.join("RMS_SkinMode.txt"), if mesh_only(app) { "1" } else { "0" }).map_err(|e| format!("Could not write RMS_SkinMode.txt: {e}"))?; Ok(true)
-}
-fn live_state(app: &App) -> V {
-    let heroes: Vec<V> = catalogue(app).iter().map(|(id, n, sk)| V::obj_of(vec![("id", V::s(id)), ("name", V::s(n)), ("skins", V::Arr(sk.iter().map(|(i, nm)| V::obj_of(vec![("id", V::s(i)), ("name", V::s(nm))])).collect()))])).collect();
-    let picks = V::Obj(live_picks(app).into_iter().map(|(h, s)| (h, V::s(&s))).collect());
-    let dd = data_dir(app); let sf = dd.as_ref().map(|d| d.join("RMS_SkinStatus.txt"));
-    let status = sf.as_ref().and_then(|f| fs::read_to_string(f).ok()).unwrap_or_default(); let age = sf.as_ref().and_then(|f| age_secs(f));
-    V::obj_of(vec![("heroes", V::Arr(heroes)), ("picks", picks), ("meshOnly", V::Bool(mesh_only(app))), ("status", V::s(status.trim())), ("statusAge", age.map_or(V::Null, V::Int))])
-}
-
 // ------------------------------------------------------------------ state
 fn state(app: &App) -> Result<V, String> {
     let e = app.env(); if e.get("gameFound").and_then(|x| x.bool()) != Some(true) { return Ok(V::obj_of(vec![("gameFound", V::Bool(false))])); }
@@ -219,7 +185,7 @@ fn state(app: &App) -> Result<V, String> {
     let res = V::obj_of(vec![("x", ds.get("x").cloned().unwrap_or(V::Null)), ("y", ds.get("y").cloned().unwrap_or(V::Null)), ("mode", ds.get("mode").cloned().unwrap_or(V::Null)), ("ratio", ds.get("ratio").cloned().unwrap_or(V::Null)), ("presets", ds.get("presets").cloned().unwrap_or(V::Arr(vec![]))), ("iniReadable", ds.get("readable").cloned().unwrap_or(V::Bool(false)))]);
     Ok(V::obj_of(vec![("gameFound", V::Bool(true)), ("file", V::s(MOD)), ("exists", V::Bool(exists)), ("pps", V::s(&pps)), ("fov", V::s(&fov)), ("mods", V::Arr(mods)), ("built", s.get("igBuilt").cloned().unwrap_or(V::Null)),
         ("data", V::obj_of(vec![("dir", V::s(&dd.as_ref().map(|d| d.to_string_lossy().to_string()).unwrap_or_default())), ("found", V::Bool(dd.is_some())), ("alive", V::Bool(alive.map_or(false, |a| a <= 6))), ("age", alive.map_or(V::Null, V::Int))])),
-        ("lib", V::obj_of(vec![("dir", V::s(&lib.to_string_lossy())), ("rows", V::Arr(rows_v)), ("cand", V::Arr(cand)), ("heroes", V::strs(&heroes)), ("picks", picks_v)])), ("skins", live_state(app)), ("res", res), ("cvars", V::Arr(cvars(app)))]))
+        ("lib", V::obj_of(vec![("dir", V::s(&lib.to_string_lossy())), ("rows", V::Arr(rows_v)), ("cand", V::Arr(cand)), ("heroes", V::strs(&heroes)), ("picks", picks_v)])), ("res", res), ("cvars", V::Arr(cvars(app)))]))
 }
 
 // ------------------------------------------------------------------ build / remove
@@ -313,22 +279,6 @@ fn pick(app: &App, a: &V) -> Result<V, String> {
     let mut o = state(app)?; if let V::Obj(m) = &mut o { m.push(("saved".into(), V::Bool(wrote))); m.push(("sent".into(), V::Bool(sent))); m.push(("live".into(), V::Bool(live))); } Ok(o)
 }
 
-/// { hero, id? } -> the skin a hero wears in game (no id = back to the equipped one at the next spawn); a running game changes within a second
-fn skin(app: &App, a: &V) -> Result<V, String> {
-    let (hero, id) = (sget(a, "hero"), sget(a, "id"));
-    if !digits(&hero, 4) { return Err("Say which hero.".into()); }
-    if !id.is_empty() && !(digits(&id, 7) && id.starts_with(&hero)) { return Err("That skin does not belong to this hero.".into()); }
-    let mut p = live_picks(app); p.retain(|(h, _)| *h != hero); if !id.is_empty() { p.push((hero, id)); }
-    app.save_settings(&V::obj_of(vec![("igSkins", V::Obj(p.iter().map(|(k, v)| (k.clone(), V::s(v))).collect()))]));
-    finish_skin(app)
-}
-/// { meshOnly } -> change only the meshes (the character keeps its own skin id) or the skin id as well
-fn skin_mode(app: &App, a: &V) -> Result<V, String> { app.save_settings(&V::obj_of(vec![("igSkinMesh", V::Bool(a.get("meshOnly").map_or(false, |v| v.truthy())))])); finish_skin(app) }
-fn finish_skin(app: &App) -> Result<V, String> {
-    let wrote = write_skins(app)?; let live = data_dir(app).and_then(|d| age_secs(&d.join("RMS_Alive.txt"))).map_or(false, |a| a <= 6);
-    let mut o = state(app)?; if let V::Obj(m) = &mut o { m.push(("saved".into(), V::Bool(wrote))); m.push(("live".into(), V::Bool(live))); } Ok(o)
-}
-
 // ------------------------------------------------------------------ the game on the other end
 /// { path? } the folder the mod writes its files to: found by looking for them, or chosen
 fn find(app: &App, a: &V) -> Result<V, String> {
@@ -337,7 +287,7 @@ fn find(app: &App, a: &V) -> Result<V, String> {
         let r = app.dialog("folder", &V::obj_of(vec![("title", V::s("Choose the folder that holds RMS_Alive.txt (or Sigeon_NativeKeys.txt)"))])); let p = strs_of(r.get("paths")); if r.get("canceled").map_or(false, |x| x.truthy()) || p.is_empty() { return Ok(V::obj_of(vec![("canceled", V::Bool(true))])); } Some(PathBuf::from(&p[0]))
     } else { find_data(app) };
     let Some(d) = dir.filter(|d| d.is_dir()) else { return Err("The mod has not written anything yet. Start Marvel Rivals, log in, wait for \"Mods successfully loaded\", then press Find again.".into()) };
-    app.save_settings(&V::obj_of(vec![("igData", V::s(&d.to_string_lossy()))])); let _ = write_picks(app); let _ = write_skins(app); state(app)
+    app.save_settings(&V::obj_of(vec![("igData", V::s(&d.to_string_lossy()))])); let _ = write_picks(app); state(app)
 }
 /// the mod's own lines from the game's log file, newest last
 fn game_log(app: &App) -> Result<V, String> {
@@ -478,8 +428,6 @@ pub fn route(app: &App, ch: &str, a: &[V]) -> Option<Result<V, String>> {
         "ig:lib-remove" => lib_remove(app, a0.str().unwrap_or("")),
         "ig:lib-sync" => lib_sync(app),
         "ig:pick" => pick(app, &a0),
-        "ig:skin" => skin(app, &a0),
-        "ig:skin-mode" => skin_mode(app, &a0),
         "ig:res" => res(app, &a0),
         "ig:cvar-save" => cvar_save(app, &a0),
         "ig:cvar-apply" => cvar_apply(app, &a0),
@@ -513,9 +461,8 @@ mod tests {
         assert!(failed_checks("ok audit\nok imports\n").is_empty());
     }
     #[test] fn every_in_game_script_is_there() {
-        assert_eq!(SCRIPTS.len(), 7); for (n, sig, t) in SCRIPTS.iter() { assert!(sig.starts_with('('), "{n}"); assert!(t.contains("Return Nothing") && t.trim_end().ends_with("EndOfScript"), "{n}"); }
-        assert!(SCRIPTS[6].2.contains("RmsApply") && SCRIPTS[5].2.contains("RmsSetRes") && SCRIPTS[5].2.contains("RmsCvar") && SCRIPTS[5].2.contains("RmsLibDir") && SCRIPTS[5].2.contains("RmsSkin"), "later scripts call earlier ones");
-        let skin = SCRIPTS[4].2; for f in ["RMS_Skins.txt", "RMS_SkinMode.txt", "RMS_SkinLast.txt", "RMS_SkinStatus.txt", "MarvelSetMeshSkinID", "MarvelSetSkinIDPriorityArray", "GetHeroSkinIDPriorityArray"] { assert!(skin.contains(f), "{f}"); }
+        assert_eq!(SCRIPTS.len(), 6); for (n, sig, t) in SCRIPTS.iter() { assert!(sig.starts_with('('), "{n}"); assert!(t.contains("Return Nothing") && t.trim_end().ends_with("EndOfScript"), "{n}"); }
+        assert!(SCRIPTS[5].2.contains("RmsApply") && SCRIPTS[4].2.contains("RmsSetRes") && SCRIPTS[4].2.contains("RmsCvar") && SCRIPTS[4].2.contains("RmsLibDir"), "later scripts call earlier ones");
         assert!(SCRIPTS[3].2.contains("ExecuteConsoleCommand"));
     }
     #[test] fn cvar_commands_are_validated_and_formatted() {
@@ -524,9 +471,5 @@ mod tests {
         assert!(cvar_cmd("r.Bad;cmd", 1.0).is_err());
         assert!(cvar_cmd("r.Bad,cmd", 1.0).is_err());
         assert!(cvar_cmd("", 1.0).is_err());
-    }
-    #[test] fn skin_picks_are_written_as_hero_and_number() {
-        assert_eq!(skins_text(&[("1054".into(), "1054501".into()), ("1011".into(), "1011100".into()), ("1015".into(), "x".into())]), "1054=501|1011=100");
-        assert_eq!(skins_text(&[]), "");
     }
 }

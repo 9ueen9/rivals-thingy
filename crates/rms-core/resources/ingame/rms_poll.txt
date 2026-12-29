@@ -33,7 +33,6 @@ local Line: Str
 Let LocalVariable(Time) = CallMath /Script/Engine.KismetSystemLibrary:GetGameTimeInSeconds(Self)
 Let LocalVariable(TimeText) = CallMath /Script/Engine.KismetStringLibrary:Conv_DoubleToString(LocalVariable(Time))
 LetBool LocalVariable(Ok) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile("RMS_Alive.txt", LocalVariable(TimeText), True)
-LocalVirtualFunction RmsSkin()
 LetBool LocalVariable(HasCmd) = CallMath /Script/Marvel.MarvelFileUtil:CheckFileExist("RMS_Cmd.txt")
 Jump @done unless LocalVariable(HasCmd)
 Let LocalVariable(Text) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("RMS_Cmd.txt")

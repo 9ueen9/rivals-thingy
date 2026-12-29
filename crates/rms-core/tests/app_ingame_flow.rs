@@ -57,13 +57,13 @@ fn ingame_flow() {
     assert!(store.join("pps_9999999_P/.disabled").exists() && store.join("FOVv2_9999999_P/.disabled").exists() && !store.join("Other_9999999_P/.disabled").exists());
     let c = calls(&base); let at = |needle: &str| c.iter().position(|l| l.contains(needle)).unwrap_or_else(|| panic!("no call with {needle}: {c:?}"));
     assert!(at("copy pps_9999999_P --to RivalsSwapper_9999999_P --overwrite") < at("copy FOVv2_9999999_P --into RivalsSwapper_9999999_P") && at("copy FOVv2_9999999_P") < at("disable pps_9999999_P") && at("disable FOVv2_9999999_P") < at("--new-function RmsLibDir"), "{c:?}");
-    let order: Vec<usize> = ["RmsLibDir", "RmsApply", "RmsSetRes", "RmsSkin", "RmsPoll", "RmsStart"].iter().map(|f| at(&format!("--new-function {f} "))).collect(); assert!(order.windows(2).all(|w| w[0] < w[1]), "a function is written after the ones it calls");
+    let order: Vec<usize> = ["RmsLibDir", "RmsApply", "RmsSetRes", "RmsCvar", "RmsPoll", "RmsStart"].iter().map(|f| at(&format!("--new-function {f} "))).collect(); assert!(order.windows(2).all(|w| w[0] < w[1]), "a function is written after the ones it calls");
     assert!(at("asset script /Game/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader --export MountMods --as-text --from RivalsSwapper_9999999_P") > order[5] && at("--export MountMods --text-file") > at("--as-text"), "MountMods is read and rewritten last");
     assert!(c.iter().filter(|l| l.contains("assemble-script")).all(|l| l.contains("--allow-unchecked") && l.contains("--into RivalsSwapper_9999999_P") && l.contains("/Game/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader")));
     assert!(c.iter().any(|l| l.contains("--signature () -> Dir: Str")) && c.iter().any(|l| l.contains("--signature (W: Int, H: Int, Mode: Int)")));
     let mm = fs::read_to_string(b.join(".scripts/MountMods.txt")).unwrap(); let ls: Vec<&str> = mm.lines().collect(); let i = ls.iter().position(|l| *l == "LocalVirtualFunction RmsStart()").expect("the hook is in MountMods"); assert!(ls[i + 1].starts_with("CallMulticastDelegate"), "{ls:?}");
     assert!(!mm.contains('\r'), "no carriage returns in what the tool reads");
-    assert!(fs::read_to_string(b.join(".scripts/RmsPoll.txt")).unwrap().contains("RMS_Cmd.txt")); assert!(fs::read_to_string(b.join(".scripts/RmsSkin.txt")).unwrap().contains("MarvelSetMeshSkinID"));
+    assert!(fs::read_to_string(b.join(".scripts/RmsPoll.txt")).unwrap().contains("RMS_Cmd.txt"));
     let s = call("ig:state", "[]"); assert!(bs(&s, "exists") && s.get("built").and_then(|x| x.get("disabled")).map(|d| d.arr().len()) == Some(2));
     assert!(events.lock().unwrap().iter().any(|e| e.0 == "task:event:ingame" && st(&e.1, "line") == "Installed RivalsSwapper_9999999_P in the game's ~mods folder"));
 
@@ -94,19 +94,6 @@ fn ingame_flow() {
     assert_eq!(fs::read_to_string(data.join("RMS_Picks.txt")).unwrap(), "Phoenix/Phoenix_1054500_on_1054001_9999999_P.pak");
     fs::write(data.join("RMS_Cmd.txt"), "#").unwrap();          // the game has read it
     let r = call("ig:pick", "[{\"hero\":\"Phoenix\"}]"); assert!(bs(&r, "sent")); assert_eq!(fs::read_to_string(data.join("RMS_Cmd.txt")).unwrap(), "unmount,Phoenix/Phoenix_1054500_on_1054001_9999999_P.pak"); assert_eq!(fs::read_to_string(data.join("RMS_Picks.txt")).unwrap(), "", "no pick: nothing to mount");
-
-    // live skins: every skin of a hero from the ids list, a pick is written for the game and kept
-    let ids = base.join("ids.txt"); fs::write(&ids, "1054\tPhoenix\t1054100\tScarlet\n1054102\tNova\n1054500\tRed Sun\n1011\tHulk\t1011100\tG-Bomb\n1011500\tPunk Rage\n").unwrap(); app.save_settings(&V::obj_of(vec![("ids", V::s(&p(&ids)))]));
-    let s = call("ig:state", "[]"); let lv = s.get("skins").unwrap(); let hs = lv.get("heroes").unwrap().arr(); assert_eq!(hs.iter().map(|h| st(h, "name").to_string()).collect::<Vec<_>>(), ["Hulk", "Phoenix"], "heroes by name"); assert_eq!(hs[1].get("skins").unwrap().arr().len(), 3); assert_eq!(st(&hs[1].get("skins").unwrap().arr()[1], "name"), "Nova"); assert_eq!(st(&hs[1].get("skins").unwrap().arr()[1], "id"), "1054102");
-    assert_eq!(lv.get("picks").unwrap().dump(), "{}"); assert!(!bs(lv, "meshOnly"));
-    assert!(st(&call("ig:skin", "[{\"hero\":\"x\",\"id\":\"1054500\"}]"), "error").contains("which hero")); assert!(st(&call("ig:skin", "[{\"hero\":\"1054\",\"id\":\"1011500\"}]"), "error").contains("does not belong"));
-    // with the game connected the files are written at once
-    let r = call("ig:skin", "[{\"hero\":\"1054\",\"id\":\"1054500\"}]"); assert!(bs(&r, "saved") && bs(&r, "live"), "{r:?}"); assert_eq!(fs::read_to_string(data.join("RMS_Skins.txt")).unwrap(), "1054=500"); assert_eq!(fs::read_to_string(data.join("RMS_SkinMode.txt")).unwrap(), "0"); assert_eq!(r.get("skins").unwrap().get("picks").unwrap().dump(), "{\"1054\":\"1054500\"}");
-    let _ = call("ig:skin", "[{\"hero\":\"1011\",\"id\":\"1011100\"}]"); assert_eq!(fs::read_to_string(data.join("RMS_Skins.txt")).unwrap(), "1054=500|1011=100");
-    let r = call("ig:skin-mode", "[{\"meshOnly\":true}]"); assert!(bs(r.get("skins").unwrap(), "meshOnly")); assert_eq!(fs::read_to_string(data.join("RMS_SkinMode.txt")).unwrap(), "1");
-    fs::write(data.join("RMS_SkinStatus.txt"), "[RMS] skin 1054=500 on BP_X_1: 2 mesh(es)\n").unwrap(); let s = call("ig:state", "[]"); assert_eq!(st(s.get("skins").unwrap(), "status"), "[RMS] skin 1054=500 on BP_X_1: 2 mesh(es)"); assert!(s.get("skins").unwrap().get("statusAge").and_then(|x| x.int()).is_some());
-    let r = call("ig:skin", "[{\"hero\":\"1054\"}]"); assert_eq!(fs::read_to_string(data.join("RMS_Skins.txt")).unwrap(), "1011=100", "a hero without a pick is left out"); let _ = r;
-    let _ = call("ig:skin", "[{\"hero\":\"1054\",\"id\":\"1054102\"}]"); let _ = call("ig:skin-mode", "[{\"meshOnly\":false}]");
 
     // resolution: live, and saved for the next start
     fs::write(data.join("RMS_Cmd.txt"), "#").unwrap();

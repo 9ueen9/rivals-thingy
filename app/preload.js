@@ -57,7 +57,7 @@ const API = {
     // our in-game swapper mod (pps + FOVv2 + the swapper in one mod), its library of swaps and the live link to the running game (channels ig:*); a Rust-only page
     state: () => inv('ig:state'), setSources: p => inv('ig:src', p), build: () => inv('ig:build'), unbuild: () => inv('ig:unbuild'), cancel: () => inv('ig:cancel'),
     find: p => inv('ig:find', p || {}), gameLog: () => inv('ig:log'), libAdd: names => inv('ig:lib-add', names), libRemove: id => inv('ig:lib-remove', id), libSync: () => inv('ig:lib-sync'),
-    pick: (hero, id) => inv('ig:pick', { hero, id: id || '' }), skin: (hero, id) => inv('ig:skin', { hero, id: id || '' }), skinMode: meshOnly => inv('ig:skin-mode', { meshOnly: !!meshOnly }), setRes: p => inv('ig:res', p), setRatio: r => inv('ds:ratio', r), cvarSave: list => inv('ig:cvar-save', list), cvarApply: p => inv('ig:cvar-apply', p), cvarApplyAll: () => inv('ig:cvar-apply-all')
+    pick: (hero, id) => inv('ig:pick', { hero, id: id || '' }), setRes: p => inv('ig:res', p), setRatio: r => inv('ds:ratio', r), cvarSave: list => inv('ig:cvar-save', list), cvarApply: p => inv('ig:cvar-apply', p), cvarApplyAll: () => inv('ig:cvar-apply-all')
   },
   settings: {
     ...common,
