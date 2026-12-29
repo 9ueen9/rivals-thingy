@@ -1,0 +1,27 @@
+local WS: Str
+local HS: Str
+local Cmd: Str
+local Suffix: Str
+local IsFull: Bool
+local IsWin: Bool
+local Line: Str
+Let LocalVariable(WS) = CallMath /Script/Engine.KismetStringLibrary:Conv_IntToString(LocalVariable(W))
+Let LocalVariable(HS) = CallMath /Script/Engine.KismetStringLibrary:Conv_IntToString(LocalVariable(H))
+Let LocalVariable(Suffix) = "wf"
+LetBool LocalVariable(IsFull) = CallMath /Script/Engine.KismetMathLibrary:EqualEqual_IntInt(LocalVariable(Mode), 0)
+Jump @notfull unless LocalVariable(IsFull)
+Let LocalVariable(Suffix) = "f"
+@notfull:
+LetBool LocalVariable(IsWin) = CallMath /Script/Engine.KismetMathLibrary:EqualEqual_IntInt(LocalVariable(Mode), 2)
+Jump @notwin unless LocalVariable(IsWin)
+Let LocalVariable(Suffix) = "w"
+@notwin:
+Let LocalVariable(Cmd) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("r.SetRes ", LocalVariable(WS))
+Let LocalVariable(Cmd) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Cmd), "x")
+Let LocalVariable(Cmd) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Cmd), LocalVariable(HS))
+Let LocalVariable(Cmd) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Cmd), LocalVariable(Suffix))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] console: ", LocalVariable(Cmd))
+InstanceVariable(LoggerRef)->LocalVirtualFunction AppendLog(LocalVariable(Line))
+ObjectConst(/Script/Engine.Default__KismetSystemLibrary)->FinalFunction /Script/Engine.KismetSystemLibrary:ExecuteConsoleCommand(Self, LocalVariable(Cmd), NoObject)
+Return Nothing
+EndOfScript

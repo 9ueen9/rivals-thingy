@@ -19,7 +19,7 @@ process.on = () => process;           // main.js installs crash handlers
 require('../app/main.js'); ready();
 const preload = fs.readFileSync(path.join(__dirname, '../app/preload.js'), 'utf8');
 const used = [...preload.matchAll(/inv\('([^']+)'/g)].map(m => m[1]);
-const RUST_ONLY = /^(ds|bd):/;      // the Display and Bundle pages exist only in the Rust app (the Electron app is no longer developed)
+const RUST_ONLY = /^(ds|ig):/;      // the Display and In-game pages exist only in the Rust app (the Electron app is no longer developed)
 const missing = used.filter(c => !handlers.has(c) && !RUST_ONLY.test(c)); assert.deepStrictEqual(missing, [], 'preload channels without a handler: ' + missing);
 for (const f of ['swapper', 'noimpact', 'noshake', 'hitmarker']) assert(fs.existsSync(path.join(__dirname, '../app/features', f, 'renderer/index.html')), f + ' renderer');
 assert(fs.existsSync(path.join(__dirname, '../app/shell/index.html')));

@@ -15,7 +15,7 @@ use std::collections::{HashMap, HashSet};
 #[derive(Clone, Debug)]
 pub struct Paths { pub data_dir: PathBuf, pub app_data: PathBuf, pub app_dir: PathBuf, pub exe_dir: PathBuf, pub resources: Option<PathBuf>, pub version: String }
 
-pub const PAGES: [(&str, &str, bool); 8] = [("swapper", "Skin Swap", false), ("noimpact", "No Impact", false), ("noshake", "No Shake", false), ("hitmarker", "Hitmarker", false), ("display", "Display", false), ("bundle", "Bundle", false), ("conflicts", "Conflicts", false), ("settings", "Settings", true)];
+pub const PAGES: [(&str, &str, bool); 8] = [("swapper", "Skin Swap", false), ("noimpact", "No Impact", false), ("noshake", "No Shake", false), ("hitmarker", "Hitmarker", false), ("display", "Display", false), ("ingame", "In-game", false), ("conflicts", "Conflicts", false), ("settings", "Settings", true)];
 const KNOWN_GAME_DIRS: [&str; 7] = ["C:\\Program Files (x86)\\Steam\\steamapps\\common\\MarvelRivals", "C:\\Program Files\\Steam\\steamapps\\common\\MarvelRivals", "D:\\SteamLibrary\\steamapps\\common\\MarvelRivals", "E:\\SteamLibrary\\steamapps\\common\\MarvelRivals", "D:\\Steam\\steamapps\\common\\MarvelRivals", "C:\\Program Files\\Epic Games\\MarvelRivals", "D:\\Epic Games\\MarvelRivals"];
 const PINNED_BUILD: &str = "4042190";
 
@@ -93,7 +93,7 @@ pub type DialogFn = Arc<dyn Fn(&str, &V) -> V + Send + Sync>;
 /// who holds the one-task-at-a-time lock (two tools must not write ~mods or read the game together)
 #[derive(Default)]
 struct Lock { by: String, kind: String, at: Option<std::time::Instant> }
-fn label(f: &str) -> &str { match f { "swapper" => "Skin Swap", "noimpact" => "No Impact", "noshake" => "No Shake", "hitmarker" => "Hitmarker", "bundle" => "Bundle", "shell" | "conflicts" => "the conflict check", o => o } }
+fn label(f: &str) -> &str { match f { "swapper" => "Skin Swap", "noimpact" => "No Impact", "noshake" => "No Shake", "hitmarker" => "Hitmarker", "ingame" => "In-game", "shell" | "conflicts" => "the conflict check", o => o } }
 /// 1h 2m 3s / 2m 3s / 3s
 pub fn fmt_dur(ms: u128) -> String { let t = (ms as f64 / 1000.0).round() as u64; let (h, m, s) = (t / 3600, t % 3600 / 60, t % 60); if h > 0 { format!("{h}h {m}m {s}s") } else if m > 0 { format!("{m}m {s}s") } else { format!("{s}s") } }
 
@@ -375,7 +375,7 @@ impl App {
             "app:datadir" => V::s(&self.paths.data_dir.to_string_lossy()),
             "speed:info" => { let sp = { let s = sstr(&self.load_settings(), "speed"); if s.is_empty() { "balanced".to_string() } else { s } };
                 V::obj_of(vec![("speed", V::s(&sp)), ("limits", V::obj_of(vec![("light", V::Int(job_limit("light") as i64)), ("balanced", V::Int(job_limit("balanced") as i64)), ("fast", V::Int(job_limit("fast") as i64))])), ("cpus", V::Int(cpus() as i64))]) }
-            _ => { if let Some(r) = crate::app_display::route(self, ch, a).or_else(|| crate::app_bundle::route(self, ch, a)).or_else(|| crate::app_hitmarker::route(self, ch, a)).or_else(|| crate::app_noimpact::route(self, ch, a)).or_else(|| crate::app_noshake::route(self, ch, a)).or_else(|| crate::app_swapper::route(self, ch, a)) { return r; } return Err(format!("not ported yet: {ch}")) }
+            _ => { if let Some(r) = crate::app_display::route(self, ch, a).or_else(|| crate::app_ingame::route(self, ch, a)).or_else(|| crate::app_hitmarker::route(self, ch, a)).or_else(|| crate::app_noimpact::route(self, ch, a)).or_else(|| crate::app_noshake::route(self, ch, a)).or_else(|| crate::app_swapper::route(self, ch, a)) { return r; } return Err(format!("not ported yet: {ch}")) }
         })
     }
 }

@@ -1,0 +1,53 @@
+local Lib: Str
+local Line: Str
+local Probe: Bool
+local HasPicks: Bool
+local Picks: Str
+local Entries: Array<Str>
+local Count: Int
+local Index: Int
+local More: Bool
+local Entry: Str
+local Path: Str
+local Offset: Int
+local Order: Int
+local Mounted: Bool
+local Num: Str
+local Fail: Str
+LocalVirtualFunction RmsLibDir(LocalVariable(Lib))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] library folder: ", LocalVariable(Lib))
+InstanceVariable(LoggerRef)->LocalVirtualFunction AppendLog(LocalVariable(Line))
+LetBool LocalVariable(Probe) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile("RMS_Probe.txt", "rms probe: relative name", True)
+Let LocalVariable(Path) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Lib), "RMS_Probe_abs.txt")
+LetBool LocalVariable(Probe) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile(LocalVariable(Path), "rms probe: absolute name", True)
+LetBool LocalVariable(HasPicks) = CallMath /Script/Marvel.MarvelFileUtil:CheckFileExist("RMS_Picks.txt")
+Jump @done unless LocalVariable(HasPicks)
+Let LocalVariable(Picks) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("RMS_Picks.txt")
+Let LocalVariable(Entries) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(Picks), "|", True)
+Let LocalVariable(Count) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Entries))
+Let LocalVariable(Num) = CallMath /Script/Engine.KismetStringLibrary:Conv_IntToString(LocalVariable(Count))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] picks to apply: ", LocalVariable(Num))
+InstanceVariable(LoggerRef)->LocalVirtualFunction AppendLog(LocalVariable(Line))
+Let LocalVariable(Index) = 0
+@loop:
+LetBool LocalVariable(More) = CallMath /Script/Engine.KismetMathLibrary:Less_IntInt(LocalVariable(Index), LocalVariable(Count))
+Jump @done unless LocalVariable(More)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Entries), LocalVariable(Index), LocalVariable(Entry))
+Let LocalVariable(Path) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Lib), LocalVariable(Entry))
+Let LocalVariable(Offset) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(500, LocalVariable(Index))
+Let LocalVariable(Order) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(InstanceVariable(MountOrder), LocalVariable(Offset))
+LetBool LocalVariable(Mounted) = CallMath /Script/NePatchUtility.NePatchUtility:MountPak(LocalVariable(Path), LocalVariable(Order))
+Jump @failed unless LocalVariable(Mounted)
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] mounted: ", LocalVariable(Entry))
+InstanceVariable(LoggerRef)->LocalVirtualFunction AppendLog(LocalVariable(Line))
+Jump @next
+@failed:
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] could not mount: ", LocalVariable(Path))
+InstanceVariable(LoggerRef)->LocalVirtualFunction AppendLog(LocalVariable(Line))
+@next:
+Let LocalVariable(Index) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(Index), 1)
+Jump @loop
+@done:
+InstanceVariable(LoggerRef)->LocalVirtualFunction AppendLog("[RMS] apply finished")
+Return Nothing
+EndOfScript

@@ -40,3 +40,13 @@ button, input, select { font: inherit; color: inherit; } button { cursor: pointe
 .blog { max-height: 170px; overflow-y: auto; background: var(--bg1); border: 1px solid var(--line2); border-radius: 8px; padding: 8px 10px; font-family: var(--mono); font-size: 11.5px; }
 .blog div.ok { color: var(--ok); } .blog div.warn { color: var(--warn); } .blog div.dim { color: var(--dim); } .blog div.err { color: var(--err); }
 .crow { display: flex; gap: 10px; align-items: baseline; padding: 7px 16px; border-top: 1px solid var(--line); } .crow b { font-weight: 550; } .crow .v { color: var(--muted); font-size: 11.5px; }
+select.input { padding-right: 24px; min-width: 280px; max-width: 380px; }
+.build > .d, .pad { color: var(--muted); font-size: 11.5px; } .pad { padding: 10px 16px 14px; }
+.d.mono { word-break: break-all; }
+.hint { color: var(--dim); font-weight: 400; font-size: 11.5px; margin-left: 8px; }
+.libhead { padding: 12px 16px 6px; border-top: 1px solid var(--line); font-weight: 550; display: flex; gap: 10px; align-items: baseline; } .libhead .d { font-weight: 400; color: var(--dim); font-size: 11px; }
+.rin { display: inline-flex; align-items: center; gap: 6px; } .rin i { font-style: normal; color: var(--dim); }
+.rin .input { width: 82px; text-align: center; font-variant-numeric: tabular-nums; } .rin #aw, .rin #ah { width: 66px; } .rin input:disabled { opacity: .55; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { height: 26px; padding: 0 10px; border-radius: 99px; border: 1px solid var(--line2); background: var(--bg1); font-size: 12px; } .chip:hover { background: var(--raise); }
+.rin .instant { margin-left: 14px; }

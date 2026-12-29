@@ -165,6 +165,19 @@ fn asset(a: &[String]) {
             let dir = std::env::var("FAKE_DUMP_DIR").unwrap_or_default();
             match fs::read_to_string(Path::new(&dir).join(format!("{hero}.txt"))) { Ok(t) => print!("{t}"), Err(_) => { eprintln!("no table for {hero}"); std::process::exit(1); } }
         }
+        "script" => {      // `asset script <package> --export <fn> --as-text --from <mod>`: a function's assembler text (here always the same few lines of MountMods)
+            let from = flag("--from").unwrap_or_default(); if !from.is_empty() && !store.join(&from).exists() { eprintln!("error: no mod named '{from}'"); std::process::exit(1); }
+            if flag("--export").as_deref() != Some("MountMods") { eprintln!("error: no function {}", flag("--export").unwrap_or_default()); std::process::exit(1); }
+            if let Ok(done) = fs::read_to_string(store.join(&from).join(".scripts").join("MountMods.txt")) { print!("{done}"); return; }
+            print!("PushExecutionFlow @128E\r\nLet LocalVariable(X) = 1\r\nCallMulticastDelegate /Game/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader.SIG_ModLoader_C:OnModsMounted__DelegateSignature(InstanceVariable(OnModsMounted))\r\nPopExecutionFlow\r\nEndOfScript\r\n");
+        }
+        "assemble-script" => {      // writes the text it was given into the mod, under .scripts/<function>.txt; $FAKE_ASSEMBLE_FAIL (a function name) makes that one fail
+            let into = flag("--into").unwrap_or_default(); let name = flag("--new-function").or_else(|| flag("--export")).unwrap_or_default();
+            if !store.join(&into).exists() { eprintln!("error: no mod named '{into}'"); std::process::exit(1); }
+            if let Ok(m) = std::env::var("FAKE_ASSEMBLE_FAIL") { if !m.is_empty() && name == m { eprintln!("error: {name} could not be assembled"); std::process::exit(1); } }
+            let text = fs::read_to_string(flag("--text-file").unwrap_or_default()).unwrap_or_else(|_| { eprintln!("error: text file not found"); std::process::exit(1) });
+            let d = store.join(&into).join(".scripts"); fs::create_dir_all(&d).unwrap(); fs::write(d.join(format!("{name}.txt")), text).unwrap(); println!("{name}: ok");
+        }
         "revert" => {
             let from = flag("--from").unwrap_or_default(); let want = Path::new(&a[1]).file_name().unwrap().to_string_lossy().to_lowercase();
             let f = fs::read_dir(store.join(&from)).ok().and_then(|rd| rd.flatten().map(|e| e.path()).find(|p| p.file_name().map_or(false, |n| n.to_string_lossy().to_lowercase() == want))).unwrap_or_else(|| store.join(&from).join("?"));

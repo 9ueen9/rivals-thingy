@@ -1,0 +1,89 @@
+local Time: Double
+local TimeText: Str
+local Ok: Bool
+local HasCmd: Bool
+local Text: Str
+local TextLen: Int
+local Big: Bool
+local Cmds: Array<Str>
+local CmdCount: Int
+local Index: Int
+local More: Bool
+local Cmd: Str
+local Fields: Array<Str>
+local FieldCount: Int
+local Enough: Bool
+local Op: Str
+local IsRes: Bool
+local IsMount: Bool
+local IsUnmount: Bool
+local A1: Str
+local A2: Str
+local A3: Str
+local W: Int
+local H: Int
+local Mode: Int
+local Lib: Str
+local Path: Str
+local Offset: Int
+local Order: Int
+local Mounted: Bool
+local Line: Str
+Let LocalVariable(Time) = CallMath /Script/Engine.KismetSystemLibrary:GetGameTimeInSeconds(Self)
+Let LocalVariable(TimeText) = CallMath /Script/Engine.KismetStringLibrary:Conv_DoubleToString(LocalVariable(Time))
+LetBool LocalVariable(Ok) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile("RMS_Alive.txt", LocalVariable(TimeText), True)
+LetBool LocalVariable(HasCmd) = CallMath /Script/Marvel.MarvelFileUtil:CheckFileExist("RMS_Cmd.txt")
+Jump @done unless LocalVariable(HasCmd)
+Let LocalVariable(Text) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("RMS_Cmd.txt")
+Let LocalVariable(TextLen) = CallMath /Script/Engine.KismetStringLibrary:Len(LocalVariable(Text))
+LetBool LocalVariable(Big) = CallMath /Script/Engine.KismetMathLibrary:GreaterEqual_IntInt(LocalVariable(TextLen), 2)
+Jump @done unless LocalVariable(Big)
+LetBool LocalVariable(Ok) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile("RMS_Cmd.txt", "#", True)
+LocalVirtualFunction RmsLibDir(LocalVariable(Lib))
+Let LocalVariable(Cmds) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(Text), ";", True)
+Let LocalVariable(CmdCount) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Cmds))
+Let LocalVariable(Index) = 0
+@loop:
+LetBool LocalVariable(More) = CallMath /Script/Engine.KismetMathLibrary:Less_IntInt(LocalVariable(Index), LocalVariable(CmdCount))
+Jump @done unless LocalVariable(More)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Cmds), LocalVariable(Index), LocalVariable(Cmd))
+Let LocalVariable(Fields) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(Cmd), ",", True)
+Let LocalVariable(FieldCount) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Fields))
+LetBool LocalVariable(Enough) = CallMath /Script/Engine.KismetMathLibrary:GreaterEqual_IntInt(LocalVariable(FieldCount), 2)
+Jump @next unless LocalVariable(Enough)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Fields), 0, LocalVariable(Op))
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Fields), 1, LocalVariable(A1))
+Let LocalVariable(Op) = CallMath /Script/Engine.KismetStringLibrary:ToLower(LocalVariable(Op))
+LetBool LocalVariable(IsRes) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Op), "res")
+Jump @notres unless LocalVariable(IsRes)
+LetBool LocalVariable(Enough) = CallMath /Script/Engine.KismetMathLibrary:GreaterEqual_IntInt(LocalVariable(FieldCount), 4)
+Jump @next unless LocalVariable(Enough)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Fields), 2, LocalVariable(A2))
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Fields), 3, LocalVariable(A3))
+Let LocalVariable(W) = CallMath /Script/Engine.KismetStringLibrary:Conv_StringToInt(LocalVariable(A1))
+Let LocalVariable(H) = CallMath /Script/Engine.KismetStringLibrary:Conv_StringToInt(LocalVariable(A2))
+Let LocalVariable(Mode) = CallMath /Script/Engine.KismetStringLibrary:Conv_StringToInt(LocalVariable(A3))
+LocalVirtualFunction RmsSetRes(LocalVariable(W), LocalVariable(H), LocalVariable(Mode))
+Jump @next
+@notres:
+Let LocalVariable(Path) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Lib), LocalVariable(A1))
+LetBool LocalVariable(IsMount) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Op), "mount")
+Jump @notmount unless LocalVariable(IsMount)
+Let LocalVariable(Offset) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(500, LocalVariable(Index))
+Let LocalVariable(Order) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(InstanceVariable(MountOrder), LocalVariable(Offset))
+LetBool LocalVariable(Mounted) = CallMath /Script/NePatchUtility.NePatchUtility:MountPak(LocalVariable(Path), LocalVariable(Order))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] mount ", LocalVariable(A1))
+InstanceVariable(LoggerRef)->LocalVirtualFunction AppendLog(LocalVariable(Line))
+Jump @next
+@notmount:
+LetBool LocalVariable(IsUnmount) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Op), "unmount")
+Jump @next unless LocalVariable(IsUnmount)
+LetBool LocalVariable(Mounted) = CallMath /Script/NePatchUtility.NePatchUtility:UnmountPak(LocalVariable(Path))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] unmount ", LocalVariable(A1))
+InstanceVariable(LoggerRef)->LocalVirtualFunction AppendLog(LocalVariable(Line))
+@next:
+Let LocalVariable(Index) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(Index), 1)
+Jump @loop
+@done:
+Return Nothing
+EndOfScript

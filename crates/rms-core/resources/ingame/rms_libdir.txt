@@ -1,0 +1,5 @@
+local SavedDir: Str
+Let LocalVariable(SavedDir) = CallMath /Script/Engine.BlueprintPathsLibrary:ProjectSavedDir()
+Let LocalOutVariable(Dir) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(SavedDir), "RmsLib/")
+Return Nothing
+EndOfScript

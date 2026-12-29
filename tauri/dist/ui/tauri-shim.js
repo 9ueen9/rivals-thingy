@@ -73,11 +73,12 @@ const API = {
     // GameUserSettings.ini (resolution + window mode); a Rust-only page (channels ds:*)
     state: () => inv('ds:state'), apply: p => inv('ds:apply', p), savePreset: p => inv('ds:preset:save', p), deletePreset: id => inv('ds:preset:delete', id), setInstant: on => inv('ds:instant', !!on), setReadOnly: on => inv('ds:readonly', !!on), setRatio: r => inv('ds:ratio', r), restore: () => inv('ds:restore')
   },
-  bundle: {
+  ingame: {
     ...common,
-    // several IoStore mods merged into one (channels bd:*); a Rust-only page
-    state: () => inv('bd:state'), add: names => inv('bd:add', names), addFiles: () => inv('bd:add-files'), remove: id => inv('bd:remove', id), move: (id, dir) => inv('bd:move', { id, dir }), setName: n => inv('bd:name', n), setOff: on => inv('bd:off', !!on),
-    build: () => inv('bd:build'), unbundle: () => inv('bd:unbundle'), check: () => inv('bd:check'), cancel: () => inv('bd:cancel')
+    // our in-game swapper mod (pps + FOVv2 + the swapper in one mod), its library of swaps and the live link to the running game (channels ig:*); a Rust-only page
+    state: () => inv('ig:state'), setSources: p => inv('ig:src', p), build: () => inv('ig:build'), unbuild: () => inv('ig:unbuild'), cancel: () => inv('ig:cancel'),
+    find: p => inv('ig:find', p || {}), gameLog: () => inv('ig:log'), libAdd: names => inv('ig:lib-add', names), libRemove: id => inv('ig:lib-remove', id), libSync: () => inv('ig:lib-sync'),
+    pick: (hero, id) => inv('ig:pick', { hero, id: id || '' }), setRes: p => inv('ig:res', p), setRatio: r => inv('ds:ratio', r)
   },
   settings: {
     ...common,
