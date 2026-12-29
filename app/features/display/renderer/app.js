@@ -145,7 +145,7 @@ function render() {
 
 // ------------------------------------------------------------------ the in-game list mod (its own size boxes, so Instant save never touches the ini from here)
 S.mi = { x: 1440, y: 1080, w: 4, h: 3, on: false };
-const gm = () => S.gm || (S.gm = { sizes: [], fps: false, max: 1000, ...((S.st && S.st.gameMod) || {}) });
+const gm = () => S.gm || (S.gm = { sizes: [], fps: false, max: 1000, fxaa: false, ...((S.st && S.st.gameMod) || {}) });
 const mbox = (k, label) => `<input class="input mono" id="m${k}" type="number" min="1" value="${S.mi[k]}" aria-label="${label}" ${(k === 'w' || k === 'h') && !S.mi.on ? 'disabled' : ''} style="width:76px">`;
 function modCard() {
   const m = gm(), c = S.mi;
@@ -154,6 +154,7 @@ function modCard() {
     <div class="urow"><div class="ctl" style="flex-wrap:wrap">${mbox('x', 'Width')} × ${mbox('y', 'Height')}<span class="muted">ratio</span>${mbox('w', 'Ratio width')} : ${mbox('h', 'Ratio height')}<label class="instant"><span>Lock</span><button class="utog ${c.on ? 'on' : ''}" data-mlock role="switch" aria-checked="${c.on}" aria-label="Lock the ratio"></button></label></div><button class="btn" data-madd>Add</button></div>
     ${m.sizes.map((s, i) => { const [x, y] = s.split('x').map(Number); return `<div class="urow"><div class="t">${fmt(x, y)} <span class="muted">${aspect(x, y)}</span></div><button class="btn" data-mdel="${i}">Remove</button></div>`; }).join('')}
     <div class="urow"><div class="t">Raise the Custom FPS Cap</div><div class="ctl"><input class="input mono" id="mmax" type="number" min="241" max="1000" value="${m.max}" aria-label="FPS maximum" style="width:76px"><button class="utog ${m.fps ? 'on' : ''}" data-mfps role="switch" aria-checked="${m.fps}" aria-label="Raise the FPS cap"></button></div></div>
+    <div class="urow"><div class="t">Add FXAA to Anti-Aliasing</div><div class="ctl"><button class="utog ${m.fxaa ? 'on' : ''}" data-mfxaa role="switch" aria-checked="${m.fxaa}" aria-label="Add FXAA"></button></div></div>
     <div class="urow"><div class="d">Builds FPSCap_9999999_P. Close the game first.</div><button class="btn primary" data-mbuild ${S.busy ? 'disabled' : ''}>${S.busy ? 'Working…' : 'Build mod'}</button></div></section>`;
 }
 async function saveMod(build) {
@@ -162,7 +163,7 @@ async function saveMod(build) {
   S.busy = false; render();
 }
 document.addEventListener('click', ev => {
-  const t = ev.target.closest('[data-mdel],[data-madd],[data-mfps],[data-mbuild],[data-mlock]'); if (!t || S.busy) return;
+  const t = ev.target.closest('[data-mdel],[data-madd],[data-mfps],[data-mfxaa],[data-mbuild],[data-mlock]'); if (!t || S.busy) return;
   const m = gm(), { x, y } = S.mi, d = t.dataset;
   if (d.mlock !== undefined) { S.mi.on = !S.mi.on; return render(); }
   if (d.mdel !== undefined) m.sizes.splice(Number(d.mdel), 1);
@@ -171,6 +172,7 @@ document.addEventListener('click', ev => {
     if (!m.sizes.includes(`${x}x${y}`)) m.sizes.push(`${x}x${y}`);
   }
   if (d.mfps !== undefined) m.fps = !m.fps;
+  if (d.mfxaa !== undefined) m.fxaa = !m.fxaa;
   saveMod(d.mbuild !== undefined);
 });
 document.addEventListener('input', ev => {      // the same maths as the ratio lock: the other side follows
