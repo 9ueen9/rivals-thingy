@@ -56,6 +56,18 @@ pub fn patch_mountmods(text: &str) -> Result<String, String> {
     }
     if done { Ok(out.join("\n")) } else { Err("This pps does not look like the version the swapper was written for (MountMods has no OnModsMounted call). Update the swapper or send the pps files.".into()) }
 }
+/// the part of `mods check` that failed: each `fail ...` line with what follows it, and the summary line
+pub fn failed_checks(out: &str) -> Vec<String> {
+    let mut v = vec![]; let mut inside = false;
+    for l in out.lines().map(|l| l.trim()).filter(|l| !l.is_empty()) {
+        if l.starts_with("fail ") { inside = true; v.push(format!("Check failed: {}", &l[5..])); }
+        else if l.starts_with("ok ") || l.starts_with("warn ") { inside = false; }
+        else if l.starts_with("error:") { continue; }
+        else if inside { v.push(l.to_string()); }
+        else if l.contains(" ok, ") && l.contains(" fail") { v.push(l.to_string()); }
+    }
+    if v.len() > 14 { v.truncate(14); v.push("...".into()); } v
+}
 /// what is written to RMS_Picks.txt: one `hero/mod.pak` per hero, joined by `|`
 pub fn picks_text(rel: &[String]) -> String { rel.join("|") }
 /// a command added to what RMS_Cmd.txt still holds (the game writes `#` once it has read the file)
@@ -210,7 +222,7 @@ fn build_inner(app: &App) -> Result<V, String> {
         log(app, "The half-built mod was removed and your mods are back on.", "warn"); return Err(e);
     }
     let chk = cli.run(&["mods", "check", MOD], false); let ok_check = chk.error.is_empty();
-    if !ok_check { log(app, &format!("Check: {}", chk.error), "warn"); for l in chk.out.lines().chain(chk.error.lines()).map(|l| l.trim()).filter(|l| !l.is_empty() && !l.starts_with("Check:")).take(60) { log(app, l, "warn"); } }
+    if !ok_check { for l in failed_checks(&chk.out) { log(app, &l, "warn"); } }
     let prev = strs_of(s.get("igBuilt").and_then(|b| b.get("disabled"))); let mut all = prev; for d in &off { if !all.iter().any(|x| x.eq_ignore_ascii_case(d)) { all.push(d.clone()); } }
     app.save_settings(&V::obj_of(vec![("igBuilt", V::obj_of(vec![("at", V::Int(now_ms())), ("pps", V::s(&pps)), ("fov", V::s(&fov)), ("disabled", V::strs(&all))])), ("igPps", V::s(&pps)), ("igFov", V::s(if fov.is_empty() { "-" } else { &fov }))]));
     log(app, &format!("Installed {MOD} in the game's ~mods folder"), "ok");
@@ -337,6 +349,11 @@ mod tests {
     #[test] fn commands_queue_up_until_the_game_has_read_them() {
         assert_eq!(merge_cmd("", "res,1,2,0"), "res,1,2,0"); assert_eq!(merge_cmd("#", "res,1,2,0"), "res,1,2,0"); assert_eq!(merge_cmd("mount,a/b.pak\n", "res,1,2,0"), "mount,a/b.pak;res,1,2,0");
         assert_eq!(picks_text(&["A/a.pak".into(), "B/b.pak".into()]), "A/a.pak|B/b.pak");
+    }
+    #[test] fn only_the_failed_check_is_shown() {
+        let out = "RivalsSwapper_9999999_P\nok audit\n16 package(s) read\nwarn unused\nA.uasset: 2 import(s) unused\nfail game layouts\nFOV/A.uasset: stamped with its editor's engine versions\n`mods conform X` brings it\nok collision\nfine\n7 ok, 3 warn, 1 fail\nerror: 1 of 11 checks failed\n";
+        assert_eq!(failed_checks(out), ["Check failed: game layouts", "FOV/A.uasset: stamped with its editor's engine versions", "`mods conform X` brings it", "7 ok, 3 warn, 1 fail"]);
+        assert!(failed_checks("ok audit\nok imports\n").is_empty());
     }
     #[test] fn every_in_game_script_is_there() {
         assert_eq!(SCRIPTS.len(), 5); for (n, sig, t) in SCRIPTS.iter() { assert!(sig.starts_with('('), "{n}"); assert!(t.contains("Return Nothing") && t.trim_end().ends_with("EndOfScript"), "{n}"); }

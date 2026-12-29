@@ -13,7 +13,6 @@ local Offset: Int
 local Order: Int
 local Mounted: Bool
 local Num: Str
-local Fail: Str
 LocalVirtualFunction RmsLibDir(LocalVariable(Lib))
 Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] library folder: ", LocalVariable(Lib))
 InstanceVariable(LoggerRef)->LocalVirtualFunction AppendLog(LocalVariable(Line))
