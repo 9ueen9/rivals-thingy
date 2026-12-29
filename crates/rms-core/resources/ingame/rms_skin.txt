@@ -1,0 +1,150 @@
+local Pawn: Object</Script/Engine.Pawn>
+local Char: Object</Script/Marvel.MarvelBaseCharacter>
+local IsChar: Bool
+local Status: Str
+local PawnName: Str
+local Hero: Int
+local HeroText: Str
+local Has: Bool
+local Text: Str
+local TextLen: Int
+local Big: Bool
+local Entries: Array<Str>
+local Count: Int
+local Index: Int
+local More: Bool
+local Entry: Str
+local Parts: Array<Str>
+local PartCount: Int
+local Enough: Bool
+local Key: Str
+local Val: Str
+local IsHero: Bool
+local Found: Bool
+local Skin: Int
+local State: Str
+local State2: Str
+local Last: Str
+local HasLast: Bool
+local Same: Bool
+local Ok: Bool
+local HasMode: Bool
+local ModeText: Str
+local ModeNum: Int
+local FullMode: Bool
+local Comps: Array<Object</Script/Engine.ActorComponent>>
+local CompCount: Int
+local CIndex: Int
+local CMore: Bool
+local Item: Object</Script/Engine.ActorComponent>
+local Mesh: Object</Script/Engine.SkeletalMeshComponent>
+local MeshOk: Bool
+local MeshName: Str
+local Prio: Array<Int>
+local Applied: Int
+local AppliedText: Str
+local Line: Str
+local Line2: Str
+Let LocalVariable(Status) = "no player pawn"
+Let LocalVariable(Pawn) = CallMath /Script/Engine.GameplayStatics:GetPlayerPawn(Self, 0)
+Let LocalVariable(Char) = DynamicCast</Script/Marvel.MarvelBaseCharacter>(LocalVariable(Pawn))
+LetBool LocalVariable(IsChar) = CallMath /Script/Engine.KismetSystemLibrary:IsValid(LocalVariable(Char))
+Jump @done unless LocalVariable(IsChar)
+Let LocalVariable(PawnName) = CallMath /Script/Engine.KismetSystemLibrary:GetObjectName(LocalVariable(Char))
+Let LocalVariable(Hero) = LocalVariable(Char)->InstanceVariable(HeroID in /Script/Marvel.MarvelBaseCharacter)
+Let LocalVariable(HeroText) = CallMath /Script/Engine.KismetStringLibrary:Conv_IntToString(LocalVariable(Hero))
+Let LocalVariable(Status) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("hero ", LocalVariable(HeroText))
+Let LocalVariable(Status) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Status), ", no skin picked")
+LetBool LocalVariable(Has) = CallMath /Script/Marvel.MarvelFileUtil:CheckFileExist("RMS_Skins.txt")
+Jump @nopick unless LocalVariable(Has)
+Let LocalVariable(Text) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("RMS_Skins.txt")
+Let LocalVariable(TextLen) = CallMath /Script/Engine.KismetStringLibrary:Len(LocalVariable(Text))
+LetBool LocalVariable(Big) = CallMath /Script/Engine.KismetMathLibrary:GreaterEqual_IntInt(LocalVariable(TextLen), 3)
+Jump @nopick unless LocalVariable(Big)
+Let LocalVariable(Entries) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(Text), "|", True)
+Let LocalVariable(Count) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Entries))
+Let LocalVariable(Index) = 0
+LetBool LocalVariable(Found) = False
+@scan:
+LetBool LocalVariable(More) = CallMath /Script/Engine.KismetMathLibrary:Less_IntInt(LocalVariable(Index), LocalVariable(Count))
+Jump @scanned unless LocalVariable(More)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Entries), LocalVariable(Index), LocalVariable(Entry))
+Let LocalVariable(Parts) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(Entry), "=", True)
+Let LocalVariable(PartCount) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Parts))
+LetBool LocalVariable(Enough) = CallMath /Script/Engine.KismetMathLibrary:GreaterEqual_IntInt(LocalVariable(PartCount), 2)
+Jump @scannext unless LocalVariable(Enough)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 0, LocalVariable(Key))
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 1, LocalVariable(Val))
+LetBool LocalVariable(IsHero) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Key), LocalVariable(HeroText))
+Jump @scannext unless LocalVariable(IsHero)
+LetBool LocalVariable(Found) = True
+Let LocalVariable(Skin) = CallMath /Script/Engine.KismetStringLibrary:Conv_StringToInt(LocalVariable(Val))
+@scannext:
+Let LocalVariable(Index) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(Index), 1)
+Jump @scan
+@scanned:
+Jump @nopick unless LocalVariable(Found)
+Let LocalVariable(State) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(PawnName), "|")
+Let LocalVariable(State) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(State), LocalVariable(Entry))
+LetBool LocalVariable(HasLast) = CallMath /Script/Marvel.MarvelFileUtil:CheckFileExist("RMS_SkinLast.txt")
+Jump @apply unless LocalVariable(HasLast)
+Let LocalVariable(Last) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("RMS_SkinLast.txt")
+LetBool LocalVariable(Same) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Last), LocalVariable(State))
+Jump @apply unless LocalVariable(Same)
+Let LocalVariable(Status) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("hero ", LocalVariable(HeroText))
+Let LocalVariable(Status) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Status), ", skin ")
+Let LocalVariable(Status) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Status), LocalVariable(Val))
+Let LocalVariable(Status) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Status), " already applied")
+Jump @done
+@apply:
+LetBool LocalVariable(Ok) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile("RMS_SkinLast.txt", LocalVariable(State), True)
+LetBool LocalVariable(FullMode) = True
+LetBool LocalVariable(HasMode) = CallMath /Script/Marvel.MarvelFileUtil:CheckFileExist("RMS_SkinMode.txt")
+Jump @modeset unless LocalVariable(HasMode)
+Let LocalVariable(ModeText) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("RMS_SkinMode.txt")
+Let LocalVariable(ModeNum) = CallMath /Script/Engine.KismetStringLibrary:Conv_StringToInt(LocalVariable(ModeText))
+LetBool LocalVariable(FullMode) = CallMath /Script/Engine.KismetMathLibrary:Less_IntInt(LocalVariable(ModeNum), 1)
+@modeset:
+Jump @meshes unless LocalVariable(FullMode)
+Let LocalVariable(Char)->InstanceVariable(SkinID in /Script/Marvel.MarvelBaseCharacter) = LocalVariable(Skin)
+@meshes:
+Let LocalVariable(Comps) = LocalVariable(Char)->FinalFunction /Script/Engine.Actor:K2_GetComponentsByClass(ObjectConst(/Script/CoreUObject.Class'/Script/Engine.SkeletalMeshComponent'))
+Let LocalVariable(CompCount) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Comps))
+Let LocalVariable(CIndex) = 0
+Let LocalVariable(Applied) = 0
+@meshloop:
+LetBool LocalVariable(CMore) = CallMath /Script/Engine.KismetMathLibrary:Less_IntInt(LocalVariable(CIndex), LocalVariable(CompCount))
+Jump @meshdone unless LocalVariable(CMore)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Comps), LocalVariable(CIndex), LocalVariable(Item))
+Let LocalVariable(Mesh) = DynamicCast</Script/Engine.SkeletalMeshComponent>(LocalVariable(Item))
+LetBool LocalVariable(MeshOk) = CallMath /Script/Engine.KismetSystemLibrary:IsValid(LocalVariable(Mesh))
+Jump @meshnext unless LocalVariable(MeshOk)
+LocalVariable(Mesh)->FinalFunction /Script/Engine.SkeletalMeshComponent:MarvelSetMeshSkinID(LocalVariable(Skin))
+Let LocalVariable(Prio) = CallMath /Script/Marvel.SkinTableFuncLibrary:GetHeroSkinIDPriorityArray(LocalVariable(Hero), LocalVariable(Skin))
+LocalVariable(Mesh)->FinalFunction /Script/Engine.SkeletalMeshComponent:MarvelSetSkinIDPriorityArray(LocalVariable(Prio))
+Let LocalVariable(Applied) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(Applied), 1)
+Let LocalVariable(MeshName) = CallMath /Script/Engine.KismetSystemLibrary:GetObjectName(LocalVariable(Mesh))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] skin mesh ", LocalVariable(MeshName))
+InstanceVariable(LoggerRef)->LocalVirtualFunction AppendLog(LocalVariable(Line))
+@meshnext:
+Let LocalVariable(CIndex) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(CIndex), 1)
+Jump @meshloop
+@meshdone:
+Let LocalVariable(AppliedText) = CallMath /Script/Engine.KismetStringLibrary:Conv_IntToString(LocalVariable(Applied))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] skin ", LocalVariable(HeroText))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Line), "=")
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Line), LocalVariable(Val))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Line), " on ")
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Line), LocalVariable(PawnName))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Line), ": ")
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Line), LocalVariable(AppliedText))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Line), " mesh(es)")
+InstanceVariable(LoggerRef)->LocalVirtualFunction AppendLog(LocalVariable(Line))
+Let LocalVariable(Status) = LocalVariable(Line)
+Jump @done
+@nopick:
+LetBool LocalVariable(Ok) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile("RMS_SkinLast.txt", "-", True)
+@done:
+LetBool LocalVariable(Ok) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile("RMS_SkinStatus.txt", LocalVariable(Status), True)
+Return Nothing
+EndOfScript
