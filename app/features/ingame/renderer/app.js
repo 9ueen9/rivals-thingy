@@ -4,7 +4,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MIN = 200, MAX = 16384;
-const S = { st: null, busy: false, log: [], gl: null, res: null, ratioInit: false, last: 'x', save: true, sent: '' };
+const S = { st: null, busy: false, log: [], gl: null, res: null, ratioInit: false, last: 'x', save: true, sent: '', q: '' };
 const CLOSE = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
 function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
@@ -75,6 +75,19 @@ function linkCard(st) {
     ${g && !g.lines.length ? '<div class="d">No lines from the mod in the log yet.</div>' : lines}
   </div></section>`;
 }
+function skinsCard(st) {
+  const K = st.skins || {}, hs = K.heroes || [], picks = K.picks || {}, d = st.data || {};
+  if (!hs.length) return '<section class="ucard"><h2>Live skins</h2><div class="empty">No skin list found yet. Open Settings and update the hero names, then come back.</div></section>';
+  const q = S.q.trim().toLowerCase(), shown = hs.filter(h => !q || h.name.toLowerCase().includes(q) || h.id.includes(q)), n = Object.keys(picks).length;
+  const age = K.statusAge == null ? '' : K.statusAge < 120 ? `${K.statusAge} s ago` : K.statusAge < 7200 ? `${Math.round(K.statusAge / 60)} min ago` : `${Math.round(K.statusAge / 3600)} h ago`;
+  const rep = K.status ? `<div class="d mono">Game says: ${esc(K.status)}${age ? ` (${age})` : ''}</div>` : d.found ? '<div class="d">The game has not reported any skin yet. Rebuild the mod, restart the game and log in.</div>' : '';
+  const rows = shown.map(h => { const cur = picks[h.id] || '';
+    return `<div class="mrow"><span class="nm" title="${esc(h.id)}">${esc(h.name)}</span><select class="input" data-skin="${esc(h.id)}"><option value="" ${cur ? '' : 'selected'}>The skin you have equipped</option>${h.skins.map(s => `<option value="${esc(s.id)}" ${s.id === cur ? 'selected' : ''}>${esc(s.name || 'Skin')} (${esc(s.id)})</option>`).join('')}</select></div>`; }).join('');
+  return `<section class="ucard"><h2>Live skins <span class="hint">every skin, changed in the running game, kept for the next start</span></h2><div class="build">
+    <div class="frow"><input class="input" id="lf" type="search" placeholder="Find a hero" value="${esc(S.q)}" aria-label="Find a hero"><label class="instant"><span>Also change the character's skin (sounds)</span><button class="utog ${K.meshOnly ? '' : 'on'}" data-skinmode role="switch" aria-checked="${!K.meshOnly}"></button></label></div>
+    <div class="d">Pick a skin for a hero and play that hero: the skin changes within a second of spawning. ${n ? `${plural(n, 'hero')} picked.` : ''} Going back to your equipped skin takes effect at the next spawn.</div>${rep}
+  </div>${rows || '<div class="empty">No hero matches.</div>'}</section>`;
+}
 function swapsCard(st) {
   const L = st.lib || {}, hs = L.heroes || [], rs = L.rows || [];
   const label = r => `${r.skin}${r.target ? ' replaces ' + r.target : ' (default skin)'}${r.present ? '' : ' - files missing'}`;
@@ -106,8 +119,8 @@ function render() {
   if (!st) { $('#cards').innerHTML = ''; return; }
   if (st.error) { $('#cards').innerHTML = `<div class="banner">${esc(st.error)}</div>`; return; }
   if (!st.gameFound) { $('#cards').innerHTML = '<div class="banner">Set the Marvel Rivals folder in Settings first.</div>'; return; }
-  const a = document.activeElement, keep = a && a.id && /^(rx|ry|aw|ah)$/.test(a.id) ? [a.id, a.selectionStart] : null;
-  $('#cards').innerHTML = modCard(st) + linkCard(st) + swapsCard(st) + addCard(st) + resCard(st);
+  const a = document.activeElement, keep = a && a.id && /^(rx|ry|aw|ah|lf)$/.test(a.id) ? [a.id, a.selectionStart] : null;
+  $('#cards').innerHTML = modCard(st) + linkCard(st) + skinsCard(st) + swapsCard(st) + addCard(st) + resCard(st);
   page.scrollTop = top; for (const id of ['blog', 'glog']) { const bl = $('#' + id); if (bl) bl.scrollTop = bl.scrollHeight; }
   if (keep) { const el = $('#' + keep[0]); if (el) { el.focus(); try { el.setSelectionRange(keep[1], keep[1]); } catch {} } }
 }
@@ -135,6 +148,7 @@ document.addEventListener('click', async ev => {
   if (t.closest('[data-addall]')) return take(api.libAdd(((S.st.lib || {}).cand || []).map(c => c.name)), r => { if (r && r.skipped && r.skipped.length) toast(r.skipped.join('\n'), 6000); });
   if ((el = t.closest('[data-rm]'))) return take(api.libRemove(el.dataset.rm));
   if (t.closest('[data-sync]')) return take(api.libSync(), r => toast(`Updated ${plural(r.synced || 0, 'swap')}`));
+  if (t.closest('[data-skinmode]')) return take(api.skinMode(!((S.st.skins || {}).meshOnly)));
   if (t.closest('[data-rsave]')) { S.save = !S.save; return render(); }
   if (t.closest('[data-rlock]')) { const r = R(); r.ratio = r.ratio.on ? { ...r.ratio, on: false } : { on: true, w: shownRatio()[0], h: shownRatio()[1] }; saveRatio(); return render(); }
   if ((el = t.closest('[data-preset]'))) { const [x, y] = el.dataset.preset.split('x').map(Number); const r = R(); r.x = x; r.y = y; if (r.ratio.on) { [r.ratio.w, r.ratio.h] = ratioOf(x, y); saveRatio(); } return render(); }
@@ -152,12 +166,13 @@ document.addEventListener('change', ev => {
   const el = ev.target; if (!el) return;
   if (el.id === 'spps' || el.id === 'sfov') return take(api.setSources({ [el.id === 'spps' ? 'pps' : 'fov']: el.value }));
   if (el.dataset && el.dataset.pick !== undefined) return take(api.pick(el.dataset.pick, el.value), r => toast(!r.saved && el.value ? 'Saved. Connect the game (Connection) for it to take effect.' : r.live ? 'Sent to the running game' : el.value ? 'Saved, applies at the next login' : 'Back to the game\'s own skin at the next login'));
+  if (el.dataset && el.dataset.skin !== undefined) return take(api.skin(el.dataset.skin, el.value), r => toast(!r.saved ? 'Saved. Connect the game (Connection) for it to take effect.' : r.live ? 'Sent. It changes within a second.' : 'Saved. It applies when the game runs with the mod.'));
   if (el.id === 'rmode') { R().mode = Number(el.value); return; }
   if (el.id === 'aw' || el.id === 'ah') { const v = Math.round(Number(el.value)); if (!(v >= 1 && v <= 999)) return render(); R().ratio[el.id === 'aw' ? 'w' : 'h'] = clamp(v, 1, 999); saveRatio(); Object.assign(R(), withLock(driver())); return render(); }
   if (el.id === 'rx' || el.id === 'ry') { const v = Math.round(Number(el.value)); if (!(v >= MIN && v <= MAX)) return render(); Object.assign(R(), withLock({ [el.id === 'rx' ? 'x' : 'y']: v })); return render(); }
 });
 document.addEventListener('input', ev => {      // typing: the other side follows while you type
-  const el = ev.target; if (!el || !R() || !R().ratio.on || (el.id !== 'rx' && el.id !== 'ry')) return;
+  const el = ev.target; if (el && el.id === 'lf') { S.q = el.value; return render(); } if (!el || !R() || !R().ratio.on || (el.id !== 'rx' && el.id !== 'ry')) return;
   const v = Math.round(Number(el.value)); if (!(v >= MIN && v <= MAX)) return; const k = el.id === 'rx' ? 'x' : 'y', o = k === 'x' ? 'y' : 'x', p = withLock({ [k]: v }); R()[k] = p[k]; R()[o] = p[o]; const other = $('#' + (o === 'x' ? 'rx' : 'ry')); if (other) other.value = p[o];
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target && ev.target.tagName === 'INPUT') ev.target.blur(); });

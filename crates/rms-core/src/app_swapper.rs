@@ -60,7 +60,7 @@ fn bundled_ids(app: &App) -> PathBuf { app.engine_dir().join("hero_id.txt") }
 fn ids_file(app: &App) -> PathBuf { data_dir(app).join("MarvelRivalsCharacterIDs.md") }
 fn ids_meta(app: &App) -> PathBuf { data_dir(app).join("ids-meta.json") }
 /// (path, kind, at)
-fn active_ids(app: &App) -> (String, &'static str, Option<i64>) {
+pub(crate) fn active_ids(app: &App) -> (String, &'static str, Option<i64>) {
     let s = app.load_settings(); let custom = sget(&s, "ids"); let b = bundled_ids(app);
     if !custom.is_empty() && Path::new(&custom) != b.as_path() && Path::new(&custom).exists() { return (custom, "custom", None); }
     if ids_file(app).exists() { return (ids_file(app).to_string_lossy().to_string(), "online", Some(app.read_json(&ids_meta(app)).get("at").and_then(|x| x.int()).unwrap_or(0))); }
