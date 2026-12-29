@@ -139,9 +139,45 @@ function render() {
   // keep the scroll position and the focused field while the cards are redrawn
   const page = $('#page'), top = page.scrollTop, a = document.activeElement, fid = a && a.id && a.tagName === 'INPUT' ? a.id : '', pos = fid && a.type !== 'range' ? a.selectionStart : null;
   const more = GROUPS.map(g => { const list = (st.opts || []).filter(o => o.group === g); return list.length ? `<section class="ucard"><h2>${g === 'Quality' ? 'Quality levels' : g}</h2>${list.map(optRow).join('')}</section>` : ''; }).join('');
-  $('#cards').innerHTML = file + res + win + pre + more; page.scrollTop = top;
+  $('#cards').innerHTML = file + res + modCard() + win + pre + more; page.scrollTop = top;
   if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); if (pos != null && el.type !== 'number') try { el.setSelectionRange(pos, pos); } catch {} } }
 }
+
+// ------------------------------------------------------------------ the in-game list mod (its own size boxes, so Instant save never touches the ini from here)
+S.mi = { x: 1440, y: 1080, w: 4, h: 3 };
+const gm = () => S.gm || (S.gm = { sizes: [], fps: false, max: 1000, ...((S.st && S.st.gameMod) || {}) });
+const mbox = (k, label) => `<input class="input mono" id="m${k}" type="number" min="1" value="${S.mi[k]}" aria-label="${label}" style="width:76px">`;
+function modCard() {
+  const m = gm();
+  return `<section class="ucard"><h2>In-game list (mod)</h2>
+    <div class="urow"><div class="ctl">${mbox('x', 'Width')} × ${mbox('y', 'Height')}<span class="muted">ratio</span>${mbox('w', 'Ratio width')} : ${mbox('h', 'Ratio height')}</div><button class="btn" data-madd>Add</button></div>
+    ${m.sizes.map((s, i) => { const [x, y] = s.split('x').map(Number); return `<div class="urow"><div class="t">${fmt(x, y)} <span class="muted">${aspect(x, y)}</span></div><button class="btn" data-mdel="${i}">Remove</button></div>`; }).join('')}
+    <div class="urow"><div class="t">Raise the Custom FPS Cap</div><div class="ctl"><input class="input mono" id="mmax" type="number" min="241" max="1000" value="${m.max}" aria-label="FPS maximum" style="width:76px"><button class="utog ${m.fps ? 'on' : ''}" data-mfps role="switch" aria-checked="${m.fps}" aria-label="Raise the FPS cap"></button></div></div>
+    <div class="urow"><div class="d">Builds FPSCap_9999999_P. Close the game first.</div><button class="btn primary" data-mbuild ${S.busy ? 'disabled' : ''}>${S.busy ? 'Working…' : 'Build mod'}</button></div></section>`;
+}
+async function saveMod(build) {
+  if (S.busy) return; S.busy = build; render();
+  try { S.st = await api.gameMod({ ...gm(), build }); if (build) toast('Mod built. Start the game to see it.', 5200); } catch (e) { fail(e); }
+  S.busy = false; render();
+}
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-mdel],[data-madd],[data-mfps],[data-mbuild]'); if (!t || S.busy) return;
+  const m = gm(), { x, y } = S.mi, d = t.dataset;
+  if (d.mdel !== undefined) m.sizes.splice(Number(d.mdel), 1);
+  if (d.madd !== undefined) {
+    if (!Number.isInteger(x) || !Number.isInteger(y) || x < 800 || y < 600 || x > MAX || y > MAX) return toast('Use whole numbers, at least 800 × 600');
+    if (!m.sizes.includes(`${x}x${y}`)) m.sizes.push(`${x}x${y}`);
+  }
+  if (d.mfps !== undefined) m.fps = !m.fps;
+  saveMod(d.mbuild !== undefined);
+});
+document.addEventListener('input', ev => {      // the same maths as the ratio lock: the other side follows
+  const id = ev.target.id; if (!['mx', 'my', 'mw', 'mh'].includes(id)) return;
+  const c = S.mi; c[id[1]] = Number(ev.target.value);
+  const k = id === 'my' ? 'x' : 'y', v = Math.round(k === 'x' ? c.y * c.w / c.h : c.x * c.h / c.w);
+  if (v > 0 && Number.isFinite(v)) { c[k] = v; $('#m' + k).value = v; }
+});
+document.addEventListener('change', ev => { if (ev.target.id === 'mmax') { gm().max = clamp(Math.round(Number(ev.target.value)) || 1000, 241, 1000); saveMod(false); } });
 
 // ------------------------------------------------------------------ events
 document.addEventListener('click', async ev => {
