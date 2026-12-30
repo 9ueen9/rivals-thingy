@@ -192,6 +192,23 @@ fn state(app: &App) -> Result<V, String> {
 
 // ------------------------------------------------------------------ build / remove
 fn tmp_dir(app: &App) -> PathBuf { app.user_dir().join("MRSwapperData").join("ingame-tmp") }
+const WATCHER: &str = "/Game/FOV/WBP_FOVMatchWatcher";
+/// the CVar lock plus the heartbeat, for the match widget
+fn match_lock_script() -> String {
+    let beat = "Let LocalVariable(Time) = CallMath /Script/Engine.KismetSystemLibrary:GetGameTimeInSeconds(Self)\nLet LocalVariable(TimeText) = CallMath /Script/Engine.KismetStringLibrary:Conv_DoubleToString(LocalVariable(Time))\nLetBool LocalVariable(Ok) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile(\"RMS_Alive.txt\", LocalVariable(TimeText), True)\n";
+    let lock = include_str!("../resources/ingame/rms_cvarlock.txt").replace("\r\n", "\n");
+    format!("local Time: Double\nlocal TimeText: Str\n{}", lock.replacen("LetBool LocalVariable(Has) =", &format!("{beat}LetBool LocalVariable(Has) ="), 1))
+}
+/// the mod loader's timers stop when a match loads; the FOV changer's match widget runs through it, so it holds the CVars there
+fn match_lock(cli: &Cli, dir: &Path) -> Result<(), String> {
+    let f = dir.join("RmsMatchLock.txt"); fs::write(&f, match_lock_script()).map_err(|e| e.to_string())?;
+    run(cli, &["asset", "assemble-script", WATCHER, "--new-function", "RmsMatchLock", "--signature", "()", "--text-file", &f.to_string_lossy(), "--into", MOD, "--allow-unchecked"])?;
+    let old = run(cli, &["asset", "script", WATCHER, "--export", "Construct", "--as-text", "--from", MOD])?;
+    let timer = "local MatchHandle: Struct</Script/Engine.TimerHandle>\nLet LocalVariable(MatchHandle) = CallMath /Script/Engine.KismetSystemLibrary:K2_SetTimer(Self, \"RmsMatchLock\", 0.5f, True, 0.0f, 0.0f)\n";
+    let f = dir.join("WatcherConstruct.txt"); fs::write(&f, format!("{timer}{}", old.replace("\r\n", "\n"))).map_err(|e| e.to_string())?;
+    run(cli, &["asset", "assemble-script", WATCHER, "--export", "Construct", "--text-file", &f.to_string_lossy(), "--into", MOD, "--allow-unchecked"])?;
+    Ok(())
+}
 fn run(cli: &Cli, args: &[&str]) -> Result<String, String> { let r = cli.run(args, false); if r.error.is_empty() { Ok(r.out) } else { Err(r.error) } }
 fn build(app: &App) -> Result<V, String> { app.acquire(F, "build")?; app.clear_cancel(F); let r = build_inner(app); app.release(F); r }
 fn build_inner(app: &App) -> Result<V, String> {
@@ -217,6 +234,8 @@ fn build_inner(app: &App) -> Result<V, String> {
         let text = run(&cli, &["asset", "script", ASSET, "--export", "MountMods", "--as-text", "--from", MOD]).map_err(|e| format!("Reading MountMods: {e}"))?;
         let f = dir.join("MountMods.txt"); fs::write(&f, patch_mountmods(&text)?).map_err(|e| e.to_string())?;
         run(&cli, &["asset", "assemble-script", ASSET, "--export", "MountMods", "--text-file", &f.to_string_lossy(), "--into", MOD, "--allow-unchecked"]).map_err(|e| format!("MountMods: {e}"))?; log(app, "MountMods starts the swapper after pps has loaded the mods", "ok");
+        if fov.is_empty() { log(app, "No FOV changer: CVars are only held in the lobby", "warn"); }
+        else { match match_lock(&cli, &dir) { Ok(()) => log(app, "CVars are held in matches too", "ok"), Err(e) => log(app, &format!("CVars will not be held in matches: {e}"), "warn") } }
         Ok(())
     })();
     if let Err(e) = result {
