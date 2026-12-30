@@ -1,6 +1,8 @@
 local Handle: Struct</Script/Engine.TimerHandle>
+local LockHandle: Struct</Script/Engine.TimerHandle>
 InstanceVariable(LoggerRef)->LocalVirtualFunction AppendLog("[RMS] start")
 LocalVirtualFunction RmsApply()
 Let LocalVariable(Handle) = CallMath /Script/Engine.KismetSystemLibrary:K2_SetTimer(Self, "RmsPoll", 1.0f, True, 0.0f, 0.0f)
+Let LocalVariable(LockHandle) = CallMath /Script/Engine.KismetSystemLibrary:K2_SetTimer(Self, "RmsCvarLock", 0.5f, True, 0.0f, 0.0f)
 Return Nothing
 EndOfScript

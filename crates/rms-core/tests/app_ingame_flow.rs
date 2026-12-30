@@ -57,13 +57,14 @@ fn ingame_flow() {
     assert!(store.join("pps_9999999_P/.disabled").exists() && store.join("FOVv2_9999999_P/.disabled").exists() && !store.join("Other_9999999_P/.disabled").exists());
     let c = calls(&base); let at = |needle: &str| c.iter().position(|l| l.contains(needle)).unwrap_or_else(|| panic!("no call with {needle}: {c:?}"));
     assert!(at("copy pps_9999999_P --to RivalsSwapper_9999999_P --overwrite") < at("copy FOVv2_9999999_P --into RivalsSwapper_9999999_P") && at("copy FOVv2_9999999_P") < at("disable pps_9999999_P") && at("disable FOVv2_9999999_P") < at("--new-function RmsLibDir"), "{c:?}");
-    let order: Vec<usize> = ["RmsLibDir", "RmsApply", "RmsSetRes", "RmsCvar", "RmsPoll", "RmsStart"].iter().map(|f| at(&format!("--new-function {f} "))).collect(); assert!(order.windows(2).all(|w| w[0] < w[1]), "a function is written after the ones it calls");
-    assert!(at("asset script /Game/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader --export MountMods --as-text --from RivalsSwapper_9999999_P") > order[5] && at("--export MountMods --text-file") > at("--as-text"), "MountMods is read and rewritten last");
+    let order: Vec<usize> = ["RmsLibDir", "RmsApply", "RmsSetRes", "RmsCvar", "RmsCvarLock", "RmsPoll", "RmsStart"].iter().map(|f| at(&format!("--new-function {f} "))).collect(); assert!(order.windows(2).all(|w| w[0] < w[1]), "a function is written after the ones it calls");
+    assert!(at("asset script /Game/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader --export MountMods --as-text --from RivalsSwapper_9999999_P") > order[6] && at("--export MountMods --text-file") > at("--as-text"), "MountMods is read and rewritten last");
     assert!(c.iter().filter(|l| l.contains("assemble-script")).all(|l| l.contains("--allow-unchecked") && l.contains("--into RivalsSwapper_9999999_P") && l.contains("/Game/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader")));
     assert!(c.iter().any(|l| l.contains("--signature () -> Dir: Str")) && c.iter().any(|l| l.contains("--signature (W: Int, H: Int, Mode: Int)")));
     let mm = fs::read_to_string(b.join(".scripts/MountMods.txt")).unwrap(); let ls: Vec<&str> = mm.lines().collect(); let i = ls.iter().position(|l| *l == "LocalVirtualFunction RmsStart()").expect("the hook is in MountMods"); assert!(ls[i + 1].starts_with("CallMulticastDelegate"), "{ls:?}");
     assert!(!mm.contains('\r'), "no carriage returns in what the tool reads");
     assert!(fs::read_to_string(b.join(".scripts/RmsPoll.txt")).unwrap().contains("RMS_Cmd.txt"));
+    assert!(fs::read_to_string(b.join(".scripts/RmsCvarLock.txt")).unwrap().contains("RMS_Cvars.txt"));
     let s = call("ig:state", "[]"); assert!(bs(&s, "exists") && s.get("built").and_then(|x| x.get("disabled")).map(|d| d.arr().len()) == Some(2));
     assert!(events.lock().unwrap().iter().any(|e| e.0 == "task:event:ingame" && st(&e.1, "line") == "Installed RivalsSwapper_9999999_P in the game's ~mods folder"));
 

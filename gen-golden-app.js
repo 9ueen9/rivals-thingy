@@ -12,8 +12,8 @@ const C = require(path.join(R, 'app/core.js'));
 // the page logic of main.js, taken from its source text
 const msrc = fs.readFileSync(path.join(APP, 'main.js'), 'utf8');
 // the Display and In-game pages exist only in the Rust app (the Electron app is no longer developed): they sit after Hitmarker in the list
-const pagesSrc = /const PAGES = \[[\s\S]*?\];/.exec(msrc)[0].replace("{ id: 'hitmarker', label: 'Hitmarker' },", "{ id: 'hitmarker', label: 'Hitmarker' }, { id: 'display', label: 'Display' }, { id: 'ingame', label: 'In-game' },");
-if (!pagesSrc.includes("id: 'display'") || !pagesSrc.includes("id: 'ingame'")) throw new Error('the page list in main.js changed: add the Display and In-game pages to it here');
+const pagesSrc = /const PAGES = \[[\s\S]*?\];/.exec(msrc)[0].replace("{ id: 'hitmarker', label: 'Hitmarker' },", "{ id: 'hitmarker', label: 'Hitmarker' }, { id: 'display', label: 'Display' }, { id: 'ingame', label: 'In-game' }, { id: 'fmenu', label: 'F8 menu' },");
+if (!pagesSrc.includes("id: 'display'") || !pagesSrc.includes("id: 'ingame'") || !pagesSrc.includes("id: 'fmenu'")) throw new Error('the page list in main.js changed: add the Display, In-game and F8 menu pages to it here');
 const logicSrc = msrc.slice(msrc.indexOf('const pageOff'), msrc.indexOf('function ensureView'));
 const L = new Function('C', pagesSrc + '\n' + logicSrc + '\nreturn { pageOff, pageOn, ordered, PAGES };')(C);
 const sub = s => s.split('$R').join(R);
