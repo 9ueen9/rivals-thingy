@@ -1,0 +1,8 @@
+local Typed: Text
+local Text: Str
+local Ok: Bool
+Let LocalVariable(Typed) = InstanceVariable(HeroIdInput)->FinalFunction /Script/UMG.EditableText:GetText()
+Let LocalVariable(Text) = CallMath /Script/Engine.KismetTextLibrary:Conv_TextToString(LocalVariable(Typed))
+LetBool LocalVariable(Ok) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile("RMS_Lock.txt", LocalVariable(Text), True)
+Return Nothing
+EndOfScript

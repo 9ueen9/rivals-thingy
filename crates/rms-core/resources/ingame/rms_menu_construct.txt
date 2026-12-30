@@ -1,0 +1,7 @@
+local Text: Str
+local Shown: Text
+Let LocalVariable(Text) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("RMS_Lock.txt")
+Let LocalVariable(Shown) = CallMath /Script/Engine.KismetTextLibrary:Conv_StringToText(LocalVariable(Text))
+InstanceVariable(HeroIdInput)->FinalFunction /Script/UMG.EditableText:SetText(LocalVariable(Shown))
+Return Nothing
+EndOfScript

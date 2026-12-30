@@ -1,0 +1,13 @@
+local Found: Array<Object</Script/UMG.UserWidget>>
+local Count: Int
+local Missing: Bool
+local Menu: Object</Script/UMG.UserWidget>
+CallMath /Script/UMG.WidgetBlueprintLibrary:GetAllWidgetsOfClass(Self, LocalVariable(Found), ObjectConst(/Game/Marvel/UI/Blueprints/Audio/Debug/WBP_DebugAudioAbility.WBP_DebugAudioAbility_C), True)
+Let LocalVariable(Count) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Found))
+LetBool LocalVariable(Missing) = CallMath /Script/Engine.KismetMathLibrary:EqualEqual_IntInt(LocalVariable(Count), 0)
+Jump @done unless LocalVariable(Missing)
+Let LocalVariable(Menu) = CallMath /Script/UMG.WidgetBlueprintLibrary:Create(Self, ObjectConst(/Game/Marvel/UI/Blueprints/Audio/Debug/WBP_DebugAudioAbility.WBP_DebugAudioAbility_C), NoObject)
+LocalVariable(Menu)->FinalFunction /Script/UMG.UserWidget:AddToViewport(100)
+@done:
+Return Nothing
+EndOfScript

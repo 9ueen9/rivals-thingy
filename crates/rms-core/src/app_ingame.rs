@@ -1,7 +1,6 @@
 //! In-game Swapper page (channels "ig:*"): builds ONE mod out of pps (the mod loader), FOVv2 and our own in-game logic, keeps a library of skin swaps the mod
 //! mounts at login (one pick per hero), and talks to the running game through two small text files: `RMS_Cmd.txt` (the app writes, the game reads once a second
-//! and answers a live change of resolution or swap) and `RMS_Alive.txt` (the game writes, the app shows "running in game"). The held CVars of the F8 menu page (app_menu.rs) use
-//! `RMS_Cvars.txt` / `RMS_CvarState.txt` the same way, read by the `RmsCvarLock` script every half second.
+//! and answers a live change of resolution or swap) and `RMS_Alive.txt` (the game writes, the app shows "running in game").
 //! The in-game functions are Blueprint script written with rivals-cli's `asset assemble-script` into pps's own `SIG_ModLoader` (resources/ingame/*.txt).
 use crate::cli::Cli;
 use crate::conflicts::base_name;
@@ -24,13 +23,13 @@ const SCRIPTS: [(&str, &str, &str); 7] = [
     ("RmsApply", "()", include_str!("../resources/ingame/rms_apply.txt")),
     ("RmsSetRes", "(W: Int, H: Int, Mode: Int)", include_str!("../resources/ingame/rms_setres.txt")),
     ("RmsCvar", "(Cmd: Str)", include_str!("../resources/ingame/rms_cvar.txt")),
-    ("RmsCvarLock", "()", include_str!("../resources/ingame/rms_cvarlock.txt")),
+    ("RmsLock", "()", include_str!("../resources/ingame/rms_lock.txt")),
     ("RmsPoll", "()", include_str!("../resources/ingame/rms_poll.txt")),
     ("RmsStart", "()", include_str!("../resources/ingame/rms_start.txt")),
 ];
 const MARKERS: [&str; 4] = ["RMS_Alive.txt", "RMS_Probe.txt", "RMS_Cmd.txt", "Sigeon_NativeKeys.txt"];
 
-pub(crate) fn sget(s: &V, k: &str) -> String { s.get(k).and_then(|x| x.str()).unwrap_or("").to_string() }
+fn sget(s: &V, k: &str) -> String { s.get(k).and_then(|x| x.str()).unwrap_or("").to_string() }
 fn log(app: &App, line: &str, level: &str) { app.task_emit(F, App::event_v(&Event::Log { line: line.to_string(), level: level.to_string() })); }
 fn now_ms() -> i64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0) }
 fn strs_of(v: Option<&V>) -> Vec<String> { v.map(|a| a.arr().iter().filter_map(|x| x.str().map(String::from)).collect()).unwrap_or_default() }
@@ -80,7 +79,7 @@ pub fn merge_cmd(existing: &str, add: &str) -> String { let e = existing.trim();
 fn local_saved() -> Option<PathBuf> { std::env::var_os("LOCALAPPDATA").filter(|l| !l.is_empty()).map(|l| PathBuf::from(l).join("Marvel").join("Saved")) }
 /// where the library of swaps lives: the game's Saved folder, which the game does not read paks from by itself
 fn lib_root(app: &App) -> PathBuf { let o = sget(&app.load_settings(), "igLib"); if !o.is_empty() { PathBuf::from(o) } else { local_saved().map(|s| s.join("RmsLib")).unwrap_or_default() } }
-pub(crate) fn data_dir(app: &App) -> Option<PathBuf> { let d = sget(&app.load_settings(), "igData"); if d.is_empty() { None } else { let p = PathBuf::from(d); if p.is_dir() { Some(p) } else { None } } }
+fn data_dir(app: &App) -> Option<PathBuf> { let d = sget(&app.load_settings(), "igData"); if d.is_empty() { None } else { let p = PathBuf::from(d); if p.is_dir() { Some(p) } else { None } } }
 fn search_roots(app: &App) -> Vec<PathBuf> {
     let s = app.load_settings(); let own = strs_of(s.get("igSearch")); if !own.is_empty() { return own.into_iter().map(PathBuf::from).collect(); }
     let mut v: Vec<PathBuf> = vec![]; if let Some(l) = local_saved() { v.push(l); }
@@ -95,7 +94,7 @@ fn find_marker(root: &Path, depth: usize, names: &[&str]) -> Option<PathBuf> {
 fn find_data(app: &App) -> Option<PathBuf> {
     for names in [&MARKERS[..3], &MARKERS[3..]] { for r in search_roots(app) { if let Some(d) = find_marker(&r, 3, names) { return Some(d); } } } None
 }
-pub(crate) fn age_secs(p: &Path) -> Option<i64> { fs::metadata(p).ok()?.modified().ok().and_then(|m| std::time::SystemTime::now().duration_since(m).ok()).map(|d| d.as_secs() as i64) }
+fn age_secs(p: &Path) -> Option<i64> { fs::metadata(p).ok()?.modified().ok().and_then(|m| std::time::SystemTime::now().duration_since(m).ok()).map(|d| d.as_secs() as i64) }
 fn mods_dir_of(app: &App) -> PathBuf { PathBuf::from(sget(&app.env(), "modsDir")) }
 
 // ------------------------------------------------------------------ what rivals-cli says about the installed mods
@@ -162,8 +161,16 @@ fn write_picks(app: &App) -> Result<bool, String> {
     fs::write(d.join("RMS_Picks.txt"), picks_text(&rel)).map_err(|e| format!("Could not write RMS_Picks.txt: {e}"))?; Ok(true)
 }
 /// queue a command for the running game: (written, the game answered within the last seconds)
-pub(crate) fn queue(app: &App, cmd: &str) -> Result<(bool, bool), String> {
+fn lock_merge(old: &str, add: &[&str]) -> String {
+    let key = |c: &str| c.split_whitespace().next().unwrap_or("").to_ascii_lowercase();
+    let mut out: Vec<&str> = old.split(';').map(str::trim).filter(|c| !c.is_empty() && !add.iter().any(|a| key(a) == key(c))).collect();
+    out.extend(add); out.join(";")
+}
+fn queue(app: &App, cmd: &str) -> Result<(bool, bool), String> {
     let Some(d) = data_dir(app) else { return Ok((false, false)) }; let f = d.join("RMS_Cmd.txt");
+    // CVars also go into the lock file, which the game re-applies every second and after a restart
+    let locks: Vec<&str> = cmd.split(';').filter_map(|c| c.strip_prefix("cvar,")).collect();
+    if !locks.is_empty() { let l = d.join("RMS_Lock.txt"); fs::write(&l, lock_merge(&fs::read_to_string(&l).unwrap_or_default(), &locks)).map_err(|e| format!("Could not write RMS_Lock.txt: {e}"))?; }
     let old = fs::read_to_string(&f).unwrap_or_default(); fs::write(&f, merge_cmd(&old, cmd)).map_err(|e| format!("Could not write RMS_Cmd.txt: {e}"))?;
     Ok((true, age_secs(&d.join("RMS_Alive.txt")).map_or(false, |a| a <= 6)))
 }
@@ -187,7 +194,7 @@ fn state(app: &App) -> Result<V, String> {
     let res = V::obj_of(vec![("x", ds.get("x").cloned().unwrap_or(V::Null)), ("y", ds.get("y").cloned().unwrap_or(V::Null)), ("mode", ds.get("mode").cloned().unwrap_or(V::Null)), ("ratio", ds.get("ratio").cloned().unwrap_or(V::Null)), ("presets", ds.get("presets").cloned().unwrap_or(V::Arr(vec![]))), ("iniReadable", ds.get("readable").cloned().unwrap_or(V::Bool(false)))]);
     Ok(V::obj_of(vec![("gameFound", V::Bool(true)), ("file", V::s(MOD)), ("exists", V::Bool(exists)), ("pps", V::s(&pps)), ("fov", V::s(&fov)), ("mods", V::Arr(mods)), ("built", s.get("igBuilt").cloned().unwrap_or(V::Null)),
         ("data", V::obj_of(vec![("dir", V::s(&dd.as_ref().map(|d| d.to_string_lossy().to_string()).unwrap_or_default())), ("found", V::Bool(dd.is_some())), ("alive", V::Bool(alive.map_or(false, |a| a <= 6))), ("age", alive.map_or(V::Null, V::Int))])),
-        ("lib", V::obj_of(vec![("dir", V::s(&lib.to_string_lossy())), ("rows", V::Arr(rows_v)), ("cand", V::Arr(cand)), ("heroes", V::strs(&heroes)), ("picks", picks_v)])), ("res", res)]))
+        ("lib", V::obj_of(vec![("dir", V::s(&lib.to_string_lossy())), ("rows", V::Arr(rows_v)), ("cand", V::Arr(cand)), ("heroes", V::strs(&heroes)), ("picks", picks_v)])), ("res", res), ("cvars", V::Arr(cvars(app)))]))
 }
 
 // ------------------------------------------------------------------ build / remove
@@ -214,6 +221,27 @@ fn build_inner(app: &App) -> Result<V, String> {
             let f = dir.join(format!("{name}.txt")); fs::write(&f, text.replace("\r\n", "\n")).map_err(|e| e.to_string())?;
             run(&cli, &["asset", "assemble-script", ASSET, "--new-function", name, "--signature", sig, "--text-file", &f.to_string_lossy(), "--into", MOD, "--allow-unchecked"]).map_err(|e| format!("{name}: {e}"))?; log(app, &format!("Wrote {name}"), "ok");
         }
+        // the float menu is extra: if the tool refuses any of it, the rest of the mod still builds
+        let menu = (|| -> Result<(), String> {
+            const UI: &str = "/Game/Marvel/UI/Blueprints/Audio/Debug/WBP_DebugAudioAbility";
+            let poll = format!("LocalVirtualFunction RmsMenu()\n{}", include_str!("../resources/ingame/rms_poll.txt").replace("\r\n", "\n"));
+            // RmsPoll comes last, so it only calls the menu once the widget is ready
+            let steps = [(UI, "--export", "Construct", include_str!("../resources/ingame/rms_menu_construct.txt")),
+                (UI, "--export", "BndEvt__WBP_DebugAudioAbility_ConfirmButton_K2Node_ComponentBoundEvent_3_OnButtonClickedEvent__DelegateSignature", include_str!("../resources/ingame/rms_menu_click.txt")),
+                (ASSET, "--new-function", "RmsMenu", include_str!("../resources/ingame/rms_menu.txt")),
+                (ASSET, "--export", "RmsPoll", poll.as_str())];
+            for (asset, how, name, text) in steps {
+                // local declarations may follow the added call, so move it below them
+                let text = if name == "RmsPoll" { text.replacen("LocalVirtualFunction RmsMenu()\n", "", 1).replacen("LocalVirtualFunction RmsLock()", "LocalVirtualFunction RmsLock()\nLocalVirtualFunction RmsMenu()", 1) } else { text.replace("\r\n", "\n") };
+                let f = dir.join(format!("menu_{how}_{}.txt", &name[..name.len().min(20)])); fs::write(&f, text).map_err(|e| e.to_string())?;
+                let mut args = vec!["asset", "assemble-script", asset, how, name];
+                if how == "--new-function" { args.extend(["--signature", "()"]); }
+                let path = f.to_string_lossy().to_string(); args.extend(["--text-file", path.as_str(), "--into", MOD, "--allow-unchecked"]);
+                run(&cli, &args).map_err(|e| format!("{name}: {e}"))?;
+            }
+            Ok(())
+        })();
+        match menu { Ok(()) => log(app, "Added the CVar float menu", "ok"), Err(e) => log(app, &format!("CVar float menu skipped: {e}"), "warn") }
         let text = run(&cli, &["asset", "script", ASSET, "--export", "MountMods", "--as-text", "--from", MOD]).map_err(|e| format!("Reading MountMods: {e}"))?;
         let f = dir.join("MountMods.txt"); fs::write(&f, patch_mountmods(&text)?).map_err(|e| e.to_string())?;
         run(&cli, &["asset", "assemble-script", ASSET, "--export", "MountMods", "--text-file", &f.to_string_lossy(), "--into", MOD, "--allow-unchecked"]).map_err(|e| format!("MountMods: {e}"))?; log(app, "MountMods starts the swapper after pps has loaded the mods", "ok");
@@ -289,7 +317,7 @@ fn find(app: &App, a: &V) -> Result<V, String> {
         let r = app.dialog("folder", &V::obj_of(vec![("title", V::s("Choose the folder that holds RMS_Alive.txt (or Sigeon_NativeKeys.txt)"))])); let p = strs_of(r.get("paths")); if r.get("canceled").map_or(false, |x| x.truthy()) || p.is_empty() { return Ok(V::obj_of(vec![("canceled", V::Bool(true))])); } Some(PathBuf::from(&p[0]))
     } else { find_data(app) };
     let Some(d) = dir.filter(|d| d.is_dir()) else { return Err("The mod has not written anything yet. Start Marvel Rivals, log in, wait for \"Mods successfully loaded\", then press Find again.".into()) };
-    app.save_settings(&V::obj_of(vec![("igData", V::s(&d.to_string_lossy()))])); let _ = write_picks(app); crate::app_menu::sync_file(app); state(app)
+    app.save_settings(&V::obj_of(vec![("igData", V::s(&d.to_string_lossy()))])); let _ = write_picks(app); state(app)
 }
 /// the mod's own lines from the game's log file, newest last
 fn game_log(app: &App) -> Result<V, String> {
@@ -315,6 +343,107 @@ fn res(app: &App, a: &V) -> Result<V, String> {
     Ok(V::obj_of(vec![("ok", V::Bool(true)), ("sent", V::Bool(sent)), ("live", V::Bool(live)), ("saved", V::Bool(saved))]))
 }
 
+// ------------------------------------------------------------------ live CVars
+fn num_of(v: Option<&V>, d: f64) -> f64 { match v { Some(V::Int(i)) => *i as f64, Some(V::Num(f)) if f.is_finite() => *f, Some(V::Str(s)) => s.parse::<f64>().ok().filter(|f| f.is_finite()).unwrap_or(d), _ => d } }
+fn default_cvars() -> Vec<V> {
+    vec![V::obj_of(vec![
+        ("name", V::s("r.ScreenPercentage")),
+        ("label", V::s("Screen Percentage")),
+        ("value", V::Num(100.0)),
+        ("min", V::Num(30.0)),
+        ("max", V::Num(100.0)),
+        ("step", V::Num(1.0)),
+    ])]
+}
+fn clean_cvar_name(raw: &str) -> Option<String> {
+    let n = raw.trim();
+    if n.is_empty() || n.len() > 80 { return None; }
+    if !n.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'_' || b == b'-') { return None; }
+    Some(n.to_string())
+}
+fn fmt_cvar_val(v: f64) -> String {
+    if (v - v.round()).abs() < 1e-6 { format!("{}", v.round() as i64) }
+    else { let s = format!("{v:.4}"); s.trim_end_matches('0').trim_end_matches('.').to_string() }
+}
+pub fn cvar_cmd(name: &str, value: f64) -> Result<String, String> {
+    let n = clean_cvar_name(name).ok_or_else(|| "Use a valid CVar name (letters, numbers, dots, underscores, dashes).".to_string())?;
+    if !value.is_finite() { return Err("CVar value must be a number.".into()); }
+    Ok(format!("cvar,{n} {}", fmt_cvar_val(value)))
+}
+fn normalize_cvar(v: &V) -> Option<V> {
+    let name = clean_cvar_name(&sget(v, "name"))?;
+    let label = { let l = sget(v, "label").trim().to_string(); if l.is_empty() { name.clone() } else { l.chars().take(48).collect() } };
+    let mut min = num_of(v.get("min"), 0.0);
+    let mut max = num_of(v.get("max"), 100.0);
+    if max < min { std::mem::swap(&mut min, &mut max); }
+    let step = num_of(v.get("step"), 1.0).abs();
+    let step = if step > 0.0 { step } else { 1.0 };
+    let value = num_of(v.get("value"), min).clamp(min, max);
+    Some(V::obj_of(vec![
+        ("name", V::s(&name)),
+        ("label", V::s(&label)),
+        ("value", V::Num(value)),
+        ("min", V::Num(min)),
+        ("max", V::Num(max)),
+        ("step", V::Num(step)),
+    ]))
+}
+fn cvars(app: &App) -> Vec<V> {
+    match app.load_settings().get("igCvars") {
+        Some(V::Arr(list)) => {
+            let mut seen = vec![];
+            let mut out = vec![];
+            for item in list {
+                if let Some(n) = normalize_cvar(item) {
+                    let k = sget(&n, "name").to_ascii_lowercase();
+                    if !seen.contains(&k) { seen.push(k); out.push(n); }
+                }
+            }
+            out
+        }
+        _ => default_cvars(),
+    }
+}
+fn cvar_save(app: &App, a: &V) -> Result<V, String> {
+    let list = match a {
+        V::Arr(arr) => {
+            let mut seen = vec![];
+            let mut out = vec![];
+            for item in arr {
+                if let Some(n) = normalize_cvar(item) {
+                    let k = sget(&n, "name").to_ascii_lowercase();
+                    if !seen.contains(&k) { seen.push(k); out.push(n); }
+                }
+            }
+            out
+        }
+        _ => return Err("Expected a list of CVars.".into()),
+    };
+    app.save_settings(&V::obj_of(vec![("igCvars", V::Arr(list))]));
+    state(app)
+}
+fn cvar_apply(app: &App, a: &V) -> Result<V, String> {
+    let name = sget(a, "name");
+    let value = num_of(a.get("value"), f64::NAN);
+    let cmd = cvar_cmd(&name, value)?;
+    let (sent, live) = queue(app, &cmd)?;
+    if !sent { return Err("The game has not talked to the mod yet, so there is nowhere to send this. Start the game, log in, then press Find in the Connection card.".into()); }
+    Ok(V::obj_of(vec![("ok", V::Bool(true)), ("sent", V::Bool(sent)), ("live", V::Bool(live)), ("cmd", V::s(&cmd))]))
+}
+fn cvar_apply_all(app: &App) -> Result<V, String> {
+    let list = cvars(app);
+    let mut cmds = vec![];
+    for item in &list {
+        let name = sget(item, "name");
+        let value = num_of(item.get("value"), f64::NAN);
+        cmds.push(cvar_cmd(&name, value)?);
+    }
+    if cmds.is_empty() { return Err("No CVars to apply.".into()); }
+    let (sent, live) = queue(app, &cmds.join(";"))?;
+    if !sent { return Err("The game has not talked to the mod yet, so there is nowhere to send this. Start the game, log in, then press Find in the Connection card.".into()); }
+    Ok(V::obj_of(vec![("ok", V::Bool(true)), ("sent", V::Bool(sent)), ("live", V::Bool(live)), ("count", V::Int(cmds.len() as i64))]))
+}
+
 pub fn route(app: &App, ch: &str, a: &[V]) -> Option<Result<V, String>> {
     let a0 = a.get(0).cloned().unwrap_or(V::Null);
     Some(match ch {
@@ -330,6 +459,9 @@ pub fn route(app: &App, ch: &str, a: &[V]) -> Option<Result<V, String>> {
         "ig:lib-sync" => lib_sync(app),
         "ig:pick" => pick(app, &a0),
         "ig:res" => res(app, &a0),
+        "ig:cvar-save" => cvar_save(app, &a0),
+        "ig:cvar-apply" => cvar_apply(app, &a0),
+        "ig:cvar-apply-all" => cvar_apply_all(app),
         _ => return None,
     })
 }
@@ -360,9 +492,14 @@ mod tests {
     }
     #[test] fn every_in_game_script_is_there() {
         assert_eq!(SCRIPTS.len(), 7); for (n, sig, t) in SCRIPTS.iter() { assert!(sig.starts_with('('), "{n}"); assert!(t.contains("Return Nothing") && t.trim_end().ends_with("EndOfScript"), "{n}"); }
-        assert!(SCRIPTS[6].2.contains("RmsApply") && SCRIPTS[5].2.contains("RmsSetRes") && SCRIPTS[5].2.contains("RmsCvar") && SCRIPTS[5].2.contains("RmsLibDir"), "later scripts call earlier ones");
+        assert!(SCRIPTS[6].2.contains("RmsApply") && SCRIPTS[5].2.contains("RmsLock") && SCRIPTS[5].2.contains("RmsSetRes") && SCRIPTS[5].2.contains("RmsCvar") && SCRIPTS[5].2.contains("RmsLibDir"), "later scripts call earlier ones");
         assert!(SCRIPTS[3].2.contains("ExecuteConsoleCommand"));
-        assert!(SCRIPTS[4].0 == "RmsCvarLock" && SCRIPTS[4].2.contains("RMS_Cvars.txt") && SCRIPTS[4].2.contains("RMS_CvarState.txt") && SCRIPTS[4].2.contains("GetConsoleVariableFloatValue"), "the lock reads the held list and reports what the game has");
-        assert!(SCRIPTS[6].2.contains("\"RmsCvarLock\"") && SCRIPTS[6].2.contains("\"RmsPoll\""), "RmsStart starts both timers");
+    }
+    #[test] fn cvar_commands_are_validated_and_formatted() {
+        assert_eq!(cvar_cmd("r.ScreenPercentage", 75.0).unwrap(), "cvar,r.ScreenPercentage 75");
+        assert_eq!(cvar_cmd("r.ToneMapper.Sharpen", 0.5).unwrap(), "cvar,r.ToneMapper.Sharpen 0.5");
+        assert!(cvar_cmd("r.Bad;cmd", 1.0).is_err());
+        assert!(cvar_cmd("r.Bad,cmd", 1.0).is_err());
+        assert!(cvar_cmd("", 1.0).is_err());
     }
 }

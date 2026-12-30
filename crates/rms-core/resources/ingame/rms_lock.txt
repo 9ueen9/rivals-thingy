@@ -1,0 +1,23 @@
+local Has: Bool
+local Text: Str
+local Cmds: Array<Str>
+local Count: Int
+local Index: Int
+local More: Bool
+local Cmd: Str
+LetBool LocalVariable(Has) = CallMath /Script/Marvel.MarvelFileUtil:CheckFileExist("RMS_Lock.txt")
+Jump @done unless LocalVariable(Has)
+Let LocalVariable(Text) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("RMS_Lock.txt")
+Let LocalVariable(Cmds) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(Text), ";", True)
+Let LocalVariable(Count) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Cmds))
+Let LocalVariable(Index) = 0
+@loop:
+LetBool LocalVariable(More) = CallMath /Script/Engine.KismetMathLibrary:Less_IntInt(LocalVariable(Index), LocalVariable(Count))
+Jump @done unless LocalVariable(More)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Cmds), LocalVariable(Index), LocalVariable(Cmd))
+ObjectConst(/Script/Engine.Default__KismetSystemLibrary)->FinalFunction /Script/Engine.KismetSystemLibrary:ExecuteConsoleCommand(Self, LocalVariable(Cmd), NoObject)
+Let LocalVariable(Index) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(Index), 1)
+Jump @loop
+@done:
+Return Nothing
+EndOfScript
