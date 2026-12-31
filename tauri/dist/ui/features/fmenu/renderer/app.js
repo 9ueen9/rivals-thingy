@@ -1,6 +1,6 @@
 'use strict';
-// F8 menu: the CVars the in-game menu offers and the ones the mod keeps locked. A held CVar is written to a file the mod checks twice a second, so the game cannot
-// quietly put its own value back; the mod reports what the game really has and this page shows it (channels fm:*).
+// F8 menu: the CVars the in-game F8 panel offers and the ones the mod keeps locked. The list goes into a file the in-game panel reads and writes back (a value or Hold changed
+// there comes back here); a held CVar is checked twice a second, so the game cannot quietly put its own value back; the mod reports what the game really has (channels fm:*).
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const S = { st: null, sent: '', drag: false };
@@ -34,7 +34,7 @@ function stateLine(c) {
     case 'reset': return ['warn', `The game has ${num(c.now)}. The mod sets it back to ${num(c.value)} within half a second.`];
     case 'nolock': return ['bad', 'The mod in your game has no lock yet. Rebuild it on the In-game page, then restart the game.'];
     case 'waiting': return ['', S.st.data && S.st.data.alive ? 'Waiting for the mod to report this CVar.' : 'Held. It is set when the game starts and kept from then on.'];
-    default: return ['', 'Not held. Apply sets it once and the game may change it again.'];
+    default: return ['', 'Not held. Apply sets it once in the lobby and the game may change it again.'];
   }
 }
 function cvarsCard(st) {
@@ -54,9 +54,9 @@ function cvarsCard(st) {
     </div>`;
   }).join('');
   const link = d.found ? '' : '<div class="d">Not connected to the game yet. Start Marvel Rivals, log in, then press Find in the Connection card on the In-game page. Held CVars are saved to the game\'s folder as soon as it is found.</div>';
-  const note = d.found && !live ? '<div class="d">The game is not running. Held CVars are applied as soon as it starts.</div>' : '';
+  const note = d.found && !live ? '<div class="d">No sign of the mod for a few seconds: the game is closed, or the mod in your game is an older build that goes quiet when a match loads. Rebuild it on the In-game page and restart the game. Held CVars are applied as soon as it runs.</div>' : '';
   return `<section class="ucard"><h2>CVars <span class="hint">held ones are kept at your value, also after the game restarts</span></h2><div class="build">
-    <div class="d">A held CVar goes into a file the mod checks twice a second and sets back whenever the game changes it. Rebuild the mod on the In-game page once so it includes the lock.</div>
+    <div class="d">Press F8 in the game to open the panel: the list below is its Graphics section, and the skin you pick there is remembered. A held CVar is set back within half a second whenever the game changes it, also in a match. Rebuild the mod on the In-game page once so it includes the panel.</div>
     ${link}${note}
   </div>
   ${rows || '<div class="empty">No CVars yet. Add one below.</div>'}

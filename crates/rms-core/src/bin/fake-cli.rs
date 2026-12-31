@@ -167,9 +167,17 @@ fn asset(a: &[String]) {
         }
         "script" => {      // `asset script <package> --export <fn> --as-text --from <mod>`: a function's assembler text (here always the same few lines of MountMods)
             let from = flag("--from").unwrap_or_default(); if !from.is_empty() && !store.join(&from).exists() { eprintln!("error: no mod named '{from}'"); std::process::exit(1); }
+            if flag("--export").as_deref() == Some("Construct") {      // the hero-select widget FOVv2 adds: a Construct that only starts the ubergraph
+                if let Ok(done) = fs::read_to_string(store.join(&from).join(".scripts").join("Construct.txt")) { print!("{done}"); return; }
+                print!("LocalFinalFunction /Game/FOV/WBP_FOVHeroSelectBootstrap.WBP_FOVHeroSelectBootstrap_C:ExecuteUbergraph_WBP_FOVHeroSelectBootstrap(137)\r\nReturn Nothing\r\nEndOfScript\r\n"); return;
+            }
             if flag("--export").as_deref() != Some("MountMods") { eprintln!("error: no function {}", flag("--export").unwrap_or_default()); std::process::exit(1); }
             if let Ok(done) = fs::read_to_string(store.join(&from).join(".scripts").join("MountMods.txt")) { print!("{done}"); return; }
             print!("PushExecutionFlow @128E\r\nLet LocalVariable(X) = 1\r\nCallMulticastDelegate /Game/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader.SIG_ModLoader_C:OnModsMounted__DelegateSignature(InstanceVariable(OnModsMounted))\r\nPopExecutionFlow\r\nEndOfScript\r\n");
+        }
+        "add-variable" => {      // `asset add-variable <package> --name N --type T --into <mod>`: noted in .variables
+            let into = flag("--into").unwrap_or_default(); if !store.join(&into).exists() { eprintln!("error: no mod named '{into}'"); std::process::exit(1); }
+            let d = store.join(&into).join(".variables"); fs::create_dir_all(&d).unwrap(); fs::write(d.join(flag("--name").unwrap_or_default()), format!("{} {}", a[1], flag("--type").unwrap_or_default())).unwrap(); println!("added");
         }
         "assemble-script" => {      // writes the text it was given into the mod, under .scripts/<function>.txt; $FAKE_ASSEMBLE_FAIL (a function name) makes that one fail
             let into = flag("--into").unwrap_or_default(); let name = flag("--new-function").or_else(|| flag("--export")).unwrap_or_default();

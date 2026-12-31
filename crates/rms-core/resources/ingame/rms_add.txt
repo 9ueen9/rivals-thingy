@@ -1,0 +1,18 @@
+local PS: Object</Script/UMG.PanelSlot>
+local VS: Object</Script/UMG.VerticalBoxSlot>
+local HS: Object</Script/UMG.HorizontalBoxSlot>
+local Pad: Bool
+LetObj LocalVariable(PS) = LocalVariable(Parent)->FinalFunction /Script/UMG.PanelWidget:AddChild(LocalVariable(Child))
+Let LocalVariable(VS) = DynamicCast</Script/UMG.VerticalBoxSlot>(LocalVariable(PS))
+LetBool LocalVariable(Pad) = Cast<ObjectToBool>(LocalVariable(VS))
+Jump @tryh unless LocalVariable(Pad)
+LocalVariable(VS)->FinalFunction /Script/UMG.VerticalBoxSlot:SetPadding(StructConst</Script/SlateCore.Margin, 16>(0.0f, 3.0f, 0.0f, 3.0f))
+Jump @done
+@tryh:
+Let LocalVariable(HS) = DynamicCast</Script/UMG.HorizontalBoxSlot>(LocalVariable(PS))
+LetBool LocalVariable(Pad) = Cast<ObjectToBool>(LocalVariable(HS))
+Jump @done unless LocalVariable(Pad)
+LocalVariable(HS)->FinalFunction /Script/UMG.HorizontalBoxSlot:SetPadding(StructConst</Script/SlateCore.Margin, 16>(4.0f, 0.0f, 4.0f, 0.0f))
+@done:
+Return Nothing
+EndOfScript

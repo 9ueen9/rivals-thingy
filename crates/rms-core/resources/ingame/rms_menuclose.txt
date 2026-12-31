@@ -1,0 +1,21 @@
+local PC: Object</Script/Engine.PlayerController>
+local HasPc: Bool
+local Tree: Object</Script/UMG.WidgetTree>
+local RootW: Object</Script/UMG.Widget>
+local Scale: Object</Script/UMG.ScaleBox>
+LetBool InstanceVariable(RmsOpen) = False
+LetObj LocalVariable(Tree) = InstanceVariable(WidgetTree in /Script/UMG.UserWidget)
+LetObj LocalVariable(RootW) = LocalVariable(Tree)->InstanceVariable(RootWidget in /Script/UMG.WidgetTree)
+Let LocalVariable(Scale) = DynamicCast</Script/UMG.ScaleBox>(LocalVariable(RootW))
+LocalVariable(Scale)->FinalFunction /Script/UMG.PanelWidget:ClearChildren()
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Clear(InstanceVariable(RmsBtns))
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Clear(InstanceVariable(RmsActs))
+VirtualFunction SetVisibility(ByteConst(1))
+LetObj LocalVariable(PC) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:GetPlayerController(Self, 0)
+LetBool LocalVariable(HasPc) = Cast<ObjectToBool>(LocalVariable(PC))
+Jump @done unless LocalVariable(HasPc)
+LetBool LocalVariable(PC)->InstanceVariable(bShowMouseCursor in /Script/Engine.PlayerController) = False
+ObjectConst(/Script/UMG.Default__WidgetBlueprintLibrary)->FinalFunction /Script/UMG.WidgetBlueprintLibrary:SetInputMode_GameOnly(LocalVariable(PC), False)
+@done:
+Return Nothing
+EndOfScript

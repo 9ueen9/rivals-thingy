@@ -9,9 +9,11 @@ local More: Bool
 local Item: Str
 local Parts: Array<Str>
 local PartCount: Int
-local Two: Bool
+local Enough: Bool
 local Name: Str
 local ValueText: Str
+local HoldText: Str
+local Held: Bool
 local Want: Double
 local Lo: Double
 local Hi: Double
@@ -39,10 +41,13 @@ Let LocalVariable(State) = ""
 LetBool LocalVariable(More) = CallMath /Script/Engine.KismetMathLibrary:Less_IntInt(LocalVariable(Index), LocalVariable(Count))
 Jump @save unless LocalVariable(More)
 ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Items), LocalVariable(Index), LocalVariable(Item))
-Let LocalVariable(Parts) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(Item), " ", True)
+Let LocalVariable(Parts) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(Item), "|", False)
 Let LocalVariable(PartCount) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Parts))
-LetBool LocalVariable(Two) = CallMath /Script/Engine.KismetMathLibrary:GreaterEqual_IntInt(LocalVariable(PartCount), 2)
-Jump @next unless LocalVariable(Two)
+LetBool LocalVariable(Enough) = CallMath /Script/Engine.KismetMathLibrary:GreaterEqual_IntInt(LocalVariable(PartCount), 6)
+Jump @next unless LocalVariable(Enough)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 5, LocalVariable(HoldText))
+LetBool LocalVariable(Held) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(HoldText), "1")
+Jump @next unless LocalVariable(Held)
 ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 0, LocalVariable(Name))
 ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 1, LocalVariable(ValueText))
 Let LocalVariable(Want) = CallMath /Script/Engine.KismetStringLibrary:Conv_StringToDouble(LocalVariable(ValueText))

@@ -32,7 +32,7 @@ fn ingame_flow() {
 
     // the mods: pps, FOV, a mod that is neither, and two swaps (their files are real, in ~mods)
     put(&store, "pps_9999999_P", &["Marvel/ProjectSigeon/Blueprints/SIG_ModLoader.uasset", "Marvel/ProjectSigeon/UI/WBP_Sigeon.uasset", "Marvel/UI/Login/WBP_UIDPanel.uasset"]);
-    put(&store, "FOVv2_9999999_P", &["FOV/BP_Fov.uasset"]); put(&store, "Other_9999999_P", &["O/o.uasset"]);
+    put(&store, "FOVv2_9999999_P", &["FOV/BP_Fov.uasset", "FOV/WBP_FOVHeroSelectBootstrap.uasset"]); put(&store, "Other_9999999_P", &["O/o.uasset"]);
     for n in ["Phoenix_1054102_9999999_P", "Phoenix_1054500_on_1054001_9999999_P"] { put(&store, n, &["Marvel/Characters/1054/x.uasset"]); for e in ["pak", "utoc", "ucas"] { fs::write(mods.join(format!("{n}.{e}")), format!("{n}.{e}")).unwrap(); } }
     let s0 = call("ig:state", "[]"); assert!(bs(&s0, "gameFound") && !bs(&s0, "exists") && st(&s0, "file") == "RivalsSwapper_9999999_P", "{s0:?}");
     assert_eq!(st(&s0, "pps"), "pps_9999999_P"); assert_eq!(st(&s0, "fov"), "FOVv2_9999999_P", "both are found by their names");
@@ -57,14 +57,23 @@ fn ingame_flow() {
     assert!(store.join("pps_9999999_P/.disabled").exists() && store.join("FOVv2_9999999_P/.disabled").exists() && !store.join("Other_9999999_P/.disabled").exists());
     let c = calls(&base); let at = |needle: &str| c.iter().position(|l| l.contains(needle)).unwrap_or_else(|| panic!("no call with {needle}: {c:?}"));
     assert!(at("copy pps_9999999_P --to RivalsSwapper_9999999_P --overwrite") < at("copy FOVv2_9999999_P --into RivalsSwapper_9999999_P") && at("copy FOVv2_9999999_P") < at("disable pps_9999999_P") && at("disable FOVv2_9999999_P") < at("--new-function RmsLibDir"), "{c:?}");
-    let order: Vec<usize> = ["RmsLibDir", "RmsApply", "RmsSetRes", "RmsCvar", "RmsCvarLock", "RmsPoll", "RmsStart"].iter().map(|f| at(&format!("--new-function {f} "))).collect(); assert!(order.windows(2).all(|w| w[0] < w[1]), "a function is written after the ones it calls");
-    assert!(at("asset script /Game/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader --export MountMods --as-text --from RivalsSwapper_9999999_P") > order[6] && at("--export MountMods --text-file") > at("--as-text"), "MountMods is read and rewritten last");
-    assert!(c.iter().filter(|l| l.contains("assemble-script")).all(|l| l.contains("--allow-unchecked") && l.contains("--into RivalsSwapper_9999999_P") && l.contains("/Game/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader")));
+    // the menu widget first: its variables, then its scripts (a script is written after the ones it calls), then the loader's
+    let art = "/Game/Marvel/ProjectSigeon/UI/WBP_SigeonArt";
+    let vars: Vec<usize> = ["RmsOpen", "RmsF8Down", "RmsBtns", "RmsActs"].iter().map(|v| at(&format!("asset add-variable {art} --name {v} --type "))).collect();
+    assert!(vars.windows(2).all(|w| w[0] < w[1]) && at("--type Array<Object</Script/UMG.Button>>") > vars[0], "{c:?}");
+    let brain: Vec<usize> = ["RmsLog", "RmsBeat", "RmsCvarLock", "RmsQueue", "RmsAdd", "RmsMkText", "RmsMkBtn", "RmsFmt", "RmsCvEdit", "RmsPick", "RmsHero", "RmsMenuBuild", "RmsMenuClose", "RmsMenuOpen", "RmsMenuToggle", "RmsClick", "RmsMenuKeys", "RmsBrainStart"].iter().map(|f| at(&format!("assemble-script {art} --new-function {f} "))).collect();
+    assert!(brain.windows(2).all(|w| w[0] < w[1]) && vars[3] < brain[0], "a menu function is written after the ones it calls");
+    let order: Vec<usize> = ["RmsLibDir", "RmsApply", "RmsSetRes", "RmsCvar", "RmsPoll", "RmsStart"].iter().map(|f| at(&format!("--new-function {f} "))).collect(); assert!(order.windows(2).all(|w| w[0] < w[1]) && order[0] > brain[17], "a function is written after the ones it calls");
+    assert!(!c.iter().any(|l| l.contains("--new-function RmsCvarLock") && l.contains("SIG_ModLoader")), "the lock lives in the widget only");
+    assert!(at("asset script /Game/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader --export MountMods --as-text --from RivalsSwapper_9999999_P") > order[5] && at("--export MountMods --text-file") > at("--as-text"), "MountMods is read and rewritten after the loader's scripts");
+    let hook = at("asset script /Game/FOV/WBP_FOVHeroSelectBootstrap --export Construct --as-text --from RivalsSwapper_9999999_P"); assert!(hook > at("--export MountMods --text-file") && at("assemble-script /Game/FOV/WBP_FOVHeroSelectBootstrap --export Construct --text-file") > hook, "the hero-select hook is read, then written, last");
+    assert!(c.iter().filter(|l| l.contains("assemble-script")).all(|l| l.contains("--allow-unchecked") && l.contains("--into RivalsSwapper_9999999_P") && (l.contains("/Game/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader") || l.contains(art) || l.contains("/Game/FOV/WBP_FOVHeroSelectBootstrap"))));
     assert!(c.iter().any(|l| l.contains("--signature () -> Dir: Str")) && c.iter().any(|l| l.contains("--signature (W: Int, H: Int, Mode: Int)")));
     let mm = fs::read_to_string(b.join(".scripts/MountMods.txt")).unwrap(); let ls: Vec<&str> = mm.lines().collect(); let i = ls.iter().position(|l| *l == "LocalVirtualFunction RmsStart()").expect("the hook is in MountMods"); assert!(ls[i + 1].starts_with("CallMulticastDelegate"), "{ls:?}");
     assert!(!mm.contains('\r'), "no carriage returns in what the tool reads");
     assert!(fs::read_to_string(b.join(".scripts/RmsPoll.txt")).unwrap().contains("RMS_Cmd.txt"));
-    assert!(fs::read_to_string(b.join(".scripts/RmsCvarLock.txt")).unwrap().contains("RMS_Cvars.txt"));
+    assert!(fs::read_to_string(b.join(".scripts/RmsCvarLock.txt")).unwrap().contains("RMS_Cvars.txt") && fs::read_to_string(b.join(".scripts/RmsMenuKeys.txt")).unwrap().contains("F8"));
+    let hk = fs::read_to_string(b.join(".scripts/Construct.txt")).unwrap(); assert!(hk.contains("RmsBrainStart") && hk.contains("ExecuteUbergraph_WBP_FOVHeroSelectBootstrap(137)") && !hk.contains('\r'), "{hk}");
     let s = call("ig:state", "[]"); assert!(bs(&s, "exists") && s.get("built").and_then(|x| x.get("disabled")).map(|d| d.arr().len()) == Some(2));
     assert!(events.lock().unwrap().iter().any(|e| e.0 == "task:event:ingame" && st(&e.1, "line") == "Installed RivalsSwapper_9999999_P in the game's ~mods folder"));
 

@@ -1,0 +1,8 @@
+local Time: Double
+local TimeText: Str
+local Ok: Bool
+Let LocalVariable(Time) = CallMath /Script/Engine.KismetSystemLibrary:GetGameTimeInSeconds(Self)
+Let LocalVariable(TimeText) = CallMath /Script/Engine.KismetStringLibrary:Conv_DoubleToString(LocalVariable(Time))
+LetBool LocalVariable(Ok) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile("RMS_Alive.txt", LocalVariable(TimeText), True)
+Return Nothing
+EndOfScript

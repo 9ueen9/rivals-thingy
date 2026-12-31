@@ -1,0 +1,12 @@
+local PC: Object</Script/Engine.PlayerController>
+local HasPc: Bool
+LetBool InstanceVariable(RmsOpen) = True
+LetObj LocalVariable(PC) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:GetPlayerController(Self, 0)
+LetBool LocalVariable(HasPc) = Cast<ObjectToBool>(LocalVariable(PC))
+Jump @build unless LocalVariable(HasPc)
+LetBool LocalVariable(PC)->InstanceVariable(bShowMouseCursor in /Script/Engine.PlayerController) = True
+ObjectConst(/Script/UMG.Default__WidgetBlueprintLibrary)->FinalFunction /Script/UMG.WidgetBlueprintLibrary:SetInputMode_GameAndUIEx(LocalVariable(PC), NoObject, ByteConst(0), False, False)
+@build:
+LocalVirtualFunction RmsMenuBuild()
+Return Nothing
+EndOfScript

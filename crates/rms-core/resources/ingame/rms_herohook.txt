@@ -1,0 +1,14 @@
+local RmsPC: Object</Script/Engine.PlayerController>
+local RmsBrain: Object</Script/UMG.UserWidget>
+local RmsFound: Array<Object</Script/UMG.UserWidget>>
+local RmsCount: Int
+local RmsNone: Bool
+LetObj LocalVariable(RmsPC) = VirtualFunction GetOwningPlayer()
+ObjectConst(/Script/UMG.Default__WidgetBlueprintLibrary)->FinalFunction /Script/UMG.WidgetBlueprintLibrary:GetAllWidgetsOfClass(Self, LocalVariable(RmsFound), ObjectConst(/Script/UMG.WidgetBlueprintGeneratedClass'/Game/Marvel/ProjectSigeon/UI/WBP_SigeonArt.WBP_SigeonArt_C'), False)
+Let LocalVariable(RmsCount) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(RmsFound))
+LetBool LocalVariable(RmsNone) = CallMath /Script/Engine.KismetMathLibrary:EqualEqual_IntInt(LocalVariable(RmsCount), 0)
+Jump @RmsHookDone unless LocalVariable(RmsNone)
+LetObj LocalVariable(RmsBrain) = ObjectConst(/Script/UMG.Default__WidgetBlueprintLibrary)->FinalFunction /Script/UMG.WidgetBlueprintLibrary:Create(Self, ObjectConst(/Script/UMG.WidgetBlueprintGeneratedClass'/Game/Marvel/ProjectSigeon/UI/WBP_SigeonArt.WBP_SigeonArt_C'), LocalVariable(RmsPC))
+LocalVariable(RmsBrain)->VirtualFunction RmsBrainStart()
+LocalVariable(RmsBrain)->FinalFunction /Script/UMG.UserWidget:AddToViewport(990)
+@RmsHookDone:

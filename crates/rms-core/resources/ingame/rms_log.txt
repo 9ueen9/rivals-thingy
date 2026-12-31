@@ -1,0 +1,21 @@
+local Has: Bool
+local Text: Str
+local TextLen: Int
+local Long: Bool
+local Ok: Bool
+local Line: Str
+Let LocalVariable(Text) = ""
+LetBool LocalVariable(Has) = CallMath /Script/Marvel.MarvelFileUtil:CheckFileExist("RMS_MenuLog.txt")
+Jump @trim unless LocalVariable(Has)
+Let LocalVariable(Text) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("RMS_MenuLog.txt")
+@trim:
+Let LocalVariable(TextLen) = CallMath /Script/Engine.KismetStringLibrary:Len(LocalVariable(Text))
+LetBool LocalVariable(Long) = CallMath /Script/Engine.KismetMathLibrary:Greater_IntInt(LocalVariable(TextLen), 3000)
+Jump @add unless LocalVariable(Long)
+Let LocalVariable(Text) = ""
+@add:
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Msg), "\n")
+Let LocalVariable(Text) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Text), LocalVariable(Line))
+LetBool LocalVariable(Ok) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile("RMS_MenuLog.txt", LocalVariable(Text), True)
+Return Nothing
+EndOfScript

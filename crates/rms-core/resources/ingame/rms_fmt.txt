@@ -1,0 +1,11 @@
+local S: Str
+local Dot: Bool
+Let LocalVariable(S) = CallMath /Script/Engine.KismetStringLibrary:Conv_DoubleToString(LocalVariable(V))
+Let LocalVariable(S) = CallMath /Script/Engine.KismetStringLibrary:Replace(LocalVariable(S), ".000000", "", ByteConst(0))
+LetBool LocalVariable(Dot) = CallMath /Script/Engine.KismetStringLibrary:Contains(LocalVariable(S), ".", False, False)
+Jump @done unless LocalVariable(Dot)
+Let LocalVariable(S) = CallMath /Script/Engine.KismetStringLibrary:Replace(LocalVariable(S), "0000", "", ByteConst(0))
+@done:
+Let LocalOutVariable(Out) = LocalVariable(S)
+Return Nothing
+EndOfScript

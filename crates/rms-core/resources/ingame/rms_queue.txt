@@ -1,0 +1,26 @@
+local Has: Bool
+local Text: Str
+local TextLen: Int
+local Big: Bool
+local First: Str
+local Fresh: Bool
+local Out: Str
+local Ok: Bool
+Let LocalVariable(Out) = LocalVariable(Cmd)
+LetBool LocalVariable(Has) = CallMath /Script/Marvel.MarvelFileUtil:CheckFileExist("RMS_Cmd.txt")
+Jump @save unless LocalVariable(Has)
+Let LocalVariable(Text) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("RMS_Cmd.txt")
+Let LocalVariable(TextLen) = CallMath /Script/Engine.KismetStringLibrary:Len(LocalVariable(Text))
+LetBool LocalVariable(Big) = CallMath /Script/Engine.KismetMathLibrary:GreaterEqual_IntInt(LocalVariable(TextLen), 2)
+Jump @save unless LocalVariable(Big)
+Let LocalVariable(First) = CallMath /Script/Engine.KismetStringLibrary:Left(LocalVariable(Text), 1)
+LetBool LocalVariable(Fresh) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(First), "#")
+Jump @merge unless LocalVariable(Fresh)
+Jump @save
+@merge:
+Let LocalVariable(Out) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Text), ";")
+Let LocalVariable(Out) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Out), LocalVariable(Cmd))
+@save:
+LetBool LocalVariable(Ok) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile("RMS_Cmd.txt", LocalVariable(Out), True)
+Return Nothing
+EndOfScript

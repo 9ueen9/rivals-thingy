@@ -18,13 +18,41 @@ const F: &str = "ingame";
 /// the one mod the page builds (pps + FOVv2 + the in-game logic)
 pub const MOD: &str = "RivalsSwapper_9999999_P";
 const ASSET: &str = "/Game/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader";
-/// (function, signature, text): in this order, since a later one calls an earlier one
-const SCRIPTS: [(&str, &str, &str); 7] = [
+/// the widget that carries the F8 menu, the CVar lock and the heartbeat: pps's art widget (an empty ScaleBox with an image) has no logic of its own, so it is free to take ours.
+/// The loader actor only lives in the lobby; this widget is made there and again in every match (see HOOK_ASSET), so the menu and the lock keep running in a match.
+const ART_ASSET: &str = "/Game/Marvel/ProjectSigeon/UI/WBP_SigeonArt";
+/// (name, type) of the variables the widget's scripts keep their state in
+const ART_VARS: [(&str, &str); 4] = [("RmsOpen", "Bool"), ("RmsF8Down", "Bool"), ("RmsBtns", "Array<Object</Script/UMG.Button>>"), ("RmsActs", "Array<Str>")];
+/// FOVv2 puts this small widget into the hero-select screen, which every match builds; its Construct also makes our widget (resources/ingame/rms_herohook.txt)
+const HOOK_ASSET: &str = "/Game/FOV/WBP_FOVHeroSelectBootstrap";
+const HOOK: &str = include_str!("../resources/ingame/rms_herohook.txt");
+/// (function, signature, text) written into the widget: in this order, since a later one calls an earlier one
+const BRAIN: [(&str, &str, &str); 18] = [
+    ("RmsLog", "(Msg: Str)", include_str!("../resources/ingame/rms_log.txt")),
+    ("RmsBeat", "()", include_str!("../resources/ingame/rms_beat.txt")),
+    ("RmsCvarLock", "()", include_str!("../resources/ingame/rms_cvarlock.txt")),
+    ("RmsQueue", "(Cmd: Str)", include_str!("../resources/ingame/rms_queue.txt")),
+    ("RmsAdd", "(Parent: Object</Script/UMG.PanelWidget>, Child: Object</Script/UMG.Widget>)", include_str!("../resources/ingame/rms_add.txt")),
+    ("RmsMkText", "(Host: Object</Script/UMG.UserWidget>, Parent: Object</Script/UMG.PanelWidget>, Text: Str)", include_str!("../resources/ingame/rms_mktext.txt")),
+    ("RmsMkBtn", "(Host: Object</Script/UMG.UserWidget>, Parent: Object</Script/UMG.PanelWidget>, Label: Str, Act: Str, On: Bool)", include_str!("../resources/ingame/rms_mkbtn.txt")),
+    ("RmsFmt", "(V: Double) -> Out: Str", include_str!("../resources/ingame/rms_fmt.txt")),
+    ("RmsCvEdit", "(Pos: Int, Mode: Str)", include_str!("../resources/ingame/rms_cvedit.txt")),
+    ("RmsPick", "(Hero: Str, Rel: Str)", include_str!("../resources/ingame/rms_pick.txt")),
+    ("RmsHero", "(Step: Int)", include_str!("../resources/ingame/rms_hero.txt")),
+    ("RmsMenuBuild", "()", include_str!("../resources/ingame/rms_menubuild.txt")),
+    ("RmsMenuClose", "()", include_str!("../resources/ingame/rms_menuclose.txt")),
+    ("RmsMenuOpen", "()", include_str!("../resources/ingame/rms_menuopen.txt")),
+    ("RmsMenuToggle", "()", include_str!("../resources/ingame/rms_menutoggle.txt")),
+    ("RmsClick", "()", include_str!("../resources/ingame/rms_click.txt")),
+    ("RmsMenuKeys", "()", include_str!("../resources/ingame/rms_menukeys.txt")),
+    ("RmsBrainStart", "()", include_str!("../resources/ingame/rms_brainstart.txt")),
+];
+/// (function, signature, text) written into the loader: in this order, since a later one calls an earlier one
+const SCRIPTS: [(&str, &str, &str); 6] = [
     ("RmsLibDir", "() -> Dir: Str", include_str!("../resources/ingame/rms_libdir.txt")),
     ("RmsApply", "()", include_str!("../resources/ingame/rms_apply.txt")),
     ("RmsSetRes", "(W: Int, H: Int, Mode: Int)", include_str!("../resources/ingame/rms_setres.txt")),
     ("RmsCvar", "(Cmd: Str)", include_str!("../resources/ingame/rms_cvar.txt")),
-    ("RmsCvarLock", "()", include_str!("../resources/ingame/rms_cvarlock.txt")),
     ("RmsPoll", "()", include_str!("../resources/ingame/rms_poll.txt")),
     ("RmsStart", "()", include_str!("../resources/ingame/rms_start.txt")),
 ];
@@ -58,6 +86,17 @@ pub fn patch_mountmods(text: &str) -> Result<String, String> {
         out.push(l.to_string());
     }
     if done { Ok(out.join("\n")) } else { Err("This pps does not look like the version the swapper was written for (MountMods has no OnModsMounted call). Update the swapper or send the pps files.".into()) }
+}
+/// the Construct text of the hero-select widget with our hook in front: the hook's `local` lines join the existing ones, its statements run before the rest.
+/// Running it twice leaves the text as it is.
+pub fn hook_construct(old: &str, hook: &str) -> Result<String, String> {
+    let old = old.replace("\r\n", "\n"); if old.contains("RmsBrainStart") { return Ok(old); }
+    let (mut locals, mut body) = (vec![], vec![]);
+    for l in old.lines() { if l.starts_with("local ") { locals.push(l.to_string()); } else { body.push(l.to_string()); } }
+    if !body.iter().any(|l| l.trim() == "EndOfScript") { return Err("The hero-select widget's Construct did not read as a script. Update the swapper or send the FOVv2 files.".into()); }
+    let (mut hl, mut hb) = (vec![], vec![]);
+    for l in hook.replace("\r\n", "\n").lines() { if l.starts_with("local ") { hl.push(l.to_string()); } else if !l.trim().is_empty() { hb.push(l.to_string()); } }
+    let mut out = locals; out.extend(hl); out.extend(hb); out.extend(body); Ok(out.join("\n") + "\n")
 }
 /// the part of `mods check` that failed: each `fail ...` line with what follows it, and the summary line
 pub fn failed_checks(out: &str) -> Vec<String> {
@@ -110,7 +149,8 @@ fn installed(cli: &Cli) -> Result<Vec<Installed>, String> {
 fn has_package(cli: &Cli, name: &str, needle: &str) -> Result<bool, String> {
     static CACHE: OnceLock<Mutex<HashMap<String, bool>>> = OnceLock::new();
     let key = format!("{}|{}", name.to_ascii_lowercase(), needle); let cache = CACHE.get_or_init(Default::default);
-    if let Some(c) = cache.lock().unwrap().get(&key) { return Ok(*c); }
+    let ours = name.eq_ignore_ascii_case(MOD); // the mod this page builds changes with every build
+    if !ours { if let Some(c) = cache.lock().unwrap().get(&key) { return Ok(*c); } }
     let res = cli.run(&["mods", "files", name], true);
     let Some(doc) = res.docs.iter().find(|d| matches!(d.get("container"), Some(V::Arr(_)))) else { return Err(if res.error.is_empty() { format!("rivals-cli could not list {name}") } else { res.error }) };
     let hit = doc.get("container").map(|c| c.arr().iter().filter_map(|x| x.str()).any(|p| p.to_ascii_lowercase().contains(&needle.to_ascii_lowercase()))).unwrap_or(false);
@@ -155,11 +195,38 @@ fn newer_in_mods(app: &App, md: &Path, r: &Row) -> bool {
     sl != m.len() || st > mt + 1
 }
 
-/// RMS_Picks.txt in the data folder: the swaps the game mounts at login
+/// the swaps the game mounts at login, as `hero/mod.pak` paths (only those whose files are in the library)
+fn pick_rels(app: &App, rs: &[Row], p: &[(String, String)]) -> Vec<String> { p.iter().filter_map(|(_, id)| rs.iter().find(|r| &r.id == id)).filter(|r| in_lib(app, r)).map(|r| r.rel()).collect() }
+/// what RMS_Lib.txt holds for the in-game menu: `Hero|hero/mod.pak|label` for every swap whose files are in the library, joined by `;`
+pub fn lib_text(items: &[(String, String, String, String)]) -> String {
+    let clean = |t: &str| -> String { t.chars().map(|c| if c == '|' || c == ';' || c == '"' || c.is_control() { ' ' } else { c }).collect() };
+    let mut v: Vec<&(String, String, String, String)> = items.iter().collect(); v.sort_by_key(|(h, _, _, l)| (h.to_ascii_lowercase(), l.clone()));
+    v.iter().map(|(h, rel, _, l)| format!("{}|{}|{}", clean(h), clean(rel), clean(l))).collect::<Vec<_>>().join(";")
+}
+/// the picks the game wrote into RMS_Picks.txt (`hero/mod.pak|hero/mod.pak`) as (hero, id), from the library rows (id, hero, rel); a path the library does not know is dropped
+pub fn picks_from_text(rows: &[(String, String, String)], text: &str) -> Vec<(String, String)> {
+    let mut out: Vec<(String, String)> = vec![];
+    for rel in text.split('|').map(|r| r.trim()).filter(|r| !r.is_empty()) {
+        if let Some((id, hero, _)) = rows.iter().find(|(_, _, r)| r.eq_ignore_ascii_case(rel)) { out.retain(|(h, _)| !h.eq_ignore_ascii_case(hero)); out.push((hero.clone(), id.clone())); }
+    }
+    out
+}
+/// RMS_Picks.txt and RMS_Lib.txt in the data folder: the swaps the game mounts at login, and the ones its F8 menu offers
 fn write_picks(app: &App) -> Result<bool, String> {
     let Some(d) = data_dir(app) else { return Ok(false) }; let rs = rows(app); let p = picks(app);
-    let rel: Vec<String> = p.iter().filter_map(|(_, id)| rs.iter().find(|r| &r.id == id)).filter(|r| in_lib(app, r)).map(|r| r.rel()).collect();
-    fs::write(d.join("RMS_Picks.txt"), picks_text(&rel)).map_err(|e| format!("Could not write RMS_Picks.txt: {e}"))?; Ok(true)
+    let text = picks_text(&pick_rels(app, &rs, &p));
+    fs::write(d.join("RMS_Picks.txt"), &text).map_err(|e| format!("Could not write RMS_Picks.txt: {e}"))?;
+    let items: Vec<(String, String, String, String)> = rs.iter().filter(|r| in_lib(app, r)).map(|r| (r.hero.clone(), r.rel(), r.id.clone(), if r.target.is_empty() { r.skin.clone() } else { format!("{} on {}", r.skin, r.target) })).collect();
+    fs::write(d.join("RMS_Lib.txt"), lib_text(&items)).map_err(|e| format!("Could not write RMS_Lib.txt: {e}"))?;
+    app.save_settings(&V::obj_of(vec![("igPicksSeen", V::s(&text))])); Ok(true)
+}
+/// a pick made in the game's F8 menu changed RMS_Picks.txt: the page takes it over (the file differs from what the app wrote last and from what the saved picks would give)
+fn pull_picks(app: &App) {
+    let Some(d) = data_dir(app) else { return }; let Ok(text) = fs::read_to_string(d.join("RMS_Picks.txt")) else { return };
+    let rs = rows(app); let p = picks(app);
+    if text == picks_text(&pick_rels(app, &rs, &p)) || text == sget(&app.load_settings(), "igPicksSeen") { return; }
+    let table: Vec<(String, String, String)> = rs.iter().map(|r| (r.id.clone(), r.hero.clone(), r.rel())).collect();
+    save_picks(app, &picks_from_text(&table, &text)); app.save_settings(&V::obj_of(vec![("igPicksSeen", V::s(&text))]));
 }
 /// queue a command for the running game: (written, the game answered within the last seconds)
 pub(crate) fn queue(app: &App, cmd: &str) -> Result<(bool, bool), String> {
@@ -170,6 +237,7 @@ pub(crate) fn queue(app: &App, cmd: &str) -> Result<(bool, bool), String> {
 
 // ------------------------------------------------------------------ state
 fn state(app: &App) -> Result<V, String> {
+    pull_picks(app);
     let e = app.env(); if e.get("gameFound").and_then(|x| x.bool()) != Some(true) { return Ok(V::obj_of(vec![("gameFound", V::Bool(false))])); }
     let cli = app.make_cli(F)?; let s = app.load_settings(); let inst = installed(&cli)?;
     let mut pps = sget(&s, "igPps"); if pps.is_empty() || !inst.iter().any(|i| i.name.eq_ignore_ascii_case(&pps)) { pps = guess(&inst, &["pps", "sigeon"]); }
@@ -209,6 +277,15 @@ fn build_inner(app: &App) -> Result<V, String> {
         if !fov.is_empty() { run(&cli, &["mods", "copy", &fov, "--into", MOD]).map_err(|e| format!("{fov}: {e}"))?; log(app, &format!("Added {fov}"), "ok"); }
         // the originals go off first: with two copies switched on, the tool cannot tell which one to edit
         for (n, on) in &originals { if *on { run(&cli, &["mods", "disable", n]).map_err(|e| format!("Could not switch {n} off: {e}"))?; off.push(n.clone()); } }
+        for (n, t) in ART_VARS.iter() {
+            run(&cli, &["asset", "add-variable", ART_ASSET, "--name", n, "--type", t, "--into", MOD]).map_err(|e| format!("Adding {n} to the menu widget: {e}"))?;
+        }
+        log(app, "Added the menu widget's variables", "ok");
+        for (name, sig, text) in BRAIN.iter() {
+            if app.was_cancelled(F) { return Err("Stopped.".into()); }
+            let f = dir.join(format!("{name}.txt")); fs::write(&f, text.replace("\r\n", "\n")).map_err(|e| e.to_string())?;
+            run(&cli, &["asset", "assemble-script", ART_ASSET, "--new-function", name, "--signature", sig, "--text-file", &f.to_string_lossy(), "--into", MOD, "--allow-unchecked"]).map_err(|e| format!("{name}: {e}"))?; log(app, &format!("Wrote {name} (menu widget)"), "ok");
+        }
         for (name, sig, text) in SCRIPTS.iter() {
             if app.was_cancelled(F) { return Err("Stopped.".into()); }
             let f = dir.join(format!("{name}.txt")); fs::write(&f, text.replace("\r\n", "\n")).map_err(|e| e.to_string())?;
@@ -217,6 +294,13 @@ fn build_inner(app: &App) -> Result<V, String> {
         let text = run(&cli, &["asset", "script", ASSET, "--export", "MountMods", "--as-text", "--from", MOD]).map_err(|e| format!("Reading MountMods: {e}"))?;
         let f = dir.join("MountMods.txt"); fs::write(&f, patch_mountmods(&text)?).map_err(|e| e.to_string())?;
         run(&cli, &["asset", "assemble-script", ASSET, "--export", "MountMods", "--text-file", &f.to_string_lossy(), "--into", MOD, "--allow-unchecked"]).map_err(|e| format!("MountMods: {e}"))?; log(app, "MountMods starts the swapper after pps has loaded the mods", "ok");
+        // the loader lives in the lobby only: FOVv2's hero-select widget is what a match builds, so the menu widget is started from there as well
+        if has_package(&cli, MOD, "WBP_FOVHeroSelectBootstrap")? {
+            let old = run(&cli, &["asset", "script", HOOK_ASSET, "--export", "Construct", "--as-text", "--from", MOD]).map_err(|e| format!("Reading the hero-select hook: {e}"))?;
+            let f = dir.join("HeroHook.txt"); fs::write(&f, hook_construct(&old, HOOK)?).map_err(|e| e.to_string())?;
+            run(&cli, &["asset", "assemble-script", HOOK_ASSET, "--export", "Construct", "--text-file", &f.to_string_lossy(), "--into", MOD, "--allow-unchecked"]).map_err(|e| format!("Hero-select hook: {e}"))?;
+            log(app, "The menu also starts at hero select, so F8 and the CVar lock work in a match", "ok");
+        } else { log(app, "No FOVv2 in this build: the menu and the CVar lock only run in the lobby. Pick FOVv2 above and build again for a match.", "warn"); }
         Ok(())
     })();
     if let Err(e) = result {
@@ -253,13 +337,13 @@ fn lib_add(app: &App, names: &[String]) -> Result<V, String> {
         if i.enabled { let d = cli.run(&["mods", "disable", &i.name], false); if !d.error.is_empty() { log(app, &format!("Could not switch {} off in ~mods: {}", i.name, d.error), "warn"); } }
         rs.push(r.clone()); added.push(r.name);
     }
-    save_rows(app, &rs); let mut o = state(app)?; if let V::Obj(m) = &mut o { m.push(("added".into(), V::strs(&added))); m.push(("skipped".into(), V::strs(&skipped))); } Ok(o)
+    save_rows(app, &rs); let _ = write_picks(app); let mut o = state(app)?; if let V::Obj(m) = &mut o { m.push(("added".into(), V::strs(&added))); m.push(("skipped".into(), V::strs(&skipped))); } Ok(o)
 }
 fn lib_remove(app: &App, id: &str) -> Result<V, String> {
     let mut rs = rows(app); let Some(i) = rs.iter().position(|r| r.id == id) else { return state(app) }; let r = rs.remove(i); let mut p = picks(app);
     let was = p.iter().any(|(_, x)| *x == r.id); p.retain(|(_, x)| *x != r.id); save_picks(app, &p); save_rows(app, &rs);
-    if was { let _ = queue(app, &format!("unmount,{}", r.rel())); let _ = write_picks(app); }
-    let d = r.dir(&lib_root(app)); for e in ["pak", "utoc", "ucas"] { let _ = fs::remove_file(d.join(format!("{}.{e}", r.name))); } let _ = fs::remove_dir(&d);
+    if was { let _ = queue(app, &format!("unmount,{}", r.rel())); }
+    let d = r.dir(&lib_root(app)); for e in ["pak", "utoc", "ucas"] { let _ = fs::remove_file(d.join(format!("{}.{e}", r.name))); } let _ = fs::remove_dir(&d); let _ = write_picks(app);
     // the copy in ~mods goes back on, unless something else uses the name
     if r.off { if let Ok(cli) = app.make_cli(F) { if installed(&cli).map_or(false, |i| i.iter().any(|m| m.name.eq_ignore_ascii_case(&r.name) && !m.enabled)) { let _ = cli.run(&["mods", "enable", &r.name], false); } } }
     state(app)
@@ -349,6 +433,16 @@ mod tests {
         let p = patch_mountmods(t).unwrap(); let l: Vec<&str> = p.lines().collect(); assert_eq!(l[1], "LocalVirtualFunction RmsStart()"); assert!(l[2].starts_with("CallMulticastDelegate")); assert_eq!(patch_mountmods(&p).unwrap(), p);
         assert!(patch_mountmods("Return Nothing").unwrap_err().contains("does not look like the version"));
     }
+    #[test] fn the_menu_gets_the_library_and_the_app_takes_its_picks_back() {
+        let items = vec![("Phoenix".to_string(), "Phoenix/Phoenix_1054102_9999999_P.pak".to_string(), "x".to_string(), "1054102".to_string()), ("Adam".to_string(), "Adam/Adam_1011501_on_1011001_9999999_P.pak".to_string(), "y".to_string(), "1011501 on 1011001".to_string())];
+        assert_eq!(lib_text(&items), "Adam|Adam/Adam_1011501_on_1011001_9999999_P.pak|1011501 on 1011001;Phoenix|Phoenix/Phoenix_1054102_9999999_P.pak|1054102");
+        assert_eq!(lib_text(&[]), "");
+        assert_eq!(lib_text(&[("A|b".to_string(), "a;b".to_string(), "z".to_string(), "l\"x".to_string())]), "A b|a b|l x", "nothing in a name can break the file");
+        let rows = vec![("a_1".to_string(), "Adam".to_string(), "Adam/a_1.pak".to_string()), ("a_2".to_string(), "Adam".to_string(), "Adam/a_2.pak".to_string()), ("p_1".to_string(), "Phoenix".to_string(), "Phoenix/p_1.pak".to_string())];
+        assert_eq!(picks_from_text(&rows, "Adam/a_2.pak|Phoenix/p_1.pak"), vec![("Adam".to_string(), "a_2".to_string()), ("Phoenix".to_string(), "p_1".to_string())]);
+        assert_eq!(picks_from_text(&rows, "adam/A_1.pak|Adam/a_2.pak|gone/x.pak"), vec![("Adam".to_string(), "a_2".to_string())], "one per hero, the last wins, an unknown path is dropped");
+        assert!(picks_from_text(&rows, "").is_empty(), "the default skin for every hero");
+    }
     #[test] fn commands_queue_up_until_the_game_has_read_them() {
         assert_eq!(merge_cmd("", "res,1,2,0"), "res,1,2,0"); assert_eq!(merge_cmd("#", "res,1,2,0"), "res,1,2,0"); assert_eq!(merge_cmd("mount,a/b.pak\n", "res,1,2,0"), "mount,a/b.pak;res,1,2,0");
         assert_eq!(picks_text(&["A/a.pak".into(), "B/b.pak".into()]), "A/a.pak|B/b.pak");
@@ -358,11 +452,41 @@ mod tests {
         assert_eq!(failed_checks(out), ["Check failed: game layouts", "FOV/A.uasset: stamped with its editor's engine versions", "`mods conform X` brings it", "7 ok, 3 warn, 1 fail"]);
         assert!(failed_checks("ok audit\nok imports\n").is_empty());
     }
+    #[test] fn the_hook_goes_in_front_of_the_hero_select_script() {
+        let old = "LocalFinalFunction /Game/FOV/WBP_FOVHeroSelectBootstrap.WBP_FOVHeroSelectBootstrap_C:ExecuteUbergraph_WBP_FOVHeroSelectBootstrap(137)\nReturn Nothing\nEndOfScript\n";
+        let t = hook_construct(old, HOOK).unwrap(); let lines: Vec<&str> = t.lines().collect();
+        assert!(lines[0].starts_with("local RmsPC") && lines.iter().filter(|l| l.starts_with("local ")).count() == 5, "its locals come first");
+        let at = |k: &str| lines.iter().position(|l| l.contains(k)).unwrap();
+        assert!(at("RmsBrainStart") < at("ExecuteUbergraph_WBP_FOVHeroSelectBootstrap(137)") && at("GetAllWidgetsOfClass") < at("RmsBrainStart") && at("AddToViewport") > at("RmsBrainStart"));
+        assert!(t.trim_end().ends_with("EndOfScript") && t.contains("@RmsHookDone:"));
+        assert_eq!(hook_construct(&t, HOOK).unwrap().trim_end(), t.trim_end(), "twice is the same as once");
+        let with_locals = "local X: Int\nLetBool LocalVariable(X) = True\nReturn Nothing\nEndOfScript\n"; let t2 = hook_construct(with_locals, HOOK).unwrap();
+        assert!(t2.lines().take(6).all(|l| l.starts_with("local ")), "the old locals stay with the new ones above all statements");
+        assert!(hook_construct("nothing here", HOOK).is_err());
+    }
+    #[test] fn the_menu_widget_has_every_script_its_calls_need() {
+        let names: Vec<&str> = BRAIN.iter().map(|b| b.0).collect(); let all: Vec<&str> = names.iter().copied().chain(SCRIPTS.iter().map(|s| s.0)).collect();
+        for (i, (n, sig, t)) in BRAIN.iter().enumerate() {
+            assert!(sig.starts_with('(') && t.contains("Return Nothing") && t.trim_end().ends_with("EndOfScript"), "{n}");
+            for l in t.lines() { for w in l.split("LocalVirtualFunction ").skip(1) { let f = w.split('(').next().unwrap_or(""); assert!(all.contains(&f), "{n} calls {f}, which nothing writes");
+                if names.contains(&f) { assert!(names.iter().position(|x| *x == f).unwrap() < i || f == *n, "{n} calls {f}, which is written after it"); } } }
+            for v in ["RmsOpen", "RmsF8Down", "RmsBtns", "RmsActs"] { if t.contains(&format!("InstanceVariable({v})")) { assert!(ART_VARS.iter().any(|x| x.0 == v), "{n} uses {v}"); } }
+            assert!(!t.contains("LoggerRef"), "{n}: the widget has no logger, it writes RMS_MenuLog.txt");
+        }
+        assert_eq!(BRAIN.last().unwrap().0, "RmsBrainStart"); let b = |n: &str| BRAIN.iter().find(|x| x.0 == n).unwrap().2;
+        assert!(b("RmsBrainStart").contains("\"RmsMenuKeys\"") && b("RmsBrainStart").contains("\"RmsCvarLock\"") && b("RmsBrainStart").contains("\"RmsBeat\""), "three timers");
+        assert!(b("RmsBeat").contains("RMS_Alive.txt"));
+        assert!(b("RmsCvarLock").contains("RMS_Cvars.txt") && b("RmsCvarLock").contains("RMS_CvarState.txt") && b("RmsCvarLock").contains("GetConsoleVariableFloatValue") && b("RmsCvarLock").contains("ExecuteConsoleCommand"));
+        assert!(b("RmsMenuKeys").contains("IsInputKeyDown") && b("RmsMenuKeys").contains("'F8'"));
+        assert!(b("RmsMenuBuild").contains("RMS_Lib.txt") && b("RmsMenuBuild").contains("RMS_Picks.txt") && b("RmsMenuBuild").contains("RMS_Cvars.txt"));
+        assert!(b("RmsPick").contains("RMS_Picks.txt") && b("RmsCvEdit").contains("RMS_Cvars.txt"));
+        assert!(SCRIPTS.iter().find(|s| s.0 == "RmsStart").unwrap().2.contains("RmsBrainStart"), "the lobby starts the widget too");
+        assert!(!SCRIPTS.iter().any(|s| s.0 == "RmsCvarLock"), "the lock runs in the widget only");
+    }
     #[test] fn every_in_game_script_is_there() {
-        assert_eq!(SCRIPTS.len(), 7); for (n, sig, t) in SCRIPTS.iter() { assert!(sig.starts_with('('), "{n}"); assert!(t.contains("Return Nothing") && t.trim_end().ends_with("EndOfScript"), "{n}"); }
-        assert!(SCRIPTS[6].2.contains("RmsApply") && SCRIPTS[5].2.contains("RmsSetRes") && SCRIPTS[5].2.contains("RmsCvar") && SCRIPTS[5].2.contains("RmsLibDir"), "later scripts call earlier ones");
+        assert_eq!(SCRIPTS.len(), 6); for (n, sig, t) in SCRIPTS.iter() { assert!(sig.starts_with('('), "{n}"); assert!(t.contains("Return Nothing") && t.trim_end().ends_with("EndOfScript"), "{n}"); }
+        assert!(SCRIPTS[5].2.contains("RmsApply") && SCRIPTS[4].2.contains("RmsSetRes") && SCRIPTS[4].2.contains("RmsCvar") && SCRIPTS[4].2.contains("RmsLibDir"), "later scripts call earlier ones");
         assert!(SCRIPTS[3].2.contains("ExecuteConsoleCommand"));
-        assert!(SCRIPTS[4].0 == "RmsCvarLock" && SCRIPTS[4].2.contains("RMS_Cvars.txt") && SCRIPTS[4].2.contains("RMS_CvarState.txt") && SCRIPTS[4].2.contains("GetConsoleVariableFloatValue"), "the lock reads the held list and reports what the game has");
-        assert!(SCRIPTS[6].2.contains("\"RmsCvarLock\"") && SCRIPTS[6].2.contains("\"RmsPoll\""), "RmsStart starts both timers");
+        assert!(SCRIPTS[5].2.contains("\"RmsPoll\""), "RmsStart starts the poll timer");
     }
 }

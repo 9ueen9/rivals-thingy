@@ -1,0 +1,27 @@
+local Raw: Object</Script/CoreUObject.Object>
+local Raw2: Object</Script/CoreUObject.Object>
+local Btn: Object</Script/UMG.Button>
+local Tb: Object</Script/UMG.TextBlock>
+local T: Text
+local Col: Struct</Script/CoreUObject.LinearColor>
+local D: Delegate</Script/UMG.OnButtonClickedEvent__DelegateSignature>
+local Ok: Int
+LetObj LocalVariable(Raw) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:SpawnObject(ObjectConst(/Script/CoreUObject.Class'/Script/UMG.Button'), LocalVariable(Host))
+Let LocalVariable(Btn) = DynamicCast</Script/UMG.Button>(LocalVariable(Raw))
+LetObj LocalVariable(Raw2) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:SpawnObject(ObjectConst(/Script/CoreUObject.Class'/Script/UMG.TextBlock'), LocalVariable(Host))
+Let LocalVariable(Tb) = DynamicCast</Script/UMG.TextBlock>(LocalVariable(Raw2))
+Let LocalVariable(T) = CallMath /Script/Engine.KismetTextLibrary:Conv_StringToText(LocalVariable(Label))
+LocalVariable(Tb)->VirtualFunction SetText(LocalVariable(T))
+LocalVariable(Btn)->FinalFunction /Script/UMG.PanelWidget:AddChild(LocalVariable(Tb))
+Let LocalVariable(Col) = CallMath /Script/Engine.KismetMathLibrary:MakeColor(0.13f, 0.13f, 0.15f, 1.0f)
+Jump @paint unless LocalVariable(On)
+Let LocalVariable(Col) = CallMath /Script/Engine.KismetMathLibrary:MakeColor(0.10f, 0.42f, 0.95f, 1.0f)
+@paint:
+LocalVariable(Btn)->FinalFunction /Script/UMG.Button:SetBackgroundColor(LocalVariable(Col))
+BindDelegate<RmsClick>(LocalVariable(D), Self)
+LocalVariable(Btn)->AddMulticastDelegate(InstanceVariable(OnClicked in /Script/UMG.Button), LocalVariable(D))
+Let LocalVariable(Ok) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Add(InstanceVariable(RmsBtns), LocalVariable(Btn))
+Let LocalVariable(Ok) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Add(InstanceVariable(RmsActs), LocalVariable(Act))
+LocalVirtualFunction RmsAdd(LocalVariable(Parent), LocalVariable(Btn))
+Return Nothing
+EndOfScript

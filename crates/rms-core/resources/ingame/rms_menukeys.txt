@@ -1,0 +1,19 @@
+local PC: Object</Script/Engine.PlayerController>
+local HasPc: Bool
+local Down: Bool
+local Was: Bool
+local Edge: Bool
+local NotWas: Bool
+LetObj LocalVariable(PC) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:GetPlayerController(Self, 0)
+LetBool LocalVariable(HasPc) = Cast<ObjectToBool>(LocalVariable(PC))
+Jump @done unless LocalVariable(HasPc)
+LetBool LocalVariable(Down) = LocalVariable(PC)->FinalFunction /Script/Engine.PlayerController:IsInputKeyDown(StructConst</Script/InputCore.Key, 32>('F8'))
+LetBool LocalVariable(Was) = InstanceVariable(RmsF8Down)
+LetBool InstanceVariable(RmsF8Down) = LocalVariable(Down)
+LetBool LocalVariable(NotWas) = CallMath /Script/Engine.KismetMathLibrary:Not_PreBool(LocalVariable(Was))
+LetBool LocalVariable(Edge) = CallMath /Script/Engine.KismetMathLibrary:BooleanAND(LocalVariable(Down), LocalVariable(NotWas))
+Jump @done unless LocalVariable(Edge)
+LocalVirtualFunction RmsMenuToggle()
+@done:
+Return Nothing
+EndOfScript

@@ -1,0 +1,8 @@
+Jump @open unless InstanceVariable(RmsOpen)
+LocalVirtualFunction RmsMenuClose()
+Jump @done
+@open:
+LocalVirtualFunction RmsMenuOpen()
+@done:
+Return Nothing
+EndOfScript

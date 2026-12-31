@@ -1,0 +1,10 @@
+local Raw: Object</Script/CoreUObject.Object>
+local Tb: Object</Script/UMG.TextBlock>
+local T: Text
+LetObj LocalVariable(Raw) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:SpawnObject(ObjectConst(/Script/CoreUObject.Class'/Script/UMG.TextBlock'), LocalVariable(Host))
+Let LocalVariable(Tb) = DynamicCast</Script/UMG.TextBlock>(LocalVariable(Raw))
+Let LocalVariable(T) = CallMath /Script/Engine.KismetTextLibrary:Conv_StringToText(LocalVariable(Text))
+LocalVariable(Tb)->VirtualFunction SetText(LocalVariable(T))
+LocalVirtualFunction RmsAdd(LocalVariable(Parent), LocalVariable(Tb))
+Return Nothing
+EndOfScript

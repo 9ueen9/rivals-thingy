@@ -1,6 +1,8 @@
 //! F8 menu page (channels "fm:*"): the CVars the in-game menu offers, and the ones the mod keeps locked.
-//! The list lives in the app's settings (`igCvars`). The CVars marked Hold go into `RMS_Cvars.txt` in the game's data folder (`name value;name value`). The mod's `RmsCvarLock`
-//! script reads that file twice a second, sets back any CVar the game changed, and writes what the game really has into `RMS_CvarState.txt`, which this page shows.
+//! The list lives in the app's settings (`igCvars`). All of it goes into `RMS_Cvars.txt` in the game's data folder, one entry per CVar: `name|value|min|max|step|hold|label`, joined by `;`.
+//! The in-game F8 menu reads it to draw its Graphics rows and writes it back when a value or Hold is changed there; the app takes those changes over (three-way: `fmSeen` is the text the
+//! app wrote last, so a file that differs from it was changed in the game). The mod's `RmsCvarLock` script reads the file twice a second, sets back any held CVar the game changed,
+//! and writes what the game really has into `RMS_CvarState.txt`, which this page shows. The lock and the menu live in a widget that runs in the lobby and in a match.
 use crate::app_ingame::{age_secs, data_dir, queue, sget};
 use crate::ipc::App;
 use crate::json::V;
@@ -35,7 +37,7 @@ pub fn cvar_cmd(name: &str, value: f64) -> Result<String, String> {
 /// a list entry as the page keeps it; a list from before Hold existed holds everything (that is what the CVars were added for)
 fn normalize_cvar(v: &V) -> Option<V> {
     let name = clean_cvar_name(&sget(v, "name"))?;
-    let label = { let l = sget(v, "label").trim().to_string(); if l.is_empty() { name.clone() } else { l.chars().take(48).collect() } };
+    let label = { let l: String = sget(v, "label").chars().map(|c| if c == '|' || c == ';' || c == '"' || c.is_control() { ' ' } else { c }).collect(); let l = l.trim().to_string(); if l.is_empty() { name.clone() } else { l.chars().take(40).collect() } };
     let mut min = num_of(v.get("min"), 0.0);
     let mut max = num_of(v.get("max"), 100.0);
     if max < min { std::mem::swap(&mut min, &mut max); }
@@ -53,9 +55,24 @@ fn clean_list(items: &[V]) -> Vec<V> {
 fn cvars(app: &App) -> Vec<V> {
     match app.load_settings().get("igCvars") { Some(V::Arr(list)) => clean_list(list), _ => default_cvars() }
 }
-/// what RMS_Cvars.txt holds: `name value` for every CVar marked Hold, joined by `;`
-pub fn hold_text(list: &[V]) -> String {
-    list.iter().filter(|c| c.get("hold").map_or(false, |h| h.truthy())).map(|c| format!("{} {}", sget(c, "name"), fmt_cvar_val(num_of(c.get("value"), 0.0)))).collect::<Vec<_>>().join(";")
+/// what RMS_Cvars.txt holds: `name|value|min|max|step|hold|label` for every CVar, joined by `;`
+pub fn file_text(list: &[V]) -> String {
+    list.iter().map(|c| format!("{}|{}|{}|{}|{}|{}|{}", sget(c, "name"), fmt_cvar_val(num_of(c.get("value"), 0.0)), fmt_cvar_val(num_of(c.get("min"), 0.0)), fmt_cvar_val(num_of(c.get("max"), 100.0)), fmt_cvar_val(num_of(c.get("step"), 1.0)),
+        if c.get("hold").map_or(false, |h| h.truthy()) { "1" } else { "0" }, sget(c, "label"))).collect::<Vec<_>>().join(";")
+}
+/// the file as the game left it -> (lower-case name, value, hold)
+pub fn parse_file(text: &str) -> Vec<(String, f64, bool)> {
+    text.split(';').filter_map(|e| { let p: Vec<&str> = e.trim().split('|').collect(); if p.len() < 6 { return None; }
+        let v = p[1].trim().parse::<f64>().ok().filter(|f| f.is_finite())?; if clean_cvar_name(p[0]).is_none() { return None; } Some((p[0].trim().to_ascii_lowercase(), v, p[5].trim() == "1")) }).collect()
+}
+/// the list with what the game changed in the file taken over: the value (kept inside the range) and Hold of each entry it still knows
+pub fn merge_game_edits(list: &[V], edits: &[(String, f64, bool)]) -> Vec<V> {
+    list.iter().map(|c| {
+        let Some((_, v, h)) = edits.iter().find(|(n, _, _)| n.eq_ignore_ascii_case(&sget(c, "name"))) else { return c.clone() };
+        let (min, max) = (num_of(c.get("min"), 0.0), num_of(c.get("max"), 100.0));
+        let mut o: Vec<(String, V)> = c.obj().iter().filter(|(k, _)| k != "value" && k != "hold").cloned().collect();
+        o.push(("value".into(), V::Num(v.clamp(min, max)))); o.push(("hold".into(), V::Bool(*h))); V::Obj(o)
+    }).collect()
 }
 /// `name=value;name=value` as the mod writes it -> lower-case name to the value the game has
 pub fn parse_seen(text: &str) -> HashMap<String, f64> {
@@ -69,12 +86,26 @@ pub fn status_of(hold: bool, alive: bool, lock_runs: bool, want: f64, seen: Opti
     if !lock_runs { return "nolock"; }
     match seen { None => "waiting", Some(v) if (v - want).abs() <= SAME => "held", Some(_) => "reset" }
 }
-/// write the held list where the mod reads it (only when it differs); false when the game's folder is not known yet or the file cannot be written
+/// what is in the file now and what to write: (text to write, list to keep). A file that is not the text the app wrote last was changed in the game: its values win,
+/// the label, range and step stay the app's. `None` as the text means the file is already right.
+pub fn plan_sync(list: &[V], seen: &str, file: Option<&str>) -> (Option<String>, Option<Vec<V>>) {
+    let mine = file_text(list);
+    match file {
+        Some(f) if f == mine => (None, None),
+        Some(f) if f != seen && !f.trim().is_empty() => { let merged = merge_game_edits(list, &parse_file(f)); let text = file_text(&merged); (if text == f { None } else { Some(text) }, Some(merged)) }
+        _ => (Some(mine), None),
+    }
+}
+/// keep RMS_Cvars.txt and the saved list in step; false when the game's folder is not known yet or the file cannot be written
 pub fn sync_file(app: &App) -> bool {
     let Some(d) = data_dir(app) else { return false };
-    let text = hold_text(&cvars(app)); let f = d.join(HOLD_FILE);
-    if fs::read_to_string(&f).map_or(false, |old| old == text) { return true; }
-    fs::write(&f, text).is_ok()
+    let list = cvars(app); let f = d.join(HOLD_FILE); let file = fs::read_to_string(&f).ok(); let seen = sget(&app.load_settings(), "fmSeen");
+    let (write, keep) = plan_sync(&list, &seen, file.as_deref());
+    let final_list = keep.clone().unwrap_or(list);
+    if keep.is_some() { app.save_settings(&V::obj_of(vec![("igCvars", V::Arr(final_list.clone()))])); }
+    let now = match write { Some(t) => { if fs::write(&f, &t).is_err() { return false; } t } None => file.unwrap_or_else(|| file_text(&final_list)) };
+    if now != seen { app.save_settings(&V::obj_of(vec![("fmSeen", V::s(&now))])); }
+    true
 }
 
 fn state(app: &App) -> Result<V, String> {
@@ -93,7 +124,8 @@ fn state(app: &App) -> Result<V, String> {
 }
 fn save(app: &App, a: &V) -> Result<V, String> {
     let V::Arr(arr) = a else { return Err("Expected a list of CVars.".into()) };
-    app.save_settings(&V::obj_of(vec![("igCvars", V::Arr(clean_list(arr)))]));
+    let list = clean_list(arr); app.save_settings(&V::obj_of(vec![("igCvars", V::Arr(list.clone())), ("fmSeen", V::s(&file_text(&list)))]));
+    if let Some(d) = data_dir(app) { let _ = fs::write(d.join(HOLD_FILE), file_text(&list)); }
     state(app)
 }
 fn not_talking() -> String { "The game has not talked to the mod yet, so there is nowhere to send this. Start the game, log in, then press Find in the Connection card of the In-game page.".into() }
@@ -132,20 +164,49 @@ mod tests {
         assert!(cvar_cmd("r.Bad,cmd", 1.0).is_err());
         assert!(cvar_cmd("", 1.0).is_err());
     }
-    #[test] fn only_the_held_cvars_reach_the_mod() {
-        let list = clean_list(&[
-            V::obj_of(vec![("name", V::s("r.ScreenPercentage")), ("value", V::Num(75.0)), ("min", V::Num(30.0)), ("max", V::Num(100.0)), ("hold", V::Bool(true))]),
-            V::obj_of(vec![("name", V::s("r.Sharpen")), ("value", V::Num(0.5)), ("min", V::Num(0.0)), ("max", V::Num(2.0)), ("hold", V::Bool(false))]),
+    fn list_of(items: Vec<V>) -> Vec<V> { clean_list(&items) }
+    fn entry(name: &str, label: &str, value: f64, min: f64, max: f64, hold: bool) -> V { V::obj_of(vec![("name", V::s(name)), ("label", V::s(label)), ("value", V::Num(value)), ("min", V::Num(min)), ("max", V::Num(max)), ("step", V::Num(1.0)), ("hold", V::Bool(hold))]) }
+    #[test] fn the_whole_list_reaches_the_mod_with_its_ranges() {
+        let list = list_of(vec![
+            entry("r.ScreenPercentage", "Render scale", 75.0, 30.0, 100.0, true),
+            entry("r.Sharpen", "Sharpen | strong; really", 0.5, 0.0, 2.0, false),
             V::obj_of(vec![("name", V::s("r.Old")), ("value", V::Num(2.0)), ("min", V::Num(0.0)), ("max", V::Num(4.0))]),
             V::obj_of(vec![("name", V::s("R.SCREENPERCENTAGE")), ("value", V::Num(50.0))]),
             V::obj_of(vec![("name", V::s("bad name"))]),
         ]);
         assert_eq!(list.len(), 3, "a repeated name and a bad name are dropped");
-        assert_eq!(hold_text(&list), "r.ScreenPercentage 75;r.Old 2", "a list from before Hold existed holds everything");
-        assert_eq!(hold_text(&[]), "");
-        assert_eq!(hold_text(&clean_list(&default_cvars())), "", "the starting list holds nothing until you ask");
-        let v = clean_list(&[V::obj_of(vec![("name", V::s("r.X")), ("value", V::Num(500.0)), ("min", V::Num(0.0)), ("max", V::Num(10.0)), ("hold", V::Bool(true))])]);
-        assert_eq!(hold_text(&v), "r.X 10", "the value stays inside the range");
+        assert_eq!(file_text(&list), "r.ScreenPercentage|75|30|100|1|1|Render scale;r.Sharpen|0.5|0|2|1|0|Sharpen   strong  really;r.Old|2|0|4|1|1|r.Old", "a list from before Hold existed holds everything, and a label cannot break the file");
+        assert_eq!(file_text(&[]), "");
+        assert_eq!(file_text(&clean_list(&default_cvars())), "r.ScreenPercentage|100|30|100|1|0|Render scale", "the starting list holds nothing until you ask");
+        let v = list_of(vec![entry("r.X", "X", 500.0, 0.0, 10.0, true)]);
+        assert!(file_text(&v).starts_with("r.X|10|"), "the value stays inside the range");
+    }
+    #[test] fn reads_what_the_game_wrote_back() {
+        let got = parse_file("r.ScreenPercentage|66|30|100|1|1|Render scale;broken;r.Bad|abc|0|1|1|1|x;r.Sharpen|0.5|0|2|1|0|Sharpen;");
+        assert_eq!(got, vec![("r.screenpercentage".to_string(), 66.0, true), ("r.sharpen".to_string(), 0.5, false)]);
+        assert!(parse_file("").is_empty());
+    }
+    #[test] fn a_change_in_the_game_wins_over_the_file_but_not_over_the_app() {
+        let list = list_of(vec![entry("r.ScreenPercentage", "Render scale", 100.0, 30.0, 100.0, false)]);
+        let mine = file_text(&list);
+        // nothing changed anywhere
+        assert_eq!(plan_sync(&list, &mine, Some(&mine)), (None, None));
+        // no file yet, or an empty one: the app writes it
+        assert_eq!(plan_sync(&list, "", None).0.as_deref(), Some(mine.as_str()));
+        assert_eq!(plan_sync(&list, &mine, Some("")).0.as_deref(), Some(mine.as_str()));
+        // the app changed the list: the file still holds what the app wrote before, so the app writes again
+        let newer = list_of(vec![entry("r.ScreenPercentage", "Render scale", 80.0, 30.0, 100.0, true)]);
+        assert_eq!(plan_sync(&newer, &mine, Some(&mine)).0.as_deref(), Some(file_text(&newer).as_str()));
+        // the player changed it in the game: its value and Hold come into the app, the file keeps what the game wrote
+        let game = "r.ScreenPercentage|55|30|100|1|1|Render scale";
+        let (write, keep) = plan_sync(&list, &mine, Some(game)); assert_eq!(write, None);
+        let keep = keep.unwrap(); assert_eq!(num_of(keep[0].get("value"), 0.0), 55.0); assert!(keep[0].get("hold").unwrap().truthy()); assert_eq!(sget(&keep[0], "label"), "Render scale");
+        // a value outside the range from the game is held to the range, and the file is put right
+        let (write, keep) = plan_sync(&list, &mine, Some("r.ScreenPercentage|500|30|100|1|1|x")); assert_eq!(write.as_deref(), Some("r.ScreenPercentage|100|30|100|1|1|Render scale")); assert_eq!(num_of(keep.unwrap()[0].get("value"), 0.0), 100.0);
+        // an entry the game does not mention stays as it was
+        let two = list_of(vec![entry("r.A", "A", 1.0, 0.0, 5.0, false), entry("r.B", "B", 2.0, 0.0, 5.0, false)]);
+        let (_, keep) = plan_sync(&two, &file_text(&two), Some("r.B|4|0|5|1|1|B")); let keep = keep.unwrap();
+        assert_eq!(num_of(keep[0].get("value"), 0.0), 1.0); assert_eq!(num_of(keep[1].get("value"), 0.0), 4.0);
     }
     #[test] fn reads_what_the_game_has() {
         let m = parse_seen("r.ScreenPercentage=75.000000;r.Sharpen=0.500000;broken;r.Bad=abc;");

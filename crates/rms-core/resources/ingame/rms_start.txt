@@ -1,8 +1,10 @@
 local Handle: Struct</Script/Engine.TimerHandle>
-local LockHandle: Struct</Script/Engine.TimerHandle>
+local Brain: Object</Script/UMG.UserWidget>
 InstanceVariable(LoggerRef)->LocalVirtualFunction AppendLog("[RMS] start")
 LocalVirtualFunction RmsApply()
 Let LocalVariable(Handle) = CallMath /Script/Engine.KismetSystemLibrary:K2_SetTimer(Self, "RmsPoll", 1.0f, True, 0.0f, 0.0f)
-Let LocalVariable(LockHandle) = CallMath /Script/Engine.KismetSystemLibrary:K2_SetTimer(Self, "RmsCvarLock", 0.5f, True, 0.0f, 0.0f)
+LetObj LocalVariable(Brain) = ObjectConst(/Script/UMG.Default__WidgetBlueprintLibrary)->FinalFunction /Script/UMG.WidgetBlueprintLibrary:Create(Self, ObjectConst(/Game/Marvel/ProjectSigeon/UI/WBP_SigeonArt.WBP_SigeonArt_C), NoObject)
+LocalVariable(Brain)->VirtualFunction RmsBrainStart()
+LocalVariable(Brain)->FinalFunction /Script/UMG.UserWidget:AddToViewport(990)
 Return Nothing
 EndOfScript

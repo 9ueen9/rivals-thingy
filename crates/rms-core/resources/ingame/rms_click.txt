@@ -1,0 +1,85 @@
+local Count: Int
+local I: Int
+local More: Bool
+local B: Object</Script/UMG.Button>
+local Hov: Bool
+local Act: Str
+local Head: Str
+local Is: Bool
+local Rest: Str
+local Parts: Array<Str>
+local PCount: Int
+local Hero: Str
+local Rel: Str
+local Idx: Int
+local Mode: Str
+local Sign: Str
+local Step: Int
+local Two: Bool
+local Line: Str
+Let LocalVariable(Count) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(InstanceVariable(RmsBtns))
+Let LocalVariable(I) = 0
+@loop:
+LetBool LocalVariable(More) = CallMath /Script/Engine.KismetMathLibrary:Less_IntInt(LocalVariable(I), LocalVariable(Count))
+Jump @none unless LocalVariable(More)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(InstanceVariable(RmsBtns), LocalVariable(I), LocalVariable(B))
+LetBool LocalVariable(Hov) = LocalVariable(B)->FinalFunction /Script/UMG.Widget:IsHovered()
+Jump @nexti unless LocalVariable(Hov)
+Jump @found
+@nexti:
+Let LocalVariable(I) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(I), 1)
+Jump @loop
+@found:
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(InstanceVariable(RmsActs), LocalVariable(I), LocalVariable(Act))
+LetBool LocalVariable(Is) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Act), "close")
+Jump @nclose unless LocalVariable(Is)
+LocalVirtualFunction RmsMenuClose()
+Jump @end
+@nclose:
+Let LocalVariable(Head) = CallMath /Script/Engine.KismetStringLibrary:Left(LocalVariable(Act), 5)
+LetBool LocalVariable(Is) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Head), "hero:")
+Jump @nhero unless LocalVariable(Is)
+Let LocalVariable(Sign) = CallMath /Script/Engine.KismetStringLibrary:Mid(LocalVariable(Act), 5, 1)
+Let LocalVariable(Step) = -1
+LetBool LocalVariable(Is) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Sign), "+")
+Jump @hstep unless LocalVariable(Is)
+Let LocalVariable(Step) = 1
+@hstep:
+LocalVirtualFunction RmsHero(LocalVariable(Step))
+LocalVirtualFunction RmsMenuBuild()
+Jump @end
+@nhero:
+LetBool LocalVariable(Is) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Head), "pick:")
+Jump @npick unless LocalVariable(Is)
+Let LocalVariable(Rest) = CallMath /Script/Engine.KismetStringLibrary:Mid(LocalVariable(Act), 5, 1000)
+Let LocalVariable(Parts) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(Rest), "|", True)
+Let LocalVariable(PCount) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Parts))
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 0, LocalVariable(Hero))
+Let LocalVariable(Rel) = ""
+LetBool LocalVariable(Two) = CallMath /Script/Engine.KismetMathLibrary:GreaterEqual_IntInt(LocalVariable(PCount), 2)
+Jump @dopick unless LocalVariable(Two)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 1, LocalVariable(Rel))
+@dopick:
+LocalVirtualFunction RmsPick(LocalVariable(Hero), LocalVariable(Rel))
+LocalVirtualFunction RmsMenuBuild()
+Jump @end
+@npick:
+Let LocalVariable(Head) = CallMath /Script/Engine.KismetStringLibrary:Left(LocalVariable(Act), 3)
+LetBool LocalVariable(Is) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Head), "cv:")
+Jump @end unless LocalVariable(Is)
+Let LocalVariable(Rest) = CallMath /Script/Engine.KismetStringLibrary:Mid(LocalVariable(Act), 3, 1000)
+Let LocalVariable(Parts) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(Rest), ":", True)
+Let LocalVariable(PCount) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Parts))
+LetBool LocalVariable(Two) = CallMath /Script/Engine.KismetMathLibrary:GreaterEqual_IntInt(LocalVariable(PCount), 2)
+Jump @end unless LocalVariable(Two)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 0, LocalVariable(Rest))
+Let LocalVariable(Idx) = CallMath /Script/Engine.KismetStringLibrary:Conv_StringToInt(LocalVariable(Rest))
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 1, LocalVariable(Mode))
+LocalVirtualFunction RmsCvEdit(LocalVariable(Idx), LocalVariable(Mode))
+LocalVirtualFunction RmsMenuBuild()
+Jump @end
+@none:
+LocalVirtualFunction RmsLog("[RMS] menu click: no button under the mouse")
+@end:
+Return Nothing
+EndOfScript
