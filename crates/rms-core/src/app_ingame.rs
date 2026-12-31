@@ -218,9 +218,19 @@ fn write_picks(app: &App) -> Result<bool, String> {
     let Some(d) = data_dir(app) else { return Ok(false) }; let rs = rows(app); let p = picks(app);
     let text = picks_text(&pick_rels(app, &rs, &p));
     fs::write(d.join("RMS_Picks.txt"), &text).map_err(|e| format!("Could not write RMS_Picks.txt: {e}"))?;
-    let items: Vec<(String, String, String, String)> = rs.iter().filter(|r| in_lib(app, r)).map(|r| (r.hero.clone(), r.rel(), r.skin.clone(), if r.target.is_empty() { r.skin.clone() } else { format!("{} on {}", r.skin, r.target) })).collect();
-    fs::write(d.join("RMS_Lib.txt"), lib_text(&items)).map_err(|e| format!("Could not write RMS_Lib.txt: {e}"))?;
+    fs::write(d.join("RMS_Lib.txt"), lib_text(&lib_items(app, &rs))).map_err(|e| format!("Could not write RMS_Lib.txt: {e}"))?;
     app.save_settings(&V::obj_of(vec![("igPicksSeen", V::s(&text))])); Ok(true)
+}
+/// the swaps whose files are in the library, as the in-game menu lists them: (hero, rel, skin id, label)
+fn lib_items(app: &App, rs: &[Row]) -> Vec<(String, String, String, String)> {
+    rs.iter().filter(|r| in_lib(app, r)).map(|r| (r.hero.clone(), r.rel(), r.skin.clone(), if r.target.is_empty() { r.skin.clone() } else { format!("{} on {}", r.skin, r.target) })).collect()
+}
+/// the game's menu list must match the library whatever the app did last: a library filled before the menu existed, or one the app changed while no data folder was known, still gets
+/// its RMS_Lib.txt (and an RMS_Picks.txt) the next time the page loads or a build finishes. Only writes when the file differs.
+fn sync_lib(app: &App) {
+    let Some(d) = data_dir(app) else { return }; let rs = rows(app); let text = lib_text(&lib_items(app, &rs)); let f = d.join("RMS_Lib.txt");
+    if fs::read_to_string(&f).map_or(true, |t| t != text) { let _ = fs::write(&f, &text); }
+    let pf = d.join("RMS_Picks.txt"); if !pf.exists() { let _ = write_picks(app); }
 }
 /// a pick made in the game's F8 menu changed RMS_Picks.txt: the page takes it over (the file differs from what the app wrote last and from what the saved picks would give)
 fn pull_picks(app: &App) {
@@ -239,7 +249,7 @@ pub(crate) fn queue(app: &App, cmd: &str) -> Result<(bool, bool), String> {
 
 // ------------------------------------------------------------------ state
 fn state(app: &App) -> Result<V, String> {
-    pull_picks(app);
+    pull_picks(app); sync_lib(app);
     let e = app.env(); if e.get("gameFound").and_then(|x| x.bool()) != Some(true) { return Ok(V::obj_of(vec![("gameFound", V::Bool(false))])); }
     let cli = app.make_cli(F)?; let s = app.load_settings(); let inst = installed(&cli)?;
     let mut pps = sget(&s, "igPps"); if pps.is_empty() || !inst.iter().any(|i| i.name.eq_ignore_ascii_case(&pps)) { pps = guess(&inst, &["pps", "sigeon"]); }
@@ -315,6 +325,7 @@ fn build_inner(app: &App) -> Result<V, String> {
     let prev = strs_of(s.get("igBuilt").and_then(|b| b.get("disabled"))); let mut all = prev; for d in &off { if !all.iter().any(|x| x.eq_ignore_ascii_case(d)) { all.push(d.clone()); } }
     app.save_settings(&V::obj_of(vec![("igBuilt", V::obj_of(vec![("at", V::Int(now_ms())), ("pps", V::s(&pps)), ("fov", V::s(&fov)), ("disabled", V::strs(&all))])), ("igPps", V::s(&pps)), ("igFov", V::s(if fov.is_empty() { "-" } else { &fov }))]));
     log(app, &format!("Installed {MOD} in the game's ~mods folder"), "ok");
+    pull_picks(app); if write_picks(app).unwrap_or(false) { log(app, &format!("The in-game menu lists {} swap(s) from the library", lib_items(app, &rows(app)).len()), "dim"); }
     Ok(V::obj_of(vec![("ok", V::Bool(true)), ("name", V::s(MOD)), ("disabled", V::strs(&off)), ("checkFailed", V::Bool(!ok_check))]))
 }
 fn unbuild(app: &App) -> Result<V, String> {

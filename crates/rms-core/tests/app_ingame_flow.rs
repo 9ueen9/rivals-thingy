@@ -105,6 +105,12 @@ fn ingame_flow() {
     fs::write(data.join("RMS_Cmd.txt"), "#").unwrap();          // the game has read it
     let r = call("ig:pick", "[{\"hero\":\"Phoenix\"}]"); assert!(bs(&r, "sent")); assert_eq!(fs::read_to_string(data.join("RMS_Cmd.txt")).unwrap(), "unmount,Phoenix/Phoenix_1054500_on_1054001_9999999_P.pak"); assert_eq!(fs::read_to_string(data.join("RMS_Picks.txt")).unwrap(), "", "no pick: nothing to mount");
 
+    // a menu list lost (or never written, as for a library made before the menu existed) comes back when the page loads
+    fs::remove_file(data.join("RMS_Lib.txt")).unwrap(); fs::remove_file(data.join("RMS_Picks.txt")).unwrap();
+    let s = call("ig:state", "[]"); assert_eq!(s.get("lib").unwrap().get("rows").unwrap().arr().len(), 2);
+    let list = fs::read_to_string(data.join("RMS_Lib.txt")).expect("the page load writes RMS_Lib.txt"); assert!(list.contains("Phoenix|Phoenix/Phoenix_1054102_9999999_P.pak|1054102|") && list.contains("|1054500 on 1054001|"), "{list}");
+    assert!(data.join("RMS_Picks.txt").exists(), "and an RMS_Picks.txt the game can read");
+
     // resolution: live, and saved for the next start
     fs::write(data.join("RMS_Cmd.txt"), "#").unwrap();
     assert!(st(&call("ig:res", "[{\"x\":100,\"y\":1440,\"mode\":0}]"), "error").contains("between 200 and 16384")); assert!(st(&call("ig:res", "[{\"x\":2560,\"y\":1440,\"mode\":3}]"), "error").contains("window mode"));
