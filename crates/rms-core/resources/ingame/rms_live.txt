@@ -1,0 +1,112 @@
+local PC: Object</Script/Engine.PlayerController>
+local HasPc: Bool
+local Pawn: Object</Script/Engine.Actor>
+local HasPawn: Bool
+local Comps: Array<Object</Script/Engine.ActorComponent>>
+local Count: Int
+local I: Int
+local More: Bool
+local Comp: Object</Script/Engine.ActorComponent>
+local Sk: Object</Script/Engine.SkeletalMeshComponent>
+local IsSk: Bool
+local Mesh: Object</Script/Engine.SkeletalMesh>
+local HasMesh: Bool
+local Path: Str
+local Ch: Str
+local Marker: Str
+local Before: Str
+local After: Str
+local Cur: Str
+local Rest: Str
+local Found: Bool
+local Found2: Bool
+local Both: Bool
+local CurLen: Int
+local Len7: Bool
+local SameId: Bool
+local Change: Bool
+local NewPath: Str
+local SoftPath: Struct</Script/CoreUObject.SoftObjectPath>
+local SoftRef: SoftObject</Script/CoreUObject.Object>
+local Loaded: Object</Script/CoreUObject.Object>
+local NewMesh: Object</Script/Engine.SkeletalMesh>
+local HasNew: Bool
+local SkinNum: Int
+local Line: Str
+local Count2: Int
+local SkinLen: Int
+local SkinOk: Bool
+local CountS: Str
+Let LocalVariable(SkinLen) = CallMath /Script/Engine.KismetStringLibrary:Len(LocalVariable(Skin))
+LetBool LocalVariable(SkinOk) = CallMath /Script/Engine.KismetMathLibrary:EqualEqual_IntInt(LocalVariable(SkinLen), 7)
+Jump @done unless LocalVariable(SkinOk)
+Let LocalVariable(SkinNum) = CallMath /Script/Engine.KismetStringLibrary:Conv_StringToInt(LocalVariable(Skin))
+Let LocalVariable(Ch) = CallMath /Script/Engine.KismetStringLibrary:Left(LocalVariable(Skin), 4)
+Let LocalVariable(Marker) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("/Characters/", LocalVariable(Ch))
+Let LocalVariable(Marker) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Marker), "/")
+LetObj LocalVariable(PC) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:GetPlayerController(Self, 0)
+LetBool LocalVariable(HasPc) = Cast<ObjectToBool>(LocalVariable(PC))
+Jump @done unless LocalVariable(HasPc)
+LetObj LocalVariable(Pawn) = LocalVariable(PC)->FinalFunction /Script/Engine.Controller:K2_GetPawn()
+LetBool LocalVariable(HasPawn) = Cast<ObjectToBool>(LocalVariable(Pawn))
+Jump @done unless LocalVariable(HasPawn)
+Let LocalVariable(Comps) = LocalVariable(Pawn)->FinalFunction /Script/Engine.Actor:K2_GetComponentsByClass(ObjectConst(/Script/Engine.SkeletalMeshComponent))
+Let LocalVariable(Count) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Comps))
+Let LocalVariable(I) = 0
+Let LocalVariable(Count2) = 0
+@loop:
+LetBool LocalVariable(More) = CallMath /Script/Engine.KismetMathLibrary:Less_IntInt(LocalVariable(I), LocalVariable(Count))
+Jump @report unless LocalVariable(More)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Comps), LocalVariable(I), LocalVariable(Comp))
+Let LocalVariable(Sk) = DynamicCast</Script/Engine.SkeletalMeshComponent>(LocalVariable(Comp))
+LetBool LocalVariable(IsSk) = Cast<ObjectToBool>(LocalVariable(Sk))
+Jump @next unless LocalVariable(IsSk)
+LetObj LocalVariable(Mesh) = LocalVariable(Sk)->FinalFunction /Script/Engine.SkeletalMeshComponent:GetSkeletalMeshAsset()
+LetBool LocalVariable(HasMesh) = Cast<ObjectToBool>(LocalVariable(Mesh))
+Jump @next unless LocalVariable(HasMesh)
+Let LocalVariable(Path) = CallMath /Script/Engine.KismetSystemLibrary:GetPathName(LocalVariable(Mesh))
+LetBool LocalVariable(Found) = CallMath /Script/Engine.KismetStringLibrary:Split(LocalVariable(Path), LocalVariable(Marker), LocalVariable(Before), LocalVariable(After), ByteConst(0), ByteConst(0))
+Jump @next unless LocalVariable(Found)
+LetBool LocalVariable(Found2) = CallMath /Script/Engine.KismetStringLibrary:Split(LocalVariable(After), "/", LocalVariable(Cur), LocalVariable(Rest), ByteConst(0), ByteConst(0))
+Jump @next unless LocalVariable(Found2)
+Let LocalVariable(CurLen) = CallMath /Script/Engine.KismetStringLibrary:Len(LocalVariable(Cur))
+LetBool LocalVariable(Len7) = CallMath /Script/Engine.KismetMathLibrary:EqualEqual_IntInt(LocalVariable(CurLen), 7)
+Jump @next unless LocalVariable(Len7)
+LetBool LocalVariable(SameId) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Cur), LocalVariable(Skin))
+LetBool LocalVariable(Change) = CallMath /Script/Engine.KismetMathLibrary:Not_PreBool(LocalVariable(SameId))
+Jump @next unless LocalVariable(Change)
+Let LocalVariable(NewPath) = CallMath /Script/Engine.KismetStringLibrary:Replace(LocalVariable(Path), LocalVariable(Cur), LocalVariable(Skin), ByteConst(0))
+Let LocalVariable(SoftPath) = CallMath /Script/Engine.KismetSystemLibrary:MakeSoftObjectPath(LocalVariable(NewPath))
+Let LocalVariable(SoftRef) = CallMath /Script/Engine.KismetSystemLibrary:Conv_SoftObjPathToSoftObjRef(LocalVariable(SoftPath))
+LetObj LocalVariable(Loaded) = CallMath /Script/Engine.KismetSystemLibrary:LoadAsset_Blocking(LocalVariable(SoftRef))
+Let LocalVariable(NewMesh) = DynamicCast</Script/Engine.SkeletalMesh>(LocalVariable(Loaded))
+LetBool LocalVariable(HasNew) = Cast<ObjectToBool>(LocalVariable(NewMesh))
+Jump @missing unless LocalVariable(HasNew)
+LocalVariable(Sk)->FinalFunction /Script/Engine.SkeletalMeshComponent:SetSkeletalMeshAsset(LocalVariable(NewMesh))
+LocalVariable(Sk)->VirtualFunction SetMaterial(0, NoObject)
+LocalVariable(Sk)->VirtualFunction SetMaterial(1, NoObject)
+LocalVariable(Sk)->VirtualFunction SetMaterial(2, NoObject)
+LocalVariable(Sk)->VirtualFunction SetMaterial(3, NoObject)
+LocalVariable(Sk)->VirtualFunction SetMaterial(4, NoObject)
+LocalVariable(Sk)->VirtualFunction SetMaterial(5, NoObject)
+LocalVariable(Sk)->VirtualFunction SetMaterial(6, NoObject)
+LocalVariable(Sk)->VirtualFunction SetMaterial(7, NoObject)
+LocalVariable(Sk)->FinalFunction /Script/Engine.SkeletalMeshComponent:MarvelSetMeshSkinID(LocalVariable(SkinNum))
+Let LocalVariable(Count2) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(Count2), 1)
+Jump @next
+@missing:
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] live: no mesh at ", LocalVariable(NewPath))
+LocalVirtualFunction RmsLog(LocalVariable(Line))
+@next:
+Let LocalVariable(I) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(I), 1)
+Jump @loop
+@report:
+Let LocalVariable(CountS) = CallMath /Script/Engine.KismetStringLibrary:Conv_IntToString(LocalVariable(Count2))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] live: skin ", LocalVariable(Skin))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Line), " on ")
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Line), LocalVariable(CountS))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Line), " mesh parts")
+LocalVirtualFunction RmsLog(LocalVariable(Line))
+@done:
+Return Nothing
+EndOfScript

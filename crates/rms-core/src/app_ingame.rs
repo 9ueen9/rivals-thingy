@@ -27,7 +27,7 @@ const ART_VARS: [(&str, &str); 4] = [("RmsOpen", "Bool"), ("RmsF8Down", "Bool"),
 const HOOK_ASSET: &str = "/Game/FOV/WBP_FOVHeroSelectBootstrap";
 const HOOK: &str = include_str!("../resources/ingame/rms_herohook.txt");
 /// (function, signature, text) written into the widget: in this order, since a later one calls an earlier one
-const BRAIN: [(&str, &str, &str); 18] = [
+const BRAIN: [(&str, &str, &str); 19] = [
     ("RmsLog", "(Msg: Str)", include_str!("../resources/ingame/rms_log.txt")),
     ("RmsBeat", "()", include_str!("../resources/ingame/rms_beat.txt")),
     ("RmsCvarLock", "()", include_str!("../resources/ingame/rms_cvarlock.txt")),
@@ -39,6 +39,7 @@ const BRAIN: [(&str, &str, &str); 18] = [
     ("RmsCvEdit", "(Pos: Int, Mode: Str)", include_str!("../resources/ingame/rms_cvedit.txt")),
     ("RmsPick", "(Hero: Str, Rel: Str)", include_str!("../resources/ingame/rms_pick.txt")),
     ("RmsHero", "(Step: Int)", include_str!("../resources/ingame/rms_hero.txt")),
+    ("RmsLive", "(Skin: Str)", include_str!("../resources/ingame/rms_live.txt")),
     ("RmsMenuBuild", "()", include_str!("../resources/ingame/rms_menubuild.txt")),
     ("RmsMenuClose", "()", include_str!("../resources/ingame/rms_menuclose.txt")),
     ("RmsMenuOpen", "()", include_str!("../resources/ingame/rms_menuopen.txt")),
@@ -197,11 +198,12 @@ fn newer_in_mods(app: &App, md: &Path, r: &Row) -> bool {
 
 /// the swaps the game mounts at login, as `hero/mod.pak` paths (only those whose files are in the library)
 fn pick_rels(app: &App, rs: &[Row], p: &[(String, String)]) -> Vec<String> { p.iter().filter_map(|(_, id)| rs.iter().find(|r| &r.id == id)).filter(|r| in_lib(app, r)).map(|r| r.rel()).collect() }
-/// what RMS_Lib.txt holds for the in-game menu: `Hero|hero/mod.pak|label` for every swap whose files are in the library, joined by `;`
+/// what RMS_Lib.txt holds for the in-game menu: `Hero|hero/mod.pak|label|skin id` for every swap whose files are in the library, joined by `;`. The skin id is what the panel
+/// puts on the character's mesh parts when you pick it. Items are (hero, rel, skin id, label).
 pub fn lib_text(items: &[(String, String, String, String)]) -> String {
     let clean = |t: &str| -> String { t.chars().map(|c| if c == '|' || c == ';' || c == '"' || c.is_control() { ' ' } else { c }).collect() };
     let mut v: Vec<&(String, String, String, String)> = items.iter().collect(); v.sort_by_key(|(h, _, _, l)| (h.to_ascii_lowercase(), l.clone()));
-    v.iter().map(|(h, rel, _, l)| format!("{}|{}|{}", clean(h), clean(rel), clean(l))).collect::<Vec<_>>().join(";")
+    v.iter().map(|(h, rel, id, l)| format!("{}|{}|{}|{}", clean(h), clean(rel), clean(l), clean(id))).collect::<Vec<_>>().join(";")
 }
 /// the picks the game wrote into RMS_Picks.txt (`hero/mod.pak|hero/mod.pak`) as (hero, id), from the library rows (id, hero, rel); a path the library does not know is dropped
 pub fn picks_from_text(rows: &[(String, String, String)], text: &str) -> Vec<(String, String)> {
@@ -216,7 +218,7 @@ fn write_picks(app: &App) -> Result<bool, String> {
     let Some(d) = data_dir(app) else { return Ok(false) }; let rs = rows(app); let p = picks(app);
     let text = picks_text(&pick_rels(app, &rs, &p));
     fs::write(d.join("RMS_Picks.txt"), &text).map_err(|e| format!("Could not write RMS_Picks.txt: {e}"))?;
-    let items: Vec<(String, String, String, String)> = rs.iter().filter(|r| in_lib(app, r)).map(|r| (r.hero.clone(), r.rel(), r.id.clone(), if r.target.is_empty() { r.skin.clone() } else { format!("{} on {}", r.skin, r.target) })).collect();
+    let items: Vec<(String, String, String, String)> = rs.iter().filter(|r| in_lib(app, r)).map(|r| (r.hero.clone(), r.rel(), r.skin.clone(), if r.target.is_empty() { r.skin.clone() } else { format!("{} on {}", r.skin, r.target) })).collect();
     fs::write(d.join("RMS_Lib.txt"), lib_text(&items)).map_err(|e| format!("Could not write RMS_Lib.txt: {e}"))?;
     app.save_settings(&V::obj_of(vec![("igPicksSeen", V::s(&text))])); Ok(true)
 }
@@ -434,10 +436,10 @@ mod tests {
         assert!(patch_mountmods("Return Nothing").unwrap_err().contains("does not look like the version"));
     }
     #[test] fn the_menu_gets_the_library_and_the_app_takes_its_picks_back() {
-        let items = vec![("Phoenix".to_string(), "Phoenix/Phoenix_1054102_9999999_P.pak".to_string(), "x".to_string(), "1054102".to_string()), ("Adam".to_string(), "Adam/Adam_1011501_on_1011001_9999999_P.pak".to_string(), "y".to_string(), "1011501 on 1011001".to_string())];
-        assert_eq!(lib_text(&items), "Adam|Adam/Adam_1011501_on_1011001_9999999_P.pak|1011501 on 1011001;Phoenix|Phoenix/Phoenix_1054102_9999999_P.pak|1054102");
+        let items = vec![("Phoenix".to_string(), "Phoenix/Phoenix_1054102_9999999_P.pak".to_string(), "1054102".to_string(), "1054102".to_string()), ("Adam".to_string(), "Adam/Adam_1011501_on_1011001_9999999_P.pak".to_string(), "1011501".to_string(), "1011501 on 1011001".to_string())];
+        assert_eq!(lib_text(&items), "Adam|Adam/Adam_1011501_on_1011001_9999999_P.pak|1011501 on 1011001|1011501;Phoenix|Phoenix/Phoenix_1054102_9999999_P.pak|1054102|1054102", "the skin id comes last");
         assert_eq!(lib_text(&[]), "");
-        assert_eq!(lib_text(&[("A|b".to_string(), "a;b".to_string(), "z".to_string(), "l\"x".to_string())]), "A b|a b|l x", "nothing in a name can break the file");
+        assert_eq!(lib_text(&[("A|b".to_string(), "a;b".to_string(), "z".to_string(), "l\"x".to_string())]), "A b|a b|l x|z", "nothing in a name can break the file");
         let rows = vec![("a_1".to_string(), "Adam".to_string(), "Adam/a_1.pak".to_string()), ("a_2".to_string(), "Adam".to_string(), "Adam/a_2.pak".to_string()), ("p_1".to_string(), "Phoenix".to_string(), "Phoenix/p_1.pak".to_string())];
         assert_eq!(picks_from_text(&rows, "Adam/a_2.pak|Phoenix/p_1.pak"), vec![("Adam".to_string(), "a_2".to_string()), ("Phoenix".to_string(), "p_1".to_string())]);
         assert_eq!(picks_from_text(&rows, "adam/A_1.pak|Adam/a_2.pak|gone/x.pak"), vec![("Adam".to_string(), "a_2".to_string())], "one per hero, the last wins, an unknown path is dropped");
@@ -480,6 +482,8 @@ mod tests {
         assert!(b("RmsMenuKeys").contains("IsInputKeyDown") && b("RmsMenuKeys").contains("'F8'"));
         assert!(b("RmsMenuBuild").contains("RMS_Lib.txt") && b("RmsMenuBuild").contains("RMS_Picks.txt") && b("RmsMenuBuild").contains("RMS_Cvars.txt"));
         assert!(b("RmsPick").contains("RMS_Picks.txt") && b("RmsCvEdit").contains("RMS_Cvars.txt"));
+        assert!(b("RmsLive").contains("SetSkeletalMeshAsset") && b("RmsLive").contains("LoadAsset_Blocking") && b("RmsLive").contains("K2_GetPawn") && b("RmsLive").contains("MarvelSetMeshSkinID"), "a pick changes the character's meshes");
+        assert!(b("RmsClick").contains("RmsLive") && b("RmsMenuBuild").contains("\"001\""), "a click goes live, and the default button names the default skin");
         assert!(SCRIPTS.iter().find(|s| s.0 == "RmsStart").unwrap().2.contains("RmsBrainStart"), "the lobby starts the widget too");
         assert!(!SCRIPTS.iter().any(|s| s.0 == "RmsCvarLock"), "the lock runs in the widget only");
     }

@@ -32,6 +32,10 @@ local HeroName: Str
 local Hero: Str
 local Rel: Str
 local Label: Str
+local SkinId: Str
+local DefId: Str
+local Four: Bool
+local Ch: Str
 local Picks: Str
 local HasP: Bool
 local On: Bool
@@ -130,6 +134,7 @@ Let LocalVariable(Picks) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("
 @nofile2:
 LetObj LocalVariable(Raw) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:SpawnObject(ObjectConst(/Script/CoreUObject.Class'/Script/UMG.VerticalBox'), LocalVariable(Host))
 Let LocalVariable(List) = DynamicCast</Script/UMG.VerticalBox>(LocalVariable(Raw))
+Let LocalVariable(DefId) = ""
 LetBool LocalVariable(AnyOn) = False
 Let LocalVariable(Rows) = 0
 Let LocalVariable(Extra) = 0
@@ -147,12 +152,21 @@ LetBool LocalVariable(Same) = CallMath /Script/Engine.KismetStringLibrary:EqualE
 Jump @snext unless LocalVariable(Same)
 ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 1, LocalVariable(Rel))
 ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 2, LocalVariable(Label))
+Let LocalVariable(SkinId) = ""
+LetBool LocalVariable(Four) = CallMath /Script/Engine.KismetMathLibrary:GreaterEqual_IntInt(LocalVariable(PCount), 4)
+Jump @noid unless LocalVariable(Four)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 3, LocalVariable(SkinId))
+Let LocalVariable(Ch) = CallMath /Script/Engine.KismetStringLibrary:Left(LocalVariable(SkinId), 4)
+Let LocalVariable(DefId) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Ch), "001")
+@noid:
 LetBool LocalVariable(On) = CallMath /Script/Engine.KismetStringLibrary:Contains(LocalVariable(Picks), LocalVariable(Rel), False, False)
 LetBool LocalVariable(Room) = CallMath /Script/Engine.KismetMathLibrary:Less_IntInt(LocalVariable(Rows), 12)
 Jump @toomany unless LocalVariable(Room)
 Let LocalVariable(Act) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("pick:", LocalVariable(Hero))
 Let LocalVariable(Act) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Act), "|")
 Let LocalVariable(Act) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Act), LocalVariable(Rel))
+Let LocalVariable(Act) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Act), "|")
+Let LocalVariable(Act) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Act), LocalVariable(SkinId))
 LocalVirtualFunction RmsMkBtn(LocalVariable(Host), LocalVariable(List), LocalVariable(Label), LocalVariable(Act), LocalVariable(On))
 Let LocalVariable(Rows) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(Rows), 1)
 Jump @onchk
@@ -166,7 +180,8 @@ Let LocalVariable(I) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(Loca
 Jump @sloop
 @sdone:
 Let LocalVariable(Act) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("pick:", LocalVariable(HeroName))
-Let LocalVariable(Act) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Act), "|")
+Let LocalVariable(Act) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Act), "||")
+Let LocalVariable(Act) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Act), LocalVariable(DefId))
 LetBool LocalVariable(On) = CallMath /Script/Engine.KismetMathLibrary:Not_PreBool(LocalVariable(AnyOn))
 LocalVirtualFunction RmsMkBtn(LocalVariable(Host), LocalVariable(Root), "Default skin", LocalVariable(Act), LocalVariable(On))
 LocalVirtualFunction RmsAdd(LocalVariable(Root), LocalVariable(List))

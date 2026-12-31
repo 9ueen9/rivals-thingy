@@ -11,6 +11,7 @@ local Parts: Array<Str>
 local PCount: Int
 local Hero: Str
 local Rel: Str
+local Skin: Str
 local Idx: Int
 local Mode: Str
 local Sign: Str
@@ -52,7 +53,7 @@ Jump @end
 LetBool LocalVariable(Is) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Head), "pick:")
 Jump @npick unless LocalVariable(Is)
 Let LocalVariable(Rest) = CallMath /Script/Engine.KismetStringLibrary:Mid(LocalVariable(Act), 5, 1000)
-Let LocalVariable(Parts) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(Rest), "|", True)
+Let LocalVariable(Parts) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(Rest), "|", False)
 Let LocalVariable(PCount) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Parts))
 ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 0, LocalVariable(Hero))
 Let LocalVariable(Rel) = ""
@@ -61,6 +62,11 @@ Jump @dopick unless LocalVariable(Two)
 ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 1, LocalVariable(Rel))
 @dopick:
 LocalVirtualFunction RmsPick(LocalVariable(Hero), LocalVariable(Rel))
+LetBool LocalVariable(Two) = CallMath /Script/Engine.KismetMathLibrary:GreaterEqual_IntInt(LocalVariable(PCount), 3)
+Jump @nolive unless LocalVariable(Two)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 2, LocalVariable(Skin))
+LocalVirtualFunction RmsLive(LocalVariable(Skin))
+@nolive:
 LocalVirtualFunction RmsMenuBuild()
 Jump @end
 @npick:
