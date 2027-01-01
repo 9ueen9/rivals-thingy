@@ -1,0 +1,39 @@
+local Text: Str
+local Has: Bool
+local Entries: Array<Str>
+local Count: Int
+local I: Int
+local More: Bool
+local E: Str
+local Prefix: Str
+local PLen: Int
+local Head: Str
+local Mine: Bool
+local Num: Str
+Let LocalOutVariable(SkinId) = ""
+Let LocalVariable(Text) = ""
+LetBool LocalVariable(Has) = CallMath /Script/Marvel.MarvelFileUtil:CheckFileExist("RMS_Skins.txt")
+Jump @nofile0 unless LocalVariable(Has)
+Let LocalVariable(Text) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("RMS_Skins.txt")
+@nofile0:
+Let LocalVariable(Entries) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(Text), ";", True)
+Let LocalVariable(Count) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Entries))
+Let LocalVariable(Num) = CallMath /Script/Engine.KismetStringLibrary:Conv_IntToString(LocalVariable(HeroID))
+Let LocalVariable(Prefix) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Num), "=")
+Let LocalVariable(PLen) = CallMath /Script/Engine.KismetStringLibrary:Len(LocalVariable(Prefix))
+Let LocalVariable(I) = 0
+@loop:
+LetBool LocalVariable(More) = CallMath /Script/Engine.KismetMathLibrary:Less_IntInt(LocalVariable(I), LocalVariable(Count))
+Jump @done unless LocalVariable(More)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Entries), LocalVariable(I), LocalVariable(E))
+Let LocalVariable(Head) = CallMath /Script/Engine.KismetStringLibrary:Left(LocalVariable(E), LocalVariable(PLen))
+LetBool LocalVariable(Mine) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Head), LocalVariable(Prefix))
+Jump @next unless LocalVariable(Mine)
+Let LocalOutVariable(SkinId) = CallMath /Script/Engine.KismetStringLibrary:Mid(LocalVariable(E), LocalVariable(PLen), 20)
+Jump @done
+@next:
+Let LocalVariable(I) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(I), 1)
+Jump @loop
+@done:
+Return Nothing
+EndOfScript

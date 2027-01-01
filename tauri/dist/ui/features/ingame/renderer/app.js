@@ -1,5 +1,5 @@
 'use strict';
-// In-game: our own swapper mod (pps + FOVv2 + the in-game logic in ONE mod), the library of skin swaps it mounts at login, and the live link to the running game
+// In-game: our own swapper mod (pps + your extra features mod + the in-game logic in ONE mod), the library of skin swaps it mounts at login, and the live link to the running game
 // (a change of resolution reaches the game within a second). The work is done by the app (channels ig:*).
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -56,9 +56,9 @@ function modCard(st) {
   const cur = (n) => n && !(st.mods || []).some(m => m.name === n) ? `<option value="${esc(n)}" selected>${esc(n)}</option>` : '';
   const status = st.exists ? `<span class="stat ok">${esc(st.file)} is in ~mods${b && b.at ? `, built ${esc(when(b.at))}` : ''}</span>` : `<span class="stat muted">Will be saved as ${esc(st.file)}</span>`;
   return `<section class="ucard"><h2>Swapper mod</h2><div class="build">
-    <div class="d">One mod with the mod loader (pps), the FOV changer and the swapper inside it, so only this one stays switched on.</div>
+    <div class="d">One mod with the mod loader (pps), your extra features mod and the swapper inside it, so only this one stays switched on.</div>
     <div class="frow"><span>Mod loader (pps)</span><select class="input" id="spps" ${S.busy ? 'disabled' : ''}>${cur(st.pps)}${opts(st.pps, st.pps ? '' : 'Choose...')}</select></div>
-    <div class="frow"><span>FOV changer</span><select class="input" id="sfov" ${S.busy ? 'disabled' : ''}>${cur(st.fov)}${opts(st.fov, 'None')}</select></div>
+    <div class="frow"><span>Extra features mod</span><select class="input" id="sfov" ${S.busy ? 'disabled' : ''}>${cur(st.fov)}${opts(st.fov, 'None')}</select></div>
     <div class="frow">${status}<span class="btns">${st.exists ? `<button class="btn danger" data-unbuild ${S.busy ? 'disabled' : ''}>Remove mod</button>` : ''}${S.busy ? '<button class="btn" data-cancel>Stop</button>' : ''}<button class="btn primary" data-build ${!st.pps || S.busy ? 'disabled' : ''}>${st.exists ? 'Rebuild mod' : 'Build mod'}</button></span></div>
     ${S.log.length ? `<div class="blog" id="blog">${S.log.map(l => `<div class="${esc(l.level || '')}">${esc(l.line)}</div>`).join('')}</div>` : ''}
   </div></section>`;

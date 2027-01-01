@@ -1,0 +1,22 @@
+local RmsFound: Array<Object</Script/UMG.UserWidget>>
+local RmsCount: Int
+local RmsI: Int
+local RmsMore: Bool
+local RmsOne: Object</Script/UMG.UserWidget>
+local RmsNum: Str
+local RmsLine: Str
+local RmsOk: Bool
+ObjectConst(/Script/UMG.Default__WidgetBlueprintLibrary)->FinalFunction /Script/UMG.WidgetBlueprintLibrary:GetAllWidgetsOfClass(Self, LocalVariable(RmsFound), ObjectConst(/Script/UMG.WidgetBlueprintGeneratedClass'/Game/Marvel/RivalsMods/WBP_RmsMenu.WBP_RmsMenu_C'), False)
+Let LocalVariable(RmsCount) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(RmsFound))
+Let LocalVariable(RmsNum) = CallMath /Script/Engine.KismetStringLibrary:Conv_IntToString(LocalVariable(RmsCount))
+Let LocalVariable(RmsLine) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] UID panel opened, menu widgets found: ", LocalVariable(RmsNum))
+LetBool LocalVariable(RmsOk) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile("RMS_Hook.txt", LocalVariable(RmsLine), True)
+Let LocalVariable(RmsI) = 0
+@RmsHookLoop:
+LetBool LocalVariable(RmsMore) = CallMath /Script/Engine.KismetMathLibrary:Less_IntInt(LocalVariable(RmsI), LocalVariable(RmsCount))
+Jump @RmsHookDone unless LocalVariable(RmsMore)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(RmsFound), LocalVariable(RmsI), LocalVariable(RmsOne))
+LocalVariable(RmsOne)->VirtualFunction RmsBrainStart()
+Let LocalVariable(RmsI) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(RmsI), 1)
+Jump @RmsHookLoop
+@RmsHookDone:

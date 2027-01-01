@@ -27,7 +27,7 @@ fn main() {
         Some("sleep") => { std::thread::sleep(std::time::Duration::from_millis(a[1].parse().unwrap_or(0))); println!("slept"); }
         Some("mods") if a.get(1).map(|s| s.as_str()) == Some("extract") => extract(&a[2..]),
         Some("mods") if a.get(1).map(|s| s.as_str()) == Some("conflicts") => conflicts(),
-        Some("mods") if matches!(a.get(1).map(|s| s.as_str()), Some("pack" | "check" | "overrides" | "copy" | "delete" | "rename" | "list" | "convert" | "files" | "disable" | "enable")) => mods_store(&a[1..], json),
+        Some("mods") if matches!(a.get(1).map(|s| s.as_str()), Some("pack" | "check" | "overrides" | "copy" | "delete" | "rename" | "list" | "convert" | "files" | "disable" | "enable" | "move")) => mods_store(&a[1..], json),
         Some("asset") => asset(&a[1..]),
         _ => { eprintln!("fake-cli: unknown command {a:?}"); std::process::exit(2); }
     }
@@ -107,6 +107,12 @@ fn mods_store(a: &[String], json: bool) {
         }
         "disable" | "enable" => { let d = store.join(&name); if !d.exists() { eprintln!("error: no mod named '{name}'"); std::process::exit(1); } fail("FAKE_SWITCH_FAIL"); if a[0] == "disable" { fs::write(d.join(".disabled"), "1").unwrap(); } else { let _ = fs::remove_file(d.join(".disabled")); } println!("{}d {name}", a[0]); }
         "copy" => { fail("FAKE_COPY_FAIL"); let to = flag("--to").unwrap_or_default(); let dst = Path::new(&to).join(&name); if dst.exists() && !a.iter().any(|x| x == "--overwrite") { eprintln!("error: {} is already there: pass --overwrite to write over it", dst.display()); std::process::exit(1); } let _ = fs::remove_dir_all(&dst); copy_tree(&store.join(&name), &dst); println!("copied {name}"); }   // like the real rivals-cli
+        "move" => {      // `mods move <mod> --package /Game/Old=/Game/New ...`: the files move inside the mod (/Game/ is Marvel/Content/ there); $FAKE_MOVE_FAIL is the error
+            fail("FAKE_MOVE_FAIL"); let d = store.join(&name); let file = |g: &str| d.join(format!("Marvel/Content/{}.uasset", g.trim_start_matches("/Game/")));
+            let mut n = 0; for (i, x) in a.iter().enumerate() { if x != "--package" { continue; } let Some((old, new)) = a.get(i + 1).and_then(|s| s.split_once('=')) else { continue };
+                let (from, to) = (file(old), file(new)); if !from.exists() { eprintln!("error: {name} holds no {old}"); std::process::exit(1); } fs::create_dir_all(to.parent().unwrap()).unwrap(); fs::rename(from, to).unwrap(); n += 1; }
+            println!("moved {n} package(s)");
+        }
         "rename" => { fail("FAKE_RENAME_FAIL"); let to = flag("--to").unwrap_or_default(); fs::rename(store.join(&name), store.join(&to)).unwrap(); println!("renamed {name} to {to}"); }
         "list" => {
             let mut names: Vec<String> = fs::read_dir(&store).map(|rd| rd.flatten().filter(|e| e.path().is_dir()).map(|e| e.file_name().to_string_lossy().to_string()).collect()).unwrap_or_default(); names.sort();
@@ -155,6 +161,30 @@ fn asset(a: &[String]) {
             if !failed.is_empty() { std::process::exit(1); }
             if changed.is_empty() && untouched == 0 { eprintln!("no match"); std::process::exit(1); }
         }
+        "info" => {      // `asset info <package> --from <mod>`: the exports of pps's UID panel
+            let from = flag("--from").unwrap_or_default(); if !store.join(&from).exists() { eprintln!("error: no mod named '{from}'"); std::process::exit(1); }
+            if !a[1].ends_with("WBP_UIDPanel") { eprintln!("error: no info for {}", a[1]); std::process::exit(1); }
+            println!("{{\"exports\": [{{\"index\": 0, \"object_name\": \"CanvasPanel_0\"}}, {{\"index\": 2, \"object_name\": \"CanvasPanelSlot_0\"}}, {{\"index\": 15, \"object_name\": \"WidgetTree\"}}]}}");
+        }
+        "table" => {      // `asset table <table> --from game`: $FAKE_TABLES_DIR/<table>.json
+            let stem = Path::new(&a[1]).file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default(); let dir = std::env::var("FAKE_TABLES_DIR").unwrap_or_default();
+            match fs::read_to_string(Path::new(&dir).join(format!("{stem}.json"))) { Ok(t) => println!("{}", t.trim()), Err(_) => { eprintln!("error: no table {stem}"); std::process::exit(1); } }
+        }
+        "save-as" => {      // `asset save-as <package> --to <new> --from <mod> --into <mod>`: a copy under the new name
+            let into = flag("--into").unwrap_or_default(); let to = flag("--to").unwrap_or_default(); if !store.join(&into).exists() { eprintln!("error: no mod named '{into}'"); std::process::exit(1); }
+            let f = store.join(&into).join(format!("Marvel/Content/{}.uasset", to.trim_start_matches("/Game/"))); fs::create_dir_all(f.parent().unwrap()).unwrap(); fs::write(f, &a[1]).unwrap(); println!("saved {to}");
+        }
+        "apply" => {      // `asset apply <edit file>`: the file is kept in the mod under .applied/; $FAKE_APPLY_FAIL (an edit file's name) makes that one fail
+            let file = Path::new(&a[1]); let name = file.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(); let text = fs::read_to_string(file).unwrap_or_default();
+            let Ok(doc) = rms_core::json::parse(&text) else { eprintln!("error: {name} is not an edit file"); std::process::exit(1) };
+            let into = doc.get("into").and_then(|x| x.str()).unwrap_or("").to_string(); if !store.join(&into).exists() { eprintln!("error: no mod named '{into}'"); std::process::exit(1); }
+            if let Ok(m) = std::env::var("FAKE_APPLY_FAIL") { if !m.is_empty() && name == m { eprintln!("error: {name} was refused"); std::process::exit(1); } }
+            let d = store.join(&into).join(".applied"); fs::create_dir_all(&d).unwrap(); fs::write(d.join(&name), &text).unwrap(); println!("1 item(s), 0 failed");
+        }
+        "dump" if a.get(1).map_or(false, |p| p.ends_with("WBP_UIDPanel")) => {      // the root canvas of the UID panel; $FAKE_UID_SLOTS makes it another one
+            let n = std::env::var("FAKE_UID_SLOTS").unwrap_or_else(|_| "2".into());
+            print!("[0] CanvasPanel_0 (CanvasPanel)  ok\n    Slots: [{n}]\n    RenderOpacity: 0.699999988079071\n\n[1] CanvasPanel_529 (CanvasPanel)  ok\n    Slots: [1]\n");
+        }
         "dump" => {
             let table = a[1..].iter().rev().find(|s| s.contains(".uasset") || s.contains('/')).cloned().unwrap_or_default();
             if table.contains("/DataTable/") {      // the game's data tables as a JSON dump: $FAKE_TABLES_DIR/<table>.json
@@ -167,9 +197,9 @@ fn asset(a: &[String]) {
         }
         "script" => {      // `asset script <package> --export <fn> --as-text --from <mod>`: a function's assembler text (here always the same few lines of MountMods)
             let from = flag("--from").unwrap_or_default(); if !from.is_empty() && !store.join(&from).exists() { eprintln!("error: no mod named '{from}'"); std::process::exit(1); }
-            if flag("--export").as_deref() == Some("Construct") {      // the hero-select widget FOVv2 adds: a Construct that only starts the ubergraph
+            if flag("--export").as_deref() == Some("Construct") {      // pps's widget in the UID panel: a Construct that only starts the ubergraph
                 if let Ok(done) = fs::read_to_string(store.join(&from).join(".scripts").join("Construct.txt")) { print!("{done}"); return; }
-                print!("LocalFinalFunction /Game/FOV/WBP_FOVHeroSelectBootstrap.WBP_FOVHeroSelectBootstrap_C:ExecuteUbergraph_WBP_FOVHeroSelectBootstrap(137)\r\nReturn Nothing\r\nEndOfScript\r\n"); return;
+                print!("LocalFinalFunction /Game/Marvel/ProjectSigeon/UI/WBP_Sigeon.WBP_Sigeon_C:ExecuteUbergraph_WBP_Sigeon(799)\r\nReturn Nothing\r\nEndOfScript\r\n"); return;
             }
             if flag("--export").as_deref() != Some("MountMods") { eprintln!("error: no function {}", flag("--export").unwrap_or_default()); std::process::exit(1); }
             if let Ok(done) = fs::read_to_string(store.join(&from).join(".scripts").join("MountMods.txt")) { print!("{done}"); return; }

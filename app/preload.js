@@ -54,7 +54,7 @@ const API = {
   },
   ingame: {
     ...common,
-    // our in-game swapper mod (pps + FOVv2 + the swapper in one mod), its library of swaps and the live link to the running game (channels ig:*); a Rust-only page
+    // our in-game swapper mod (pps + an extra features mod + the swapper in one mod), its library of swaps and the live link to the running game (channels ig:*); a Rust-only page
     state: () => inv('ig:state'), setSources: p => inv('ig:src', p), build: () => inv('ig:build'), unbuild: () => inv('ig:unbuild'), cancel: () => inv('ig:cancel'),
     find: p => inv('ig:find', p || {}), gameLog: () => inv('ig:log'), libAdd: names => inv('ig:lib-add', names), libRemove: id => inv('ig:lib-remove', id), libSync: () => inv('ig:lib-sync'),
     pick: (hero, id) => inv('ig:pick', { hero, id: id || '' }), setRes: p => inv('ig:res', p), setRatio: r => inv('ds:ratio', r)

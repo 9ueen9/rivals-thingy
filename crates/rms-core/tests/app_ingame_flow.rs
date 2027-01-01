@@ -30,9 +30,13 @@ fn ingame_flow() {
     let ini = base.join("GameUserSettings.ini"); fs::write(&ini, "[/Script/Marvel.MarvelGameUserSettings]\r\nResolutionSizeX=1920\r\nResolutionSizeY=1080\r\nFullscreenMode=1\r\n").unwrap();
     app.save_settings(&V::obj_of(vec![("cliDir", V::s(&p(&tools))), ("gameRoot", V::s(&p(&game))), ("usmap", V::s(&p(&tools.join("x.usmap")))), ("igLib", V::s(&p(&lib))), ("igSearch", V::strs(&[p(&saved)])), ("dsIni", V::s(&p(&ini)))]));
 
-    // the mods: pps, FOV, a mod that is neither, and two swaps (their files are real, in ~mods)
-    put(&store, "pps_9999999_P", &["Marvel/ProjectSigeon/Blueprints/SIG_ModLoader.uasset", "Marvel/ProjectSigeon/UI/WBP_Sigeon.uasset", "Marvel/UI/Login/WBP_UIDPanel.uasset"]);
-    put(&store, "FOVv2_9999999_P", &["FOV/BP_Fov.uasset", "FOV/WBP_FOVHeroSelectBootstrap.uasset"]); put(&store, "Other_9999999_P", &["O/o.uasset"]);
+    // the game's skin table: two heroes with enough rows to count as read
+    let tables = base.join("tables"); fs::create_dir_all(&tables).unwrap(); std::env::set_var("FAKE_TABLES_DIR", &tables);
+    let rows: Vec<String> = (100..160).flat_map(|n| [format!("{{\"__row\":\"1011{n}\"}}"), format!("{{\"__row\":\"1054{n}\"}}")]).collect();
+    fs::write(tables.join("UISkinTable.json"), format!("{{\"rows\":[{}]}}", rows.join(","))).unwrap();
+    // the mods: pps, an extra features mod, a mod that is neither, and two swaps (their files are real, in ~mods)
+    put(&store, "pps_9999999_P", &["Marvel/Content/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader.uasset", "Marvel/Content/Marvel/ProjectSigeon/UI/WBP_Sigeon.uasset", "Marvel/Content/Marvel/UI/Blueprints/Login/WBP_UIDPanel.uasset"]);
+    put(&store, "FOVv2_9999999_P", &["Marvel/Content/FOV/BP_FovSaveData.uasset", "Marvel/Content/FOV/WBP_FOVHeroSelectBootstrap.uasset", "Marvel/Content/FOV/Settings/FOV_SettingsRows.uasset"]); put(&store, "Other_9999999_P", &["O/o.uasset"]);
     for n in ["Phoenix_1054102_9999999_P", "Phoenix_1054500_on_1054001_9999999_P"] { put(&store, n, &["Marvel/Characters/1054/x.uasset"]); for e in ["pak", "utoc", "ucas"] { fs::write(mods.join(format!("{n}.{e}")), format!("{n}.{e}")).unwrap(); } }
     let s0 = call("ig:state", "[]"); assert!(bs(&s0, "gameFound") && !bs(&s0, "exists") && st(&s0, "file") == "RivalsSwapper_9999999_P", "{s0:?}");
     assert_eq!(st(&s0, "pps"), "pps_9999999_P"); assert_eq!(st(&s0, "fov"), "FOVv2_9999999_P", "both are found by their names");
@@ -47,33 +51,54 @@ fn ingame_flow() {
     std::env::set_var("FAKE_ASSEMBLE_FAIL", "RmsPoll"); let r = call("ig:build", "[]"); assert_eq!(st(&r, "error"), "RmsPoll: error: RmsPoll could not be assembled"); std::env::remove_var("FAKE_ASSEMBLE_FAIL");
     assert!(!store.join("RivalsSwapper_9999999_P").exists(), "the half-built mod is removed"); assert!(!store.join("pps_9999999_P/.disabled").exists() && !store.join("FOVv2_9999999_P/.disabled").exists(), "pps and FOV are back on");
     assert!(app.acquire("ingame", "build").is_ok(), "a failed build lets go of the lock"); app.release("ingame");
+    // a UID panel step that is refused, and a panel that is not the expected one: the same clean way back
+    std::env::set_var("FAKE_APPLY_FAIL", "uid-widget.json"); assert_eq!(st(&call("ig:build", "[]"), "error"), "Adding the menu to the UID panel: error: uid-widget.json was refused"); std::env::remove_var("FAKE_APPLY_FAIL");
+    std::env::set_var("FAKE_UID_SLOTS", "3"); assert!(st(&call("ig:build", "[]"), "error").starts_with("This pps's UID panel is not the one the menu was written for")); std::env::remove_var("FAKE_UID_SLOTS");
+    assert!(!store.join("RivalsSwapper_9999999_P").exists() && !store.join("pps_9999999_P/.disabled").exists() && !store.join("FOVv2_9999999_P/.disabled").exists());
     // a mod that is not pps
     let _ = call("ig:src", "[{\"pps\":\"Other_9999999_P\"}]"); assert_eq!(st(&call("ig:build", "[]"), "error"), "Other_9999999_P does not look like pps: it has no SIG_ModLoader in it."); let _ = call("ig:src", "[{\"pps\":\"pps_9999999_P\"}]");
 
     // the build
     let _ = fs::remove_file(base.join("mods-calls.log"));
     let r = call("ig:build", "[]"); assert!(bs(&r, "ok") && st(&r, "name") == "RivalsSwapper_9999999_P", "{r:?}");
-    let b = store.join("RivalsSwapper_9999999_P"); assert!(b.join("Marvel/ProjectSigeon/Blueprints/SIG_ModLoader.uasset").exists() && b.join("FOV/BP_Fov.uasset").exists(), "pps and FOV are in the one mod");
+    let b = store.join("RivalsSwapper_9999999_P"); let extra = "Marvel/Content/Marvel/RivalsMods/Extra";
+    assert!(b.join("Marvel/Content/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader.uasset").exists(), "pps is in the one mod");
+    for f in ["BP_SaveData", "WBP_HeroSelectBootstrap", "Settings/Extra_SettingsRows"] { assert!(b.join(format!("{extra}/{f}.uasset")).exists(), "the extra mod is in it under generic names: {f}"); }
+    assert!(!b.join("Marvel/Content/FOV/BP_FovSaveData.uasset").exists() && store.join("FOVv2_9999999_P/Marvel/Content/FOV/BP_FovSaveData.uasset").exists(), "the original keeps its own");
     assert!(store.join("pps_9999999_P/.disabled").exists() && store.join("FOVv2_9999999_P/.disabled").exists() && !store.join("Other_9999999_P/.disabled").exists());
     let c = calls(&base); let at = |needle: &str| c.iter().position(|l| l.contains(needle)).unwrap_or_else(|| panic!("no call with {needle}: {c:?}"));
-    assert!(at("copy pps_9999999_P --to RivalsSwapper_9999999_P --overwrite") < at("copy FOVv2_9999999_P --into RivalsSwapper_9999999_P") && at("copy FOVv2_9999999_P") < at("disable pps_9999999_P") && at("disable FOVv2_9999999_P") < at("--new-function RmsLibDir"), "{c:?}");
-    // the menu widget first: its variables, then its scripts (a script is written after the ones it calls), then the loader's
-    let art = "/Game/Marvel/ProjectSigeon/UI/WBP_SigeonArt";
-    let vars: Vec<usize> = ["RmsOpen", "RmsF8Down", "RmsBtns", "RmsActs"].iter().map(|v| at(&format!("asset add-variable {art} --name {v} --type "))).collect();
-    assert!(vars.windows(2).all(|w| w[0] < w[1]) && at("--type Array<Object</Script/UMG.Button>>") > vars[0], "{c:?}");
-    let brain: Vec<usize> = ["RmsLog", "RmsBeat", "RmsCvarLock", "RmsQueue", "RmsAdd", "RmsMkText", "RmsMkBtn", "RmsFmt", "RmsCvEdit", "RmsPick", "RmsHero", "RmsLive", "RmsMenuBuild", "RmsMenuClose", "RmsMenuOpen", "RmsMenuToggle", "RmsClick", "RmsMenuKeys", "RmsBrainStart"].iter().map(|f| at(&format!("assemble-script {art} --new-function {f} "))).collect();
-    assert!(brain.windows(2).all(|w| w[0] < w[1]) && vars[3] < brain[0], "a menu function is written after the ones it calls");
-    let order: Vec<usize> = ["RmsLibDir", "RmsApply", "RmsSetRes", "RmsCvar", "RmsPoll", "RmsStart"].iter().map(|f| at(&format!("--new-function {f} "))).collect(); assert!(order.windows(2).all(|w| w[0] < w[1]) && order[0] > brain[18], "a function is written after the ones it calls");
+    assert!(at("copy pps_9999999_P --to RivalsSwapper_9999999_P --overwrite") < at("copy FOVv2_9999999_P --into RivalsSwapper_9999999_P") && at("copy FOVv2_9999999_P") < at("disable pps_9999999_P") && at("disable FOVv2_9999999_P") < at("move RivalsSwapper_9999999_P --package "), "{c:?}");
+    // the menu widget: a copy of pps's art widget under our name, then its variables, then its scripts (a script is written after the ones it calls), then the loader's
+    let menu = "/Game/Marvel/RivalsMods/WBP_RmsMenu";
+    let made = at(&format!("asset save-as /Game/Marvel/ProjectSigeon/UI/WBP_SigeonArt --to {menu} --from RivalsSwapper_9999999_P --into RivalsSwapper_9999999_P"));
+    assert!(at("move RivalsSwapper_9999999_P --package ") < made);
+    let vars: Vec<usize> = ["RmsOpen", "RmsF8Down", "RmsBtns", "RmsActs", "RmsOn", "RmsOrigPawn", "RmsOrigSkin", "RmsList", "RmsScroll"].iter().map(|v| at(&format!("asset add-variable {menu} --name {v} --type "))).collect();
+    assert!(made < vars[0] && vars.windows(2).all(|w| w[0] < w[1]), "{c:?}");
+    let table = at("asset table /Game/Marvel/Data/DataTable/HeroGallery/UISkinTable --from game");
+    let brain: Vec<usize> = ["RmsLog", "RmsBeat", "RmsCvarLock", "RmsAdd", "RmsMkText", "RmsMkBtn", "RmsFmt", "RmsCvEdit", "RmsHeroSkins", "RmsPicked", "RmsPickSave", "RmsLive", "RmsHold", "RmsMenuBuild", "RmsMenuClose", "RmsMenuOpen", "RmsMenuToggle", "RmsClick", "RmsMenuKeys", "RmsBrainStart"].iter().map(|f| at(&format!("assemble-script {menu} --new-function {f} "))).collect();
+    assert!(vars[8] < table && table < brain[0] && brain.windows(2).all(|w| w[0] < w[1]), "a menu function is written after the ones it calls");
+    let order: Vec<usize> = ["RmsLibDir", "RmsApply", "RmsSetRes", "RmsCvar", "RmsPoll", "RmsStart"].iter().map(|f| at(&format!("--new-function {f} "))).collect(); assert!(order.windows(2).all(|w| w[0] < w[1]) && order[0] > brain[19], "a function is written after the ones it calls");
     assert!(!c.iter().any(|l| l.contains("--new-function RmsCvarLock") && l.contains("SIG_ModLoader")), "the lock lives in the widget only");
     assert!(at("asset script /Game/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader --export MountMods --as-text --from RivalsSwapper_9999999_P") > order[5] && at("--export MountMods --text-file") > at("--as-text"), "MountMods is read and rewritten after the loader's scripts");
-    let hook = at("asset script /Game/FOV/WBP_FOVHeroSelectBootstrap --export Construct --as-text --from RivalsSwapper_9999999_P"); assert!(hook > at("--export MountMods --text-file") && at("assemble-script /Game/FOV/WBP_FOVHeroSelectBootstrap --export Construct --text-file") > hook, "the hero-select hook is read, then written, last");
-    assert!(c.iter().filter(|l| l.contains("assemble-script")).all(|l| l.contains("--allow-unchecked") && l.contains("--into RivalsSwapper_9999999_P") && (l.contains("/Game/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader") || l.contains(art) || l.contains("/Game/FOV/WBP_FOVHeroSelectBootstrap"))));
+    // the menu goes into the UID panel: a slot, the widget, its place, then pps's widget there starts it
+    let uid = "/Game/Marvel/UI/Blueprints/Login/WBP_UIDPanel";
+    assert!(at(&format!("asset info {uid} --from RivalsSwapper_9999999_P")) > at("--export MountMods --text-file") && at(&format!("asset dump {uid} --from RivalsSwapper_9999999_P")) < at("uid-slot.json"));
+    let steps: Vec<usize> = ["uid-slot.json", "uid-widget.json", "uid-layout.json", "uid-back.json", "uid-fade.json"].iter().map(|f| at(f)).collect(); assert!(steps.windows(2).all(|w| w[0] < w[1]), "{c:?}");
+    let applied = |f: &str| fs::read_to_string(b.join(".applied").join(f)).unwrap();
+    assert!(applied("uid-slot.json").contains("duplicate_exports") && applied("uid-slot.json").contains("CanvasPanelSlot_Rms"), "{}", applied("uid-slot.json"));
+    let w = j(&applied("uid-widget.json")); let add = w.get("edits").and_then(|e| e.get("add_exports")).map(|a| a.arr()[0].clone()).unwrap();
+    assert!(st(&add, "class") == "/Game/Marvel/RivalsMods/WBP_RmsMenu.WBP_RmsMenu_C" && add.get("outer").and_then(|x| x.int()) == Some(15), "inside the panel's widget tree: {add:?}");
+    assert!(applied("uid-layout.json").contains("Slots[2]") && applied("uid-layout.json").contains("LayoutData.Anchors.Maximum.X"));
+    let hook = at("asset script /Game/Marvel/ProjectSigeon/UI/WBP_Sigeon --export Construct --as-text --from RivalsSwapper_9999999_P"); assert!(hook > steps[4] && at("assemble-script /Game/Marvel/ProjectSigeon/UI/WBP_Sigeon --export Construct --text-file") > hook, "the panel widget's script is read, then written, last");
+    assert!(c.iter().filter(|l| l.contains("assemble-script")).all(|l| l.contains("--allow-unchecked") && l.contains("--into RivalsSwapper_9999999_P") && (l.contains("/Game/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader") || l.contains(menu) || l.contains("/Game/Marvel/ProjectSigeon/UI/WBP_Sigeon "))));
     assert!(c.iter().any(|l| l.contains("--signature () -> Dir: Str")) && c.iter().any(|l| l.contains("--signature (W: Int, H: Int, Mode: Int)")));
     let mm = fs::read_to_string(b.join(".scripts/MountMods.txt")).unwrap(); let ls: Vec<&str> = mm.lines().collect(); let i = ls.iter().position(|l| *l == "LocalVirtualFunction RmsStart()").expect("the hook is in MountMods"); assert!(ls[i + 1].starts_with("CallMulticastDelegate"), "{ls:?}");
     assert!(!mm.contains('\r'), "no carriage returns in what the tool reads");
     assert!(fs::read_to_string(b.join(".scripts/RmsPoll.txt")).unwrap().contains("RMS_Cmd.txt"));
     assert!(fs::read_to_string(b.join(".scripts/RmsCvarLock.txt")).unwrap().contains("RMS_Cvars.txt") && fs::read_to_string(b.join(".scripts/RmsMenuKeys.txt")).unwrap().contains("F8"));
-    let hk = fs::read_to_string(b.join(".scripts/Construct.txt")).unwrap(); assert!(hk.contains("RmsBrainStart") && hk.contains("ExecuteUbergraph_WBP_FOVHeroSelectBootstrap(137)") && !hk.contains('\r'), "{hk}");
+    let sk = fs::read_to_string(b.join(".scripts/RmsHeroSkins.txt")).unwrap(); assert!(sk.contains("EqualEqual_IntInt(LocalVariable(HeroID), 1054)") && sk.contains("\"Hero 1011;1011001|Default;1011100|Skin 100;"), "the menu's skins come from the game's table: {sk}");
+    let hk = fs::read_to_string(b.join(".scripts/Construct.txt")).unwrap(); assert!(hk.contains("RmsBrainStart") && hk.contains("ExecuteUbergraph_WBP_Sigeon(799)") && !hk.contains('\r'), "{hk}");
+    assert!(events.lock().unwrap().iter().any(|e| e.0 == "task:event:ingame" && st(&e.1, "line") == "The F8 menu lists 122 skins of 2 heroes"), "{:?}", events.lock().unwrap());
     let s = call("ig:state", "[]"); assert!(bs(&s, "exists") && s.get("built").and_then(|x| x.get("disabled")).map(|d| d.arr().len()) == Some(2));
     assert!(events.lock().unwrap().iter().any(|e| e.0 == "task:event:ingame" && st(&e.1, "line") == "Installed RivalsSwapper_9999999_P in the game's ~mods folder"));
 
@@ -104,12 +129,6 @@ fn ingame_flow() {
     assert_eq!(fs::read_to_string(data.join("RMS_Picks.txt")).unwrap(), "Phoenix/Phoenix_1054500_on_1054001_9999999_P.pak");
     fs::write(data.join("RMS_Cmd.txt"), "#").unwrap();          // the game has read it
     let r = call("ig:pick", "[{\"hero\":\"Phoenix\"}]"); assert!(bs(&r, "sent")); assert_eq!(fs::read_to_string(data.join("RMS_Cmd.txt")).unwrap(), "unmount,Phoenix/Phoenix_1054500_on_1054001_9999999_P.pak"); assert_eq!(fs::read_to_string(data.join("RMS_Picks.txt")).unwrap(), "", "no pick: nothing to mount");
-
-    // a menu list lost (or never written, as for a library made before the menu existed) comes back when the page loads
-    fs::remove_file(data.join("RMS_Lib.txt")).unwrap(); fs::remove_file(data.join("RMS_Picks.txt")).unwrap();
-    let s = call("ig:state", "[]"); assert_eq!(s.get("lib").unwrap().get("rows").unwrap().arr().len(), 2);
-    let list = fs::read_to_string(data.join("RMS_Lib.txt")).expect("the page load writes RMS_Lib.txt"); assert!(list.contains("Phoenix|Phoenix/Phoenix_1054102_9999999_P.pak|1054102|") && list.contains("|1054500 on 1054001|"), "{list}");
-    assert!(data.join("RMS_Picks.txt").exists(), "and an RMS_Picks.txt the game can read");
 
     // resolution: live, and saved for the next start
     fs::write(data.join("RMS_Cmd.txt"), "#").unwrap();

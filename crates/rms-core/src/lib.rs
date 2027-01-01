@@ -23,6 +23,7 @@ pub mod b64;
 pub mod app_gamemod;
 pub mod app_display;
 pub mod app_ingame;
+pub mod ingame_skins;
 pub mod app_menu;
 pub mod app_hitmarker;
 pub mod app_noimpact;

@@ -1,3 +1,9 @@
+local PC: Object</Script/Engine.PlayerController>
+local HasPc: Bool
+local Pawn: Object</Script/Engine.Actor>
+local MChar: Object</Script/Marvel.MarvelBaseCharacter>
+local HasChar: Bool
+local HeroId: Int
 local Count: Int
 local I: Int
 local More: Bool
@@ -9,13 +15,14 @@ local Is: Bool
 local Rest: Str
 local Parts: Array<Str>
 local PCount: Int
-local Hero: Str
-local Rel: Str
 local Skin: Str
+local HasSkin: Bool
+local Mine: Bool
+local Had: Bool
+local Full: Int
+local Back: Str
 local Idx: Int
 local Mode: Str
-local Sign: Str
-local Step: Int
 local Two: Bool
 local Line: Str
 Let LocalVariable(Count) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(InstanceVariable(RmsBtns))
@@ -38,35 +45,36 @@ LocalVirtualFunction RmsMenuClose()
 Jump @end
 @nclose:
 Let LocalVariable(Head) = CallMath /Script/Engine.KismetStringLibrary:Left(LocalVariable(Act), 5)
-LetBool LocalVariable(Is) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Head), "hero:")
-Jump @nhero unless LocalVariable(Is)
-Let LocalVariable(Sign) = CallMath /Script/Engine.KismetStringLibrary:Mid(LocalVariable(Act), 5, 1)
-Let LocalVariable(Step) = -1
-LetBool LocalVariable(Is) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Sign), "+")
-Jump @hstep unless LocalVariable(Is)
-Let LocalVariable(Step) = 1
-@hstep:
-LocalVirtualFunction RmsHero(LocalVariable(Step))
-LocalVirtualFunction RmsMenuBuild()
-Jump @end
-@nhero:
 LetBool LocalVariable(Is) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Head), "pick:")
 Jump @npick unless LocalVariable(Is)
-Let LocalVariable(Rest) = CallMath /Script/Engine.KismetStringLibrary:Mid(LocalVariable(Act), 5, 1000)
-Let LocalVariable(Parts) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(Rest), "|", False)
-Let LocalVariable(PCount) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Parts))
-ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 0, LocalVariable(Hero))
-Let LocalVariable(Rel) = ""
-LetBool LocalVariable(Two) = CallMath /Script/Engine.KismetMathLibrary:GreaterEqual_IntInt(LocalVariable(PCount), 2)
-Jump @dopick unless LocalVariable(Two)
-ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 1, LocalVariable(Rel))
-@dopick:
-LocalVirtualFunction RmsPick(LocalVariable(Hero), LocalVariable(Rel))
-LetBool LocalVariable(Two) = CallMath /Script/Engine.KismetMathLibrary:GreaterEqual_IntInt(LocalVariable(PCount), 3)
-Jump @nolive unless LocalVariable(Two)
-ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 2, LocalVariable(Skin))
-LocalVirtualFunction RmsLive(LocalVariable(Skin))
-@nolive:
+Let LocalVariable(Skin) = CallMath /Script/Engine.KismetStringLibrary:Mid(LocalVariable(Act), 5, 20)
+LetObj LocalVariable(PC) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:GetPlayerController(Self, 0)
+LetBool LocalVariable(HasPc) = Cast<ObjectToBool>(LocalVariable(PC))
+Jump @redraw unless LocalVariable(HasPc)
+LetObj LocalVariable(Pawn) = LocalVariable(PC)->FinalFunction /Script/Engine.Controller:K2_GetPawn()
+Let LocalVariable(MChar) = DynamicCast</Script/Marvel.MarvelBaseCharacter>(LocalVariable(Pawn))
+LetBool LocalVariable(HasChar) = Cast<ObjectToBool>(LocalVariable(MChar))
+Jump @redraw unless LocalVariable(HasChar)
+Let LocalVariable(HeroId) = LocalVariable(MChar)->InstanceVariable(HeroID in /Script/Marvel.MarvelBaseCharacter)
+LetBool LocalVariable(HasSkin) = CallMath /Script/Engine.KismetStringLibrary:NotEqual_StrStr(LocalVariable(Skin), "")
+Jump @unpick unless LocalVariable(HasSkin)
+LocalVirtualFunction RmsPickSave(LocalVariable(HeroId), LocalVariable(Skin))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] menu pick: ", LocalVariable(Skin))
+LocalVirtualFunction RmsLog(LocalVariable(Line))
+LocalVirtualFunction RmsHold()
+Jump @redraw
+@unpick:
+LocalVirtualFunction RmsPickSave(LocalVariable(HeroId), "")
+LocalVirtualFunction RmsLog("[RMS] menu pick: keep own skin")
+LetBool LocalVariable(Mine) = CallMath /Script/Engine.KismetMathLibrary:EqualEqual_ObjectObject(InstanceVariable(RmsOrigPawn), LocalVariable(MChar))
+Jump @redraw unless LocalVariable(Mine)
+LetBool LocalVariable(Had) = CallMath /Script/Engine.KismetMathLibrary:Greater_IntInt(InstanceVariable(RmsOrigSkin), 0)
+Jump @redraw unless LocalVariable(Had)
+Let LocalVariable(Full) = CallMath /Script/Engine.KismetMathLibrary:Multiply_IntInt(LocalVariable(HeroId), 1000)
+Let LocalVariable(Full) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(Full), InstanceVariable(RmsOrigSkin))
+Let LocalVariable(Back) = CallMath /Script/Engine.KismetStringLibrary:Conv_IntToString(LocalVariable(Full))
+LocalVirtualFunction RmsLive(LocalVariable(Back))
+@redraw:
 LocalVirtualFunction RmsMenuBuild()
 Jump @end
 @npick:

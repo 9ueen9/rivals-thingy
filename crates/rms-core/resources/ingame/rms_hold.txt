@@ -1,0 +1,43 @@
+local PC: Object</Script/Engine.PlayerController>
+local HasPc: Bool
+local Pawn: Object</Script/Engine.Actor>
+local MChar: Object</Script/Marvel.MarvelBaseCharacter>
+local HasChar: Bool
+local HeroId: Int
+local Seen: Bool
+local NewPawn: Bool
+local Pick: Str
+local HasPick: Bool
+local CurSkin: Int
+local Num: Str
+local Line: Str
+LetObj LocalVariable(PC) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:GetPlayerController(Self, 0)
+LetBool LocalVariable(HasPc) = Cast<ObjectToBool>(LocalVariable(PC))
+Jump @done unless LocalVariable(HasPc)
+LetObj LocalVariable(Pawn) = LocalVariable(PC)->FinalFunction /Script/Engine.Controller:K2_GetPawn()
+Let LocalVariable(MChar) = DynamicCast</Script/Marvel.MarvelBaseCharacter>(LocalVariable(Pawn))
+LetBool LocalVariable(HasChar) = Cast<ObjectToBool>(LocalVariable(MChar))
+Jump @done unless LocalVariable(HasChar)
+Let LocalVariable(HeroId) = LocalVariable(MChar)->InstanceVariable(HeroID in /Script/Marvel.MarvelBaseCharacter)
+LetBool LocalVariable(HasPick) = CallMath /Script/Engine.KismetMathLibrary:Greater_IntInt(LocalVariable(HeroId), 1000)
+Jump @done unless LocalVariable(HasPick)
+LetBool LocalVariable(Seen) = CallMath /Script/Engine.KismetMathLibrary:EqualEqual_ObjectObject(InstanceVariable(RmsOrigPawn), LocalVariable(MChar))
+LetBool LocalVariable(NewPawn) = CallMath /Script/Engine.KismetMathLibrary:Not_PreBool(LocalVariable(Seen))
+Jump @pick unless LocalVariable(NewPawn)
+LetObj InstanceVariable(RmsOrigPawn) = LocalVariable(MChar)
+Let LocalVariable(CurSkin) = LocalVariable(MChar)->InstanceVariable(SkinID in /Script/Marvel.MarvelBaseCharacter)
+Let InstanceVariable(RmsOrigSkin) = LocalVariable(CurSkin)
+Let LocalVariable(Num) = CallMath /Script/Engine.KismetStringLibrary:Conv_IntToString(LocalVariable(HeroId))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] playing hero ", LocalVariable(Num))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Line), ", own skin number ")
+Let LocalVariable(Num) = CallMath /Script/Engine.KismetStringLibrary:Conv_IntToString(LocalVariable(CurSkin))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Line), LocalVariable(Num))
+LocalVirtualFunction RmsLog(LocalVariable(Line))
+@pick:
+LocalVirtualFunction RmsPicked(LocalVariable(HeroId), LocalVariable(Pick))
+LetBool LocalVariable(HasPick) = CallMath /Script/Engine.KismetStringLibrary:NotEqual_StrStr(LocalVariable(Pick), "")
+Jump @done unless LocalVariable(HasPick)
+LocalVirtualFunction RmsLive(LocalVariable(Pick))
+@done:
+Return Nothing
+EndOfScript

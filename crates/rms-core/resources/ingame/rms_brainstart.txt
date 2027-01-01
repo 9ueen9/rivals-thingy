@@ -1,9 +1,20 @@
 local H1: Struct</Script/Engine.TimerHandle>
 local H2: Struct</Script/Engine.TimerHandle>
 local H3: Struct</Script/Engine.TimerHandle>
+local H4: Struct</Script/Engine.TimerHandle>
+local Was: Bool
 local Tree: Object</Script/UMG.WidgetTree>
 local RootW: Object</Script/UMG.Widget>
 local Scale: Object</Script/UMG.ScaleBox>
+LetBool LocalVariable(Was) = InstanceVariable(RmsOn)
+LetBool InstanceVariable(RmsOn) = True
+Let LocalVariable(H1) = CallMath /Script/Engine.KismetSystemLibrary:K2_SetTimer(Self, "RmsMenuKeys", 0.03f, True, 0.0f, 0.0f)
+Let LocalVariable(H2) = CallMath /Script/Engine.KismetSystemLibrary:K2_SetTimer(Self, "RmsCvarLock", 0.5f, True, 0.0f, 0.0f)
+Let LocalVariable(H3) = CallMath /Script/Engine.KismetSystemLibrary:K2_SetTimer(Self, "RmsBeat", 1.0f, True, 0.0f, 0.0f)
+Let LocalVariable(H4) = CallMath /Script/Engine.KismetSystemLibrary:K2_SetTimer(Self, "RmsHold", 1.0f, True, 0.0f, 0.0f)
+Jump @fresh unless LocalVariable(Was)
+Jump @done
+@fresh:
 LetBool InstanceVariable(RmsOpen) = False
 LetBool InstanceVariable(RmsF8Down) = False
 LetObj LocalVariable(Tree) = InstanceVariable(WidgetTree in /Script/UMG.UserWidget)
@@ -11,10 +22,8 @@ LetObj LocalVariable(RootW) = LocalVariable(Tree)->InstanceVariable(RootWidget i
 Let LocalVariable(Scale) = DynamicCast</Script/UMG.ScaleBox>(LocalVariable(RootW))
 LocalVariable(Scale)->FinalFunction /Script/UMG.PanelWidget:ClearChildren()
 VirtualFunction SetVisibility(ByteConst(1))
-Let LocalVariable(H1) = CallMath /Script/Engine.KismetSystemLibrary:K2_SetTimer(Self, "RmsMenuKeys", 0.03f, True, 0.0f, 0.0f)
-Let LocalVariable(H2) = CallMath /Script/Engine.KismetSystemLibrary:K2_SetTimer(Self, "RmsCvarLock", 0.5f, True, 0.0f, 0.0f)
-Let LocalVariable(H3) = CallMath /Script/Engine.KismetSystemLibrary:K2_SetTimer(Self, "RmsBeat", 1.0f, True, 0.0f, 0.0f)
 LocalVirtualFunction RmsBeat()
-LocalVirtualFunction RmsLog("[RMS] brain started")
+LocalVirtualFunction RmsLog("[RMS] menu started")
+@done:
 Return Nothing
 EndOfScript

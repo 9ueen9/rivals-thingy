@@ -1,0 +1,52 @@
+local Text: Str
+local Has: Bool
+local Entries: Array<Str>
+local Count: Int
+local I: Int
+local More: Bool
+local E: Str
+local Prefix: Str
+local PLen: Int
+local Head: Str
+local Mine: Bool
+local Num: Str
+local Out: Str
+local Empty: Bool
+local HasNew: Bool
+local One: Str
+local Ok: Bool
+Let LocalVariable(Text) = ""
+LetBool LocalVariable(Has) = CallMath /Script/Marvel.MarvelFileUtil:CheckFileExist("RMS_Skins.txt")
+Jump @nofile0 unless LocalVariable(Has)
+Let LocalVariable(Text) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("RMS_Skins.txt")
+@nofile0:
+Let LocalVariable(Entries) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(Text), ";", True)
+Let LocalVariable(Count) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Entries))
+Let LocalVariable(Num) = CallMath /Script/Engine.KismetStringLibrary:Conv_IntToString(LocalVariable(HeroID))
+Let LocalVariable(Prefix) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Num), "=")
+Let LocalVariable(PLen) = CallMath /Script/Engine.KismetStringLibrary:Len(LocalVariable(Prefix))
+Let LocalVariable(I) = 0
+Let LocalVariable(Out) = ""
+@loop:
+LetBool LocalVariable(More) = CallMath /Script/Engine.KismetMathLibrary:Less_IntInt(LocalVariable(I), LocalVariable(Count))
+Jump @added unless LocalVariable(More)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Entries), LocalVariable(I), LocalVariable(E))
+Let LocalVariable(Head) = CallMath /Script/Engine.KismetStringLibrary:Left(LocalVariable(E), LocalVariable(PLen))
+LetBool LocalVariable(Mine) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Head), LocalVariable(Prefix))
+Jump @keep unless LocalVariable(Mine)
+Jump @next
+@keep:
+Let LocalVariable(Out) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Out), LocalVariable(E))
+Let LocalVariable(Out) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Out), ";")
+@next:
+Let LocalVariable(I) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(I), 1)
+Jump @loop
+@added:
+LetBool LocalVariable(HasNew) = CallMath /Script/Engine.KismetStringLibrary:NotEqual_StrStr(LocalVariable(Skin), "")
+Jump @write unless LocalVariable(HasNew)
+Let LocalVariable(One) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Prefix), LocalVariable(Skin))
+Let LocalVariable(Out) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Out), LocalVariable(One))
+@write:
+LetBool LocalVariable(Ok) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile("RMS_Skins.txt", LocalVariable(Out), True)
+Return Nothing
+EndOfScript

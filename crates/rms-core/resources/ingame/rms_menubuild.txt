@@ -1,3 +1,9 @@
+local PC: Object</Script/Engine.PlayerController>
+local HasPc: Bool
+local Pawn: Object</Script/Engine.Actor>
+local MChar: Object</Script/Marvel.MarvelBaseCharacter>
+local HasChar: Bool
+local HeroId: Int
 local Tree: Object</Script/UMG.WidgetTree>
 local RootW: Object</Script/UMG.Widget>
 local Host: Object</Script/UMG.UserWidget>
@@ -7,10 +13,12 @@ local Size: Object</Script/UMG.SizeBox>
 local Bord: Object</Script/UMG.Border>
 local Root: Object</Script/UMG.VerticalBox>
 local Hbox: Object</Script/UMG.HorizontalBox>
-local List: Object</Script/UMG.VerticalBox>
+local ListBox: Object</Script/UMG.SizeBox>
+local Scroll: Object</Script/UMG.ScrollBox>
 local Col: Struct</Script/CoreUObject.LinearColor>
-local Lib: Str
-local HasLib: Bool
+local Kept: Bool
+local List: Str
+local HasList: Bool
 local Entries: Array<Str>
 local Count: Int
 local I: Int
@@ -19,34 +27,15 @@ local E: Str
 local Parts: Array<Str>
 local PCount: Int
 local Enough: Bool
-local Heroes: Array<Str>
-local HCount: Int
-local HText: Str
-local HasH: Bool
-local Idx: Int
-local Big: Int
-local Num: Str
-local Ok: Bool
-local OkI: Int
 local HeroName: Str
-local Hero: Str
-local Rel: Str
-local Label: Str
 local SkinId: Str
-local DefId: Str
-local Four: Bool
-local Ch: Str
-local Picks: Str
-local HasP: Bool
+local Label: Str
+local Pick: Str
 local On: Bool
-local AnyOn: Bool
-local Same: Bool
-local Rows: Int
-local Room: Bool
 local Act: Str
-local Extra: Int
-local ExtraS: Str
+local Num: Str
 local Line: Str
+local Room: Bool
 local Cv: Str
 local Cvs: Array<Str>
 local CvCount: Int
@@ -57,8 +46,11 @@ local Hold: Bool
 local IdxS: Str
 local HasC: Bool
 local Cvr: Str
-local Two: Bool
 local Cap: Bool
+LetBool LocalVariable(Kept) = Cast<ObjectToBool>(InstanceVariable(RmsList))
+Jump @noscroll unless LocalVariable(Kept)
+Let InstanceVariable(RmsScroll) = InstanceVariable(RmsList)->FinalFunction /Script/UMG.ScrollBox:GetScrollOffset()
+@noscroll:
 ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Clear(InstanceVariable(RmsBtns))
 ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Clear(InstanceVariable(RmsActs))
 LetObj LocalVariable(Tree) = InstanceVariable(WidgetTree in /Script/UMG.UserWidget)
@@ -71,7 +63,7 @@ LetObj LocalVariable(Host) = Self
 LetObj LocalVariable(Raw) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:SpawnObject(ObjectConst(/Script/CoreUObject.Class'/Script/UMG.SizeBox'), LocalVariable(Host))
 Let LocalVariable(Size) = DynamicCast</Script/UMG.SizeBox>(LocalVariable(Raw))
 LocalVariable(Size)->FinalFunction /Script/UMG.SizeBox:SetWidthOverride(640.0f)
-LocalVariable(Size)->FinalFunction /Script/UMG.SizeBox:SetHeightOverride(780.0f)
+LocalVariable(Size)->FinalFunction /Script/UMG.SizeBox:SetHeightOverride(860.0f)
 LetObj LocalVariable(Raw) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:SpawnObject(ObjectConst(/Script/CoreUObject.Class'/Script/UMG.Border'), LocalVariable(Host))
 Let LocalVariable(Bord) = DynamicCast</Script/UMG.Border>(LocalVariable(Raw))
 Let LocalVariable(Col) = CallMath /Script/Engine.KismetMathLibrary:MakeColor(0.015f, 0.015f, 0.02f, 0.97f)
@@ -83,123 +75,68 @@ LocalVariable(Scale)->FinalFunction /Script/UMG.PanelWidget:AddChild(LocalVariab
 LocalVariable(Size)->FinalFunction /Script/UMG.PanelWidget:AddChild(LocalVariable(Bord))
 LocalVariable(Bord)->FinalFunction /Script/UMG.PanelWidget:AddChild(LocalVariable(Root))
 LocalVirtualFunction RmsMkText(LocalVariable(Host), LocalVariable(Root), "Rivals Mods Suite")
-LocalVirtualFunction RmsMkText(LocalVariable(Host), LocalVariable(Root), "Skins")
-Let LocalVariable(Lib) = ""
-LetBool LocalVariable(HasLib) = CallMath /Script/Marvel.MarvelFileUtil:CheckFileExist("RMS_Lib.txt")
-Jump @nofile0 unless LocalVariable(HasLib)
-Let LocalVariable(Lib) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("RMS_Lib.txt")
-@nofile0:
-Let LocalVariable(Entries) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(Lib), ";", True)
+LetObj LocalVariable(PC) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:GetPlayerController(Self, 0)
+LetBool LocalVariable(HasPc) = Cast<ObjectToBool>(LocalVariable(PC))
+Jump @nohero unless LocalVariable(HasPc)
+LetObj LocalVariable(Pawn) = LocalVariable(PC)->FinalFunction /Script/Engine.Controller:K2_GetPawn()
+Let LocalVariable(MChar) = DynamicCast</Script/Marvel.MarvelBaseCharacter>(LocalVariable(Pawn))
+LetBool LocalVariable(HasChar) = Cast<ObjectToBool>(LocalVariable(MChar))
+Jump @nohero unless LocalVariable(HasChar)
+Let LocalVariable(HeroId) = LocalVariable(MChar)->InstanceVariable(HeroID in /Script/Marvel.MarvelBaseCharacter)
+LocalVirtualFunction RmsHeroSkins(LocalVariable(HeroId), LocalVariable(List))
+LetBool LocalVariable(HasList) = CallMath /Script/Engine.KismetStringLibrary:NotEqual_StrStr(LocalVariable(List), "")
+Jump @nolist unless LocalVariable(HasList)
+Let LocalVariable(Entries) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(List), ";", True)
 Let LocalVariable(Count) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Entries))
-Let LocalVariable(I) = 0
-@hloop:
-LetBool LocalVariable(More) = CallMath /Script/Engine.KismetMathLibrary:Less_IntInt(LocalVariable(I), LocalVariable(Count))
-Jump @hdone unless LocalVariable(More)
-ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Entries), LocalVariable(I), LocalVariable(E))
-Let LocalVariable(Parts) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(E), "|", True)
-Let LocalVariable(PCount) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Parts))
-LetBool LocalVariable(Enough) = CallMath /Script/Engine.KismetMathLibrary:GreaterEqual_IntInt(LocalVariable(PCount), 3)
-Jump @hnext unless LocalVariable(Enough)
-ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 0, LocalVariable(Hero))
-Let LocalVariable(OkI) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_AddUnique(LocalVariable(Heroes), LocalVariable(Hero))
-@hnext:
-Let LocalVariable(I) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(I), 1)
-Jump @hloop
-@hdone:
-Let LocalVariable(HCount) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Heroes))
-LetBool LocalVariable(Enough) = CallMath /Script/Engine.KismetMathLibrary:Greater_IntInt(LocalVariable(HCount), 0)
-Jump @nolib unless LocalVariable(Enough)
-Let LocalVariable(HText) = ""
-LetBool LocalVariable(HasH) = CallMath /Script/Marvel.MarvelFileUtil:CheckFileExist("RMS_MenuHero.txt")
-Jump @nofile1 unless LocalVariable(HasH)
-Let LocalVariable(HText) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("RMS_MenuHero.txt")
-@nofile1:
-Let LocalVariable(Idx) = CallMath /Script/Engine.KismetStringLibrary:Conv_StringToInt(LocalVariable(HText))
-Let LocalVariable(Big) = CallMath /Script/Engine.KismetMathLibrary:Multiply_IntInt(LocalVariable(HCount), 1000)
-Let LocalVariable(Idx) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(Idx), LocalVariable(Big))
-Let LocalVariable(Idx) = CallMath /Script/Engine.KismetMathLibrary:Percent_IntInt(LocalVariable(Idx), LocalVariable(HCount))
-Let LocalVariable(Num) = CallMath /Script/Engine.KismetStringLibrary:Conv_IntToString(LocalVariable(Idx))
-LetBool LocalVariable(Ok) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile("RMS_MenuHero.txt", LocalVariable(Num), True)
-ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Heroes), LocalVariable(Idx), LocalVariable(HeroName))
-LetObj LocalVariable(Raw) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:SpawnObject(ObjectConst(/Script/CoreUObject.Class'/Script/UMG.HorizontalBox'), LocalVariable(Host))
-Let LocalVariable(Hbox) = DynamicCast</Script/UMG.HorizontalBox>(LocalVariable(Raw))
-LocalVirtualFunction RmsMkBtn(LocalVariable(Host), LocalVariable(Hbox), "<", "hero:-", False)
-LocalVirtualFunction RmsMkText(LocalVariable(Host), LocalVariable(Hbox), LocalVariable(HeroName))
-LocalVirtualFunction RmsMkBtn(LocalVariable(Host), LocalVariable(Hbox), ">", "hero:+", False)
-LocalVirtualFunction RmsAdd(LocalVariable(Root), LocalVariable(Hbox))
-Let LocalVariable(Picks) = ""
-LetBool LocalVariable(HasP) = CallMath /Script/Marvel.MarvelFileUtil:CheckFileExist("RMS_Picks.txt")
-Jump @nofile2 unless LocalVariable(HasP)
-Let LocalVariable(Picks) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("RMS_Picks.txt")
-@nofile2:
-LetObj LocalVariable(Raw) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:SpawnObject(ObjectConst(/Script/CoreUObject.Class'/Script/UMG.VerticalBox'), LocalVariable(Host))
-Let LocalVariable(List) = DynamicCast</Script/UMG.VerticalBox>(LocalVariable(Raw))
-Let LocalVariable(DefId) = ""
-LetBool LocalVariable(AnyOn) = False
-Let LocalVariable(Rows) = 0
-Let LocalVariable(Extra) = 0
-Let LocalVariable(I) = 0
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Entries), 0, LocalVariable(HeroName))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("Skins: ", LocalVariable(HeroName))
+LocalVirtualFunction RmsMkText(LocalVariable(Host), LocalVariable(Root), LocalVariable(Line))
+LocalVirtualFunction RmsPicked(LocalVariable(HeroId), LocalVariable(Pick))
+LetBool LocalVariable(On) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Pick), "")
+LocalVirtualFunction RmsMkBtn(LocalVariable(Host), LocalVariable(Root), "Keep my own skin", "pick:", LocalVariable(On))
+LetObj LocalVariable(Raw) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:SpawnObject(ObjectConst(/Script/CoreUObject.Class'/Script/UMG.SizeBox'), LocalVariable(Host))
+Let LocalVariable(ListBox) = DynamicCast</Script/UMG.SizeBox>(LocalVariable(Raw))
+LocalVariable(ListBox)->FinalFunction /Script/UMG.SizeBox:SetHeightOverride(380.0f)
+LetObj LocalVariable(Raw) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:SpawnObject(ObjectConst(/Script/CoreUObject.Class'/Script/UMG.ScrollBox'), LocalVariable(Host))
+Let LocalVariable(Scroll) = DynamicCast</Script/UMG.ScrollBox>(LocalVariable(Raw))
+LocalVariable(ListBox)->FinalFunction /Script/UMG.PanelWidget:AddChild(LocalVariable(Scroll))
+LocalVirtualFunction RmsAdd(LocalVariable(Root), LocalVariable(ListBox))
+Let LocalVariable(I) = 1
 @sloop:
 LetBool LocalVariable(More) = CallMath /Script/Engine.KismetMathLibrary:Less_IntInt(LocalVariable(I), LocalVariable(Count))
 Jump @sdone unless LocalVariable(More)
 ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Entries), LocalVariable(I), LocalVariable(E))
 Let LocalVariable(Parts) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(E), "|", True)
 Let LocalVariable(PCount) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Parts))
-LetBool LocalVariable(Enough) = CallMath /Script/Engine.KismetMathLibrary:GreaterEqual_IntInt(LocalVariable(PCount), 3)
+LetBool LocalVariable(Enough) = CallMath /Script/Engine.KismetMathLibrary:GreaterEqual_IntInt(LocalVariable(PCount), 2)
 Jump @snext unless LocalVariable(Enough)
-ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 0, LocalVariable(Hero))
-LetBool LocalVariable(Same) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Hero), LocalVariable(HeroName))
-Jump @snext unless LocalVariable(Same)
-ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 1, LocalVariable(Rel))
-ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 2, LocalVariable(Label))
-Let LocalVariable(SkinId) = ""
-LetBool LocalVariable(Four) = CallMath /Script/Engine.KismetMathLibrary:GreaterEqual_IntInt(LocalVariable(PCount), 4)
-Jump @noid unless LocalVariable(Four)
-ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 3, LocalVariable(SkinId))
-Let LocalVariable(Ch) = CallMath /Script/Engine.KismetStringLibrary:Left(LocalVariable(SkinId), 4)
-Let LocalVariable(DefId) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Ch), "001")
-@noid:
-LetBool LocalVariable(On) = CallMath /Script/Engine.KismetStringLibrary:Contains(LocalVariable(Picks), LocalVariable(Rel), False, False)
-LetBool LocalVariable(Room) = CallMath /Script/Engine.KismetMathLibrary:Less_IntInt(LocalVariable(Rows), 12)
-Jump @toomany unless LocalVariable(Room)
-Let LocalVariable(Act) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("pick:", LocalVariable(Hero))
-Let LocalVariable(Act) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Act), "|")
-Let LocalVariable(Act) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Act), LocalVariable(Rel))
-Let LocalVariable(Act) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Act), "|")
-Let LocalVariable(Act) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Act), LocalVariable(SkinId))
-LocalVirtualFunction RmsMkBtn(LocalVariable(Host), LocalVariable(List), LocalVariable(Label), LocalVariable(Act), LocalVariable(On))
-Let LocalVariable(Rows) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(Rows), 1)
-Jump @onchk
-@toomany:
-Let LocalVariable(Extra) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(Extra), 1)
-@onchk:
-Jump @snext unless LocalVariable(On)
-LetBool LocalVariable(AnyOn) = True
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 0, LocalVariable(SkinId))
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Parts), 1, LocalVariable(Label))
+Let LocalVariable(Act) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("pick:", LocalVariable(SkinId))
+LetBool LocalVariable(On) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Pick), LocalVariable(SkinId))
+LocalVirtualFunction RmsMkBtn(LocalVariable(Host), LocalVariable(Scroll), LocalVariable(Label), LocalVariable(Act), LocalVariable(On))
 @snext:
 Let LocalVariable(I) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(I), 1)
 Jump @sloop
 @sdone:
-Let LocalVariable(Act) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("pick:", LocalVariable(HeroName))
-Let LocalVariable(Act) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Act), "||")
-Let LocalVariable(Act) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Act), LocalVariable(DefId))
-LetBool LocalVariable(On) = CallMath /Script/Engine.KismetMathLibrary:Not_PreBool(LocalVariable(AnyOn))
-LocalVirtualFunction RmsMkBtn(LocalVariable(Host), LocalVariable(Root), "Default skin", LocalVariable(Act), LocalVariable(On))
-LocalVirtualFunction RmsAdd(LocalVariable(Root), LocalVariable(List))
-LetBool LocalVariable(Room) = CallMath /Script/Engine.KismetMathLibrary:Greater_IntInt(LocalVariable(Extra), 0)
-Jump @graphics unless LocalVariable(Room)
-Let LocalVariable(ExtraS) = CallMath /Script/Engine.KismetStringLibrary:Conv_IntToString(LocalVariable(Extra))
-Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(ExtraS), " more swaps for this hero are in the app")
+LetObj InstanceVariable(RmsList) = LocalVariable(Scroll)
+LocalVariable(Scroll)->FinalFunction /Script/UMG.ScrollBox:SetScrollOffset(InstanceVariable(RmsScroll))
+Jump @graphics
+@nolist:
+Let LocalVariable(Num) = CallMath /Script/Engine.KismetStringLibrary:Conv_IntToString(LocalVariable(HeroId))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("No skins are listed for hero ", LocalVariable(Num))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Line), ". Build the mod again in the app.")
 LocalVirtualFunction RmsMkText(LocalVariable(Host), LocalVariable(Root), LocalVariable(Line))
 Jump @graphics
-@nolib:
-LocalVirtualFunction RmsMkText(LocalVariable(Host), LocalVariable(Root), "No swaps in the library yet. Build and add some on the In-game page of the app.")
+@nohero:
+LocalVirtualFunction RmsMkText(LocalVariable(Host), LocalVariable(Root), "Skins show up while you play a hero (a match or the practice range).")
 @graphics:
 LocalVirtualFunction RmsMkText(LocalVariable(Host), LocalVariable(Root), "Graphics")
 Let LocalVariable(Cvr) = ""
 LetBool LocalVariable(HasC) = CallMath /Script/Marvel.MarvelFileUtil:CheckFileExist("RMS_Cvars.txt")
-Jump @nofile3 unless LocalVariable(HasC)
+Jump @nofile0 unless LocalVariable(HasC)
 Let LocalVariable(Cvr) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("RMS_Cvars.txt")
-@nofile3:
+@nofile0:
 Let LocalVariable(Cvs) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(Cvr), ";", True)
 Let LocalVariable(CvCount) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Cvs))
 LetBool LocalVariable(Room) = CallMath /Script/Engine.KismetMathLibrary:Greater_IntInt(LocalVariable(CvCount), 0)
@@ -207,7 +144,7 @@ Jump @nocv unless LocalVariable(Room)
 Let LocalVariable(CvI) = 0
 @cloop:
 LetBool LocalVariable(More) = CallMath /Script/Engine.KismetMathLibrary:Less_IntInt(LocalVariable(CvI), LocalVariable(CvCount))
-LetBool LocalVariable(Cap) = CallMath /Script/Engine.KismetMathLibrary:Less_IntInt(LocalVariable(CvI), 8)
+LetBool LocalVariable(Cap) = CallMath /Script/Engine.KismetMathLibrary:Less_IntInt(LocalVariable(CvI), 6)
 LetBool LocalVariable(More) = CallMath /Script/Engine.KismetMathLibrary:BooleanAND(LocalVariable(More), LocalVariable(Cap))
 Jump @cdone unless LocalVariable(More)
 ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Cvs), LocalVariable(CvI), LocalVariable(Cv))
