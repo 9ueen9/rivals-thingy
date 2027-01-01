@@ -99,6 +99,14 @@ fn ingame_flow() {
     let sk = fs::read_to_string(b.join(".scripts/RmsHeroSkins.txt")).unwrap(); assert!(sk.contains("EqualEqual_IntInt(LocalVariable(HeroID), 1054)") && sk.contains("\"Hero 1011;1011001|Default;1011100|Skin 100;"), "the menu's skins come from the game's table: {sk}");
     let hk = fs::read_to_string(b.join(".scripts/Construct.txt")).unwrap(); assert!(hk.contains("RmsBrainStart") && hk.contains("ExecuteUbergraph_WBP_Sigeon(799)") && !hk.contains('\r'), "{hk}");
     assert!(events.lock().unwrap().iter().any(|e| e.0 == "task:event:ingame" && st(&e.1, "line") == "The F8 menu lists 122 skins of 2 heroes"), "{:?}", events.lock().unwrap());
+    let said = |line: &str| events.lock().unwrap().iter().any(|e| e.0 == "task:event:ingame" && st(&e.1, "line") == line);
+    assert!(said("Gave the extra mod's 3 files generic names"), "{:?}", events.lock().unwrap());
+    assert!(c.iter().filter(|l| l.contains("mods move ") || l.starts_with("move ")).all(|l| l.matches("--package").count() == 1), "one file per move: {c:?}");
+    // a file the Toolkit cannot follow keeps its name, and the others are still renamed
+    assert!(bs(&call("ig:unbuild", "[]"), "ok"), "put back before building again");
+    std::env::set_var("FAKE_MOVE_FAIL", "WBP_FOVHeroSelectBootstrap"); let s = call("ig:build", "[]"); std::env::remove_var("FAKE_MOVE_FAIL"); assert_eq!(st(&s, "error"), "", "{s:?}");
+    assert!(b.join("Marvel/Content/FOV/WBP_FOVHeroSelectBootstrap.uasset").exists() && b.join(format!("{extra}/BP_SaveData.uasset")).exists() && b.join(format!("{extra}/Settings/Extra_SettingsRows.uasset")).exists());
+    assert!(said("Gave 2 of the extra mod's 3 files generic names") && said("The file that would be WBP_HeroSelectBootstrap keeps its original name: a game screen that uses it could not be repointed safely, so it works as before"), "{:?}", events.lock().unwrap());
     let s = call("ig:state", "[]"); assert!(bs(&s, "exists") && s.get("built").and_then(|x| x.get("disabled")).map(|d| d.arr().len()) == Some(2));
     assert!(events.lock().unwrap().iter().any(|e| e.0 == "task:event:ingame" && st(&e.1, "line") == "Installed RivalsSwapper_9999999_P in the game's ~mods folder"));
 

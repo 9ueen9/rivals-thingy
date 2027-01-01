@@ -107,8 +107,9 @@ fn mods_store(a: &[String], json: bool) {
         }
         "disable" | "enable" => { let d = store.join(&name); if !d.exists() { eprintln!("error: no mod named '{name}'"); std::process::exit(1); } fail("FAKE_SWITCH_FAIL"); if a[0] == "disable" { fs::write(d.join(".disabled"), "1").unwrap(); } else { let _ = fs::remove_file(d.join(".disabled")); } println!("{}d {name}", a[0]); }
         "copy" => { fail("FAKE_COPY_FAIL"); let to = flag("--to").unwrap_or_default(); let dst = Path::new(&to).join(&name); if dst.exists() && !a.iter().any(|x| x == "--overwrite") { eprintln!("error: {} is already there: pass --overwrite to write over it", dst.display()); std::process::exit(1); } let _ = fs::remove_dir_all(&dst); copy_tree(&store.join(&name), &dst); println!("copied {name}"); }   // like the real rivals-cli
-        "move" => {      // `mods move <mod> --package /Game/Old=/Game/New ...`: the files move inside the mod (/Game/ is Marvel/Content/ there); $FAKE_MOVE_FAIL is the error
-            fail("FAKE_MOVE_FAIL"); let d = store.join(&name); let file = |g: &str| d.join(format!("Marvel/Content/{}.uasset", g.trim_start_matches("/Game/")));
+        "move" => {      // `mods move <mod> --package /Game/Old=/Game/New ...`: the files move inside the mod (/Game/ is Marvel/Content/ there); a move naming $FAKE_MOVE_FAIL is refused as the Toolkit refuses one it cannot follow
+            if let Ok(m) = std::env::var("FAKE_MOVE_FAIL") { if !m.is_empty() && a.iter().any(|x| x.contains(&m)) { eprintln!("error: moving {m}: Marvel/Content/Screen.uasset names what was renamed, and following it failed: it reads as (failed) rather than (complete)"); std::process::exit(1); } }
+            let d = store.join(&name); let file = |g: &str| d.join(format!("Marvel/Content/{}.uasset", g.trim_start_matches("/Game/")));
             let mut n = 0; for (i, x) in a.iter().enumerate() { if x != "--package" { continue; } let Some((old, new)) = a.get(i + 1).and_then(|s| s.split_once('=')) else { continue };
                 let (from, to) = (file(old), file(new)); if !from.exists() { eprintln!("error: {name} holds no {old}"); std::process::exit(1); } fs::create_dir_all(to.parent().unwrap()).unwrap(); fs::rename(from, to).unwrap(); n += 1; }
             println!("moved {n} package(s)");

@@ -255,14 +255,28 @@ pub fn generic_moves(files: &[String]) -> Vec<(String, String)> {
     }
     out
 }
+/// gives the extra mod's files generic names, one `mods move` each: a file the Toolkit cannot repoint the users of keeps its
+/// name without holding the others back (each move is written all at once or not at all)
 fn rename_extra(app: &App, cli: &Cli) {
     let res = cli.run(&["mods", "files", MOD], true);
     let files: Vec<String> = res.docs.iter().find_map(|d| d.get("container")).map(|c| c.arr().iter().filter_map(|x| x.str().map(String::from)).collect()).unwrap_or_default();
     let moves = generic_moves(&files); if moves.is_empty() { return; }
-    let specs: Vec<String> = moves.iter().map(|(a, b)| format!("{a}={b}")).collect();
-    let mut args = vec!["mods", "move", MOD]; for s in &specs { args.push("--package"); args.push(s); } args.push("--allow-unchecked");
-    match run(cli, &args) { Ok(_) => log(app, &format!("Gave the extra mod's {} files generic names", moves.len()), "ok"), Err(e) => log(app, &format!("The extra mod's files keep their own names: {e}"), "warn") }
+    let mut kept: Vec<(&str, String)> = vec![];
+    for (old, new) in &moves {
+        let spec = format!("{old}={new}");
+        if let Err(e) = run(cli, &["mods", "move", MOD, "--package", &spec, "--allow-unchecked"]) { kept.push((old.rsplit('/').next().unwrap_or(old), e)); }
+    }
+    let done = moves.len() - kept.len();
+    if kept.is_empty() { log(app, &format!("Gave the extra mod's {done} files generic names"), "ok"); return; }
+    log(app, &format!("Gave {done} of the extra mod's {} files generic names", moves.len()), if done > 0 { "ok" } else { "warn" });
+    for (name, e) in &kept {
+        // the known refusal: a game screen holds an object of this file's class, which the tool cannot re-read under the new name
+        let why = if e.contains("following it failed") { "a game screen that uses it could not be repointed safely, so it works as before".to_string() } else { e.clone() };
+        log(app, &format!("The file that would be {} keeps its original name: {why}", generic_name(name)), "warn");
+    }
 }
+/// a file of the extra mod, named in the log without its old prefix
+fn generic_name(file: &str) -> String { file.replace("FOV_", "Extra_").replace("FOV", "").replace("Fov", "") }
 /// the names the Skin Swap page knows, as (hero id -> name, skin id -> name): the newest list on top of the bundled one
 fn id_names(app: &App) -> (HashMap<String, String>, HashMap<String, String>) {
     let (mut heroes, mut names) = (HashMap::new(), HashMap::new());
