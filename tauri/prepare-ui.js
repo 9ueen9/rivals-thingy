@@ -52,8 +52,8 @@ function main() {
   for (const f of fs.readdirSync(path.join(APP, 'features'))) { const r = path.join(APP, 'features', f, 'renderer'); if (fs.existsSync(r)) copy(r, path.join(OUT, 'features', f, 'renderer')); }
   fs.writeFileSync(path.join(OUT, 'tauri-shim.js'), makeShim(fs.readFileSync(path.join(APP, 'preload.js'), 'utf8')));
   fs.writeFileSync(path.join(OUT, 'version.txt'), JSON.parse(fs.readFileSync(path.join(APP, 'package.json'), 'utf8')).version);
-  // the shell: its title bar is dragged with data-tauri-drag-region, and the pages open in frames (shell-frames.js)
-  patchHtml(path.join(OUT, 'shell', 'index.html'), h => h.replace('<div class="drag"></div>', '<div class="drag" data-tauri-drag-region></div>').replace('<script src="shell.js"></script>', '<script src="shell.js"></script>\n<script src="frames.js"></script>'));
+  // the shell: the pages open in frames, and the title bar moves the window (both in frames.js)
+  patchHtml(path.join(OUT, 'shell', 'index.html'), h => h.replace('<script src="shell.js"></script>', '<script src="shell.js"></script>\n<script src="frames.js"></script>'));
   fs.copyFileSync(path.join(__dirname, 'frames.js'), path.join(OUT, 'shell', 'frames.js'));
   let n = 0; (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (/\.html$/i.test(e.name) && !/[\\/]shell[\\/]index\.html$/.test(f)) { patchHtml(f); n++; } } })(OUT);
   console.log('ui ready:', OUT, '(' + (n + 1) + ' pages)');

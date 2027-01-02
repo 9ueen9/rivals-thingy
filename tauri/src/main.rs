@@ -46,6 +46,8 @@ fn native(win: &WebviewWindow, app: &Arc<App>, ch: &str, a: &[V]) -> Option<Stri
     Some(match ch {
         "win:do" => {
             match s(0).as_str() {
+                // the pages ask for this when the title bar is pulled: they run in frames, where a CSS or data-tauri drag region does nothing
+                "drag" => { let _ = win.start_dragging(); }
                 "minimize" => { let _ = win.minimize(); }
                 "maximize" => { if win.is_maximized().unwrap_or(false) { let _ = win.unmaximize(); } else { let _ = win.maximize(); } }
                 "close" => { let _ = win.close(); }
