@@ -62,7 +62,8 @@ LocalVirtualFunction RmsPickSave(LocalVariable(HeroId), LocalVariable(Skin))
 Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] menu pick: ", LocalVariable(Skin))
 LocalVirtualFunction RmsLog(LocalVariable(Line))
 LocalVirtualFunction RmsHold()
-Jump @redraw
+LocalVirtualFunction RmsMenuClose()
+Jump @end
 @unpick:
 LocalVirtualFunction RmsPickSave(LocalVariable(HeroId), "")
 LocalVirtualFunction RmsLog("[RMS] menu pick: keep own skin")

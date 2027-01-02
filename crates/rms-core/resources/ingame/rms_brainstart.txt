@@ -11,7 +11,7 @@ LetBool InstanceVariable(RmsOn) = True
 Let LocalVariable(H1) = CallMath /Script/Engine.KismetSystemLibrary:K2_SetTimer(Self, "RmsMenuKeys", 0.03f, True, 0.0f, 0.0f)
 Let LocalVariable(H2) = CallMath /Script/Engine.KismetSystemLibrary:K2_SetTimer(Self, "RmsCvarLock", 0.5f, True, 0.0f, 0.0f)
 Let LocalVariable(H3) = CallMath /Script/Engine.KismetSystemLibrary:K2_SetTimer(Self, "RmsBeat", 1.0f, True, 0.0f, 0.0f)
-Let LocalVariable(H4) = CallMath /Script/Engine.KismetSystemLibrary:K2_SetTimer(Self, "RmsHold", 1.0f, True, 0.0f, 0.0f)
+Let LocalVariable(H4) = CallMath /Script/Engine.KismetSystemLibrary:K2_SetTimer(Self, "RmsHold", 0.25f, True, 0.0f, 0.0f)
 Jump @fresh unless LocalVariable(Was)
 Jump @done
 @fresh:

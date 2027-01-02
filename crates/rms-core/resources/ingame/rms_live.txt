@@ -55,12 +55,9 @@ local Coll: Byte
 local CollInt: Int
 local NoColl: Bool
 local Phys: Object</Script/Engine.PhysicsAsset>
-local NewPhys: Object</Script/Engine.PhysicsAsset>
 local HasPhys: Bool
-local PhysSame: Bool
-local PhysOk: Bool
+local Solid: Bool
 local CollOk: Bool
-local Fit: Bool
 local Count2: Int
 local Told: Bool
 local Line: Str
@@ -157,18 +154,25 @@ Jump @missing unless LocalVariable(HasNew)
 LetObj LocalVariable(Skel) = LocalVariable(Mesh)->VirtualFunction GetSkeleton()
 LetObj LocalVariable(NewSkel) = LocalVariable(NewMesh)->VirtualFunction GetSkeleton()
 LetBool LocalVariable(SkelOk) = CallMath /Script/Engine.KismetMathLibrary:EqualEqual_ObjectObject(LocalVariable(Skel), LocalVariable(NewSkel))
+Jump @unfit unless LocalVariable(SkelOk)
 Let LocalVariable(Coll) = LocalVariable(Sk)->VirtualFunction GetCollisionEnabled()
 Let LocalVariable(CollInt) = CallMath /Script/Engine.KismetMathLibrary:Conv_ByteToInt(LocalVariable(Coll))
 LetBool LocalVariable(NoColl) = CallMath /Script/Engine.KismetMathLibrary:EqualEqual_IntInt(LocalVariable(CollInt), 0)
-LetObj LocalVariable(Phys) = LocalVariable(Mesh)->VirtualFunction GetPhysicsAsset()
-LetObj LocalVariable(NewPhys) = LocalVariable(NewMesh)->VirtualFunction GetPhysicsAsset()
+LetBool LocalVariable(Solid) = CallMath /Script/Engine.KismetMathLibrary:Not_PreBool(LocalVariable(NoColl))
+LetObj LocalVariable(Phys) = LocalVariable(Sk)->InstanceVariable(PhysicsAssetOverride in /Script/Engine.SkinnedMeshComponent)
 LetBool LocalVariable(HasPhys) = CallMath /Script/Engine.KismetSystemLibrary:IsValid(LocalVariable(Phys))
-LetBool LocalVariable(PhysSame) = CallMath /Script/Engine.KismetMathLibrary:EqualEqual_ObjectObject(LocalVariable(Phys), LocalVariable(NewPhys))
-LetBool LocalVariable(PhysOk) = CallMath /Script/Engine.KismetMathLibrary:BooleanAND(LocalVariable(HasPhys), LocalVariable(PhysSame))
-LetBool LocalVariable(CollOk) = CallMath /Script/Engine.KismetMathLibrary:BooleanOR(LocalVariable(NoColl), LocalVariable(PhysOk))
-LetBool LocalVariable(Fit) = CallMath /Script/Engine.KismetMathLibrary:BooleanAND(LocalVariable(SkelOk), LocalVariable(CollOk))
-Jump @unfit unless LocalVariable(Fit)
+Jump @frommesh unless LocalVariable(HasPhys)
+Jump @gotphys
+@frommesh:
+LetObj LocalVariable(Phys) = LocalVariable(Mesh)->VirtualFunction GetPhysicsAsset()
+LetBool LocalVariable(HasPhys) = CallMath /Script/Engine.KismetSystemLibrary:IsValid(LocalVariable(Phys))
+@gotphys:
+LetBool LocalVariable(CollOk) = CallMath /Script/Engine.KismetMathLibrary:BooleanOR(LocalVariable(NoColl), LocalVariable(HasPhys))
+Jump @nohit unless LocalVariable(CollOk)
 LocalVariable(Sk)->FinalFunction /Script/Engine.SkeletalMeshComponent:SetSkeletalMeshAsset(LocalVariable(NewMesh))
+Jump @mats unless LocalVariable(Solid)
+LocalVariable(Sk)->VirtualFunction SetPhysicsAsset(LocalVariable(Phys), True)
+@mats:
 LocalVariable(Sk)->VirtualFunction SetMaterial(0, NoObject)
 LocalVariable(Sk)->VirtualFunction SetMaterial(1, NoObject)
 LocalVariable(Sk)->VirtualFunction SetMaterial(2, NoObject)
@@ -186,7 +190,13 @@ Jump @next
 @unfit:
 LetBool LocalVariable(Told) = LocalVariable(Fresh)
 Jump @next unless LocalVariable(Told)
-Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] live: part kept, the new mesh does not fit it: ", LocalVariable(NewPath))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] live: part kept, its skeleton differs: ", LocalVariable(NewPath))
+LocalVirtualFunction RmsLog(LocalVariable(Line))
+Jump @next
+@nohit:
+LetBool LocalVariable(Told) = LocalVariable(Fresh)
+Jump @next unless LocalVariable(Told)
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] live: part kept, it has collision but no hit body to keep: ", LocalVariable(NewPath))
 LocalVirtualFunction RmsLog(LocalVariable(Line))
 Jump @next
 @missing:
