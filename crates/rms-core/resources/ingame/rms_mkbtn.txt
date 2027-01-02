@@ -19,7 +19,7 @@ Let LocalVariable(Col) = CallMath /Script/Engine.KismetMathLibrary:MakeColor(0.1
 @paint:
 LocalVariable(Btn)->FinalFunction /Script/UMG.Button:SetBackgroundColor(LocalVariable(Col))
 BindDelegate<RmsClick>(LocalVariable(D), Self)
-LocalVariable(Btn)->AddMulticastDelegate(InstanceVariable(OnClicked in /Script/UMG.Button), LocalVariable(D))
+AddMulticastDelegate(LocalVariable(Btn)->InstanceVariable(OnClicked in /Script/UMG.Button), LocalVariable(D))
 Let LocalVariable(Ok) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Add(InstanceVariable(RmsBtns), LocalVariable(Btn))
 Let LocalVariable(Ok) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Add(InstanceVariable(RmsActs), LocalVariable(Act))
 LocalVirtualFunction RmsAdd(LocalVariable(Parent), LocalVariable(Btn))
