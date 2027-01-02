@@ -1,0 +1,12 @@
+# cvar | label | min | max | step | reset value
+r.AntiAliasingMethod | AA (1 = FXAA) | 0 | 4 | 1 | 1
+r.Tonemapper.Sharpen | Sharpen | 0 | 3 | 0.1 | 0
+fx.EnableNiagaraSpriteRendering | Custom | 0 | 1 | 1 | 1
+r.PostProcessing.EnableCAS | Custom | 0 | 1 | 1 | 0
+r.TeamOutline.AutoLineWidthByScreenPercentage | Custom | 0 | 1 | 1 | 1
+r.GTSyncType | Custom | 0 | 2 | 1 | 1
+r.OneFrameThreadLag | Custom | 0 | 1 | 1 | 1
+r.FinishCurrentFrame | Custom | 0 | 1 | 1 | 0
+t.Streamline.Reflex.Mode | Custom | 0 | 2 | 1 | 1
+r.DFShadowQuality | Custom | 0 | 1 | 1 | 1
+r.ShadowQuality | Custom | 0 | 1 | 1 | 1

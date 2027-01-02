@@ -25,6 +25,7 @@ pub mod app_display;
 pub mod app_ingame;
 pub mod ingame_skins;
 pub mod app_menu;
+pub mod app_cvars;
 pub mod app_hitmarker;
 pub mod app_noimpact;
 pub mod app_noshake;
