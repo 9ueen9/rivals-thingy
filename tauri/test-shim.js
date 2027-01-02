@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), Module = require('module');
 const APP = path.resolve(process.argv[2] || path.join(__dirname, '..', 'app')), { makeShim } = require('./prepare-ui');
 const preload = fs.readFileSync(path.join(APP, 'preload.js'), 'utf8'), shimSrc = makeShim(preload);
-const FEATURES = ['swapper', 'noimpact', 'noshake', 'hitmarker', 'display', 'ingame', 'fmenu', 'settings', 'conflicts', 'shell'];
+const FEATURES = ['swapper', 'noimpact', 'noshake', 'hitmarker', 'display', 'ingame', 'fmenu', 'cvars', 'settings', 'conflicts', 'shell'];
 let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } };
 
 function electronApi(F) {

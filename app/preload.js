@@ -59,6 +59,11 @@ const API = {
     find: p => inv('ig:find', p || {}), gameLog: () => inv('ig:log'), libAdd: names => inv('ig:lib-add', names), libRemove: id => inv('ig:lib-remove', id), libSync: () => inv('ig:lib-sync'),
     pick: (hero, id) => inv('ig:pick', { hero, id: id || '' }), setRes: p => inv('ig:res', p), setRatio: r => inv('ds:ratio', r)
   },
+  cvars: {
+    ...common,
+    // CVar slider builder; a Rust-only page (channels cv:*)
+    state: () => inv('cv:state'), save: (list, build) => inv('cv:save', list, build)
+  },
   fmenu: {
     ...common,
     // what the in-game F8 menu offers and what the mod keeps locked (channels fm:*); a Rust-only page
