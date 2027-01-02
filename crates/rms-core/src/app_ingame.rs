@@ -575,7 +575,8 @@ mod tests {
         assert!(b("RmsMenuBuild").contains("RmsHeroSkins(") && b("RmsMenuBuild").contains("RmsPicked(") && b("RmsMenuBuild").contains("RMS_Cvars.txt") && b("RmsCvEdit").contains("RMS_Cvars.txt"));
         assert!(b("RmsPicked").contains("RMS_Skins.txt") && b("RmsPickSave").contains("RMS_Skins.txt"), "the pick is remembered in the data folder");
         for f in ["K2_GetPawn", "InstanceVariable(SkinID in /Script/Marvel.MarvelBaseCharacter)", "GetHeroSkinIDPriorityArray", "MarvelSetMeshSkinID", "MarvelSetSkinIDPriorityArray", "GetAttachedActors",
-                  "LoadAsset_Blocking", "GetSkeleton()", "SetSkeletalMeshAsset", "SetMaterial(0"] { assert!(b("RmsLive").contains(f), "a pick changes the character: {f}"); }
+                  "LoadAsset_Blocking", "GetSkeleton()", "SetSkeletalMeshAsset", "SetPhysicsAsset(", "SetMaterial(0"] { assert!(b("RmsLive").contains(f), "a pick changes the character: {f}"); }
+        assert!(b("RmsLive").find("SetSkeletalMeshAsset") < b("RmsLive").find("SetPhysicsAsset("), "the hit body in use before the swap goes back on after it");
         assert!(b("RmsHold").contains("RmsPicked(") && b("RmsHold").contains("RmsLive(") && b("RmsClick").contains("RmsPickSave(") && b("RmsClick").contains("RmsHold()"), "a click and a new spawn go the same way");
         assert!(!SCRIPTS.iter().any(|s| s.2.contains("RmsBrainStart") || s.0 == "RmsCvarLock"), "the menu is started by the UID panel, not by the lobby's loader");
     }
