@@ -1,12 +1,38 @@
 local PC: Object</Script/Engine.PlayerController>
 local HasPc: Bool
-LetBool InstanceVariable(RmsOpen) = True
+local Made: Bool
+local Was: Bool
+local Text: Str
+local Ok: Bool
+local Views: Array<Object</Script/UMG.UserWidget>>
+local Count: Int
+local Line: Str
+local Num: Str
+LetObj InstanceVariable(RmsView) = ObjectConst(/Script/UMG.Default__WidgetBlueprintLibrary)->FinalFunction /Script/UMG.WidgetBlueprintLibrary:Create(Self, ObjectConst(/Script/UMG.WidgetBlueprintGeneratedClass'/Game/Marvel/RivalsMods/WBP_RmsView.WBP_RmsView_C'), NoObject)
+LetBool LocalVariable(Made) = Cast<ObjectToBool>(InstanceVariable(RmsView))
+Jump @failed unless LocalVariable(Made)
 LetObj LocalVariable(PC) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:GetPlayerController(Self, 0)
 LetBool LocalVariable(HasPc) = Cast<ObjectToBool>(LocalVariable(PC))
-Jump @build unless LocalVariable(HasPc)
+Jump @show unless LocalVariable(HasPc)
+LetBool LocalVariable(Was) = LocalVariable(PC)->InstanceVariable(bShowMouseCursor in /Script/Engine.PlayerController)
+Let LocalVariable(Text) = "0"
+Jump @keep unless LocalVariable(Was)
+Let LocalVariable(Text) = "1"
+@keep:
+LetBool LocalVariable(Ok) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile("RMS_Cursor.txt", LocalVariable(Text), True)
 LetBool LocalVariable(PC)->InstanceVariable(bShowMouseCursor in /Script/Engine.PlayerController) = True
 ObjectConst(/Script/UMG.Default__WidgetBlueprintLibrary)->FinalFunction /Script/UMG.WidgetBlueprintLibrary:SetInputMode_GameAndUIEx(LocalVariable(PC), NoObject, ByteConst(0), False, False)
-@build:
+@show:
+InstanceVariable(RmsView)->FinalFunction /Script/UMG.UserWidget:AddToViewport(10000)
 LocalVirtualFunction RmsMenuBuild()
+ObjectConst(/Script/UMG.Default__WidgetBlueprintLibrary)->FinalFunction /Script/UMG.WidgetBlueprintLibrary:GetAllWidgetsOfClass(Self, LocalVariable(Views), ObjectConst(/Script/UMG.WidgetBlueprintGeneratedClass'/Game/Marvel/RivalsMods/WBP_RmsView.WBP_RmsView_C'), True)
+Let LocalVariable(Count) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Views))
+Let LocalVariable(Num) = CallMath /Script/Engine.KismetStringLibrary:Conv_IntToString(LocalVariable(Count))
+Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] menu windows on screen: ", LocalVariable(Num))
+LocalVirtualFunction RmsLog(LocalVariable(Line))
+Jump @done
+@failed:
+LocalVirtualFunction RmsLog("[RMS] could not make the menu window")
+@done:
 Return Nothing
 EndOfScript

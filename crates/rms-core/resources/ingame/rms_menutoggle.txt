@@ -1,4 +1,31 @@
-Jump @open unless InstanceVariable(RmsOpen)
+local Now: Double
+local Last: Double
+local Diff: Double
+local Text: Str
+local Has: Bool
+local Soon: Bool
+local Ok: Bool
+local Views: Array<Object</Script/UMG.UserWidget>>
+local Count: Int
+local Open: Bool
+Let LocalVariable(Now) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:GetRealTimeSeconds(Self)
+Let LocalVariable(Text) = ""
+LetBool LocalVariable(Has) = CallMath /Script/Marvel.MarvelFileUtil:CheckFileExist("RMS_F8.txt")
+Jump @press unless LocalVariable(Has)
+Let LocalVariable(Text) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("RMS_F8.txt")
+Let LocalVariable(Last) = CallMath /Script/Engine.KismetStringLibrary:Conv_StringToDouble(LocalVariable(Text))
+Let LocalVariable(Diff) = CallMath /Script/Engine.KismetMathLibrary:Subtract_DoubleDouble(LocalVariable(Now), LocalVariable(Last))
+Let LocalVariable(Diff) = CallMath /Script/Engine.KismetMathLibrary:Abs(LocalVariable(Diff))
+LetBool LocalVariable(Soon) = CallMath /Script/Engine.KismetMathLibrary:Less_DoubleDouble(LocalVariable(Diff), 0.25)
+Jump @press unless LocalVariable(Soon)
+Jump @done
+@press:
+Let LocalVariable(Text) = CallMath /Script/Engine.KismetStringLibrary:Conv_DoubleToString(LocalVariable(Now))
+LetBool LocalVariable(Ok) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile("RMS_F8.txt", LocalVariable(Text), True)
+ObjectConst(/Script/UMG.Default__WidgetBlueprintLibrary)->FinalFunction /Script/UMG.WidgetBlueprintLibrary:GetAllWidgetsOfClass(Self, LocalVariable(Views), ObjectConst(/Script/UMG.WidgetBlueprintGeneratedClass'/Game/Marvel/RivalsMods/WBP_RmsView.WBP_RmsView_C'), True)
+Let LocalVariable(Count) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Views))
+LetBool LocalVariable(Open) = CallMath /Script/Engine.KismetMathLibrary:Greater_IntInt(LocalVariable(Count), 0)
+Jump @open unless LocalVariable(Open)
 LocalVirtualFunction RmsMenuClose()
 Jump @done
 @open:

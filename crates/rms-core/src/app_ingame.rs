@@ -25,8 +25,10 @@ const ASSET: &str = "/Game/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader";
 const ART_ASSET: &str = "/Game/Marvel/ProjectSigeon/UI/WBP_SigeonArt";
 const MENU_ASSET: &str = "/Game/Marvel/RivalsMods/WBP_RmsMenu";
 const MENU_CLASS: &str = "/Game/Marvel/RivalsMods/WBP_RmsMenu.WBP_RmsMenu_C";
+/// what F8 shows on screen: a second copy of the art widget, made and removed by the hidden menu widget
+const VIEW_ASSET: &str = "/Game/Marvel/RivalsMods/WBP_RmsView";
 /// (name, type) of the variables the menu widget's scripts keep their state in
-const MENU_VARS: [(&str, &str); 9] = [("RmsOpen", "Bool"), ("RmsF8Down", "Bool"), ("RmsBtns", "Array<Object</Script/UMG.Button>>"), ("RmsActs", "Array<Str>"), ("RmsOn", "Bool"),
+const MENU_VARS: [(&str, &str); 9] = [("RmsView", "Object</Script/UMG.UserWidget>"), ("RmsF8Down", "Bool"), ("RmsBtns", "Array<Object</Script/UMG.Button>>"), ("RmsActs", "Array<Str>"), ("RmsOn", "Bool"),
     ("RmsOrigPawn", "Object</Script/Engine.Actor>"), ("RmsOrigSkin", "Int"), ("RmsList", "Object</Script/UMG.ScrollBox>"), ("RmsScroll", "Float")];
 /// pps's copy of the UID panel (the menu widget goes on its root canvas) and the widget pps already has there: its Construct also starts the menu (rms_uidhook.txt)
 const UID_ASSET: &str = "/Game/Marvel/UI/Blueprints/Login/WBP_UIDPanel";
@@ -306,7 +308,7 @@ pub fn root_slot_count(dump: &str) -> Option<usize> {
     let mut lines = dump.lines(); lines.find(|l| l.contains(" CanvasPanel_0 (CanvasPanel)"))?;
     lines.take_while(|l| !l.trim().is_empty()).find_map(|l| l.trim().strip_prefix("Slots: [")?.trim_end_matches(']').parse().ok())
 }
-/// Puts the menu widget into pps's copy of the UID panel, on a full screen slot of its root canvas, the way Soul's menu sits there.
+/// Puts the menu widget into pps's copy of the UID panel, so it is alive wherever that panel is (lobby and match). It is never seen: F8 opens a window of its own.
 fn inject_menu(app: &App, cli: &Cli, dir: &Path) -> Result<(), String> {
     const OTHER: &str = "This pps's UID panel is not the one the menu was written for. Update the swapper or send the pps files.";
     let info = cli.run(&["asset", "info", UID_ASSET, "--from", MOD], true);
@@ -331,10 +333,6 @@ fn inject_menu(app: &App, cli: &Cli, dir: &Path) -> Result<(), String> {
     paths.push(V::obj_of(vec![("export", V::s(&panel)), ("path", V::s("Slots")), ("op", V::s("insert"))]));
     paths.push(set(&panel, "Slots[2]", &slot));
     apply("uid-layout.json", V::obj_of(vec![("paths", V::Arr(paths))])).map_err(|e| format!("Placing the menu in the UID panel: {e}"))?;
-    // the rest is looks only: the widget's way back to its slot, and the panel's faded UID text kept faded while the menu is not
-    if let Err(e) = apply("uid-back.json", one("paths", set(&widget, "Slot", &slot))) { log(app, &format!("UID panel: left a link out ({e})"), "dim"); }
-    let fade = V::Arr(vec![set(&panel, "RenderOpacity", "1"), set(&format!("{UID_TREE}:ScaleBox_0"), "RenderOpacity", "0.56")]);
-    if let Err(e) = apply("uid-fade.json", V::obj_of(vec![("paths", fade)])) { log(app, &format!("The menu may look a bit see-through: {e}"), "warn"); }
     log(app, "Put the F8 menu into the UID panel", "ok");
     // pps's own widget in that panel starts the menu when the panel is made
     let old = run(cli, &["asset", "script", SIGEON_ASSET, "--export", "Construct", "--as-text", "--from", MOD]).map_err(|e| format!("Reading pps's UID panel widget: {e}"))?;
@@ -369,7 +367,8 @@ fn build_inner(app: &App) -> Result<V, String> {
         for (n, t) in MENU_VARS.iter() {
             run(&cli, &["asset", "add-variable", MENU_ASSET, "--name", n, "--type", t, "--into", MOD]).map_err(|e| format!("Adding {n} to the menu widget: {e}"))?;
         }
-        log(app, "Made the menu widget", "ok");
+        run(&cli, &["asset", "save-as", ART_ASSET, "--to", VIEW_ASSET, "--from", MOD, "--into", MOD]).map_err(|e| format!("Making the menu window: {e}"))?;
+        log(app, "Made the menu widget and its window", "ok");
         let lists = hero_skins(app, &cli)?; listed = (lists.iter().map(|(_, l)| l.matches('|').count()).sum(), lists.len());
         let made = skins::script(&lists);
         let mut brain: Vec<(&str, &str, &str)> = BRAIN.to_vec();
@@ -569,6 +568,10 @@ mod tests {
         assert!(b("RmsBeat").contains("RMS_Alive.txt"));
         assert!(b("RmsCvarLock").contains("RMS_Cvars.txt") && b("RmsCvarLock").contains("RMS_CvarState.txt") && b("RmsCvarLock").contains("GetConsoleVariableFloatValue") && b("RmsCvarLock").contains("ExecuteConsoleCommand"));
         assert!(b("RmsMenuKeys").contains("IsInputKeyDown") && b("RmsMenuKeys").contains("'F8'"));
+        let view = format!("{VIEW_ASSET}.WBP_RmsView_C");
+        assert!(b("RmsMenuOpen").contains(&view) && b("RmsMenuOpen").contains("WidgetBlueprintLibrary:Create(") && b("RmsMenuOpen").contains("AddToViewport("), "F8 puts a window on screen");
+        assert!(b("RmsMenuClose").contains(&view) && b("RmsMenuClose").contains("RemoveFromParent()") && b("RmsMenuToggle").contains(&view) && b("RmsMenuToggle").contains("RMS_F8.txt"), "one press is handled once, and open means the window is on screen");
+        assert!(b("RmsMenuBuild").contains("LocalVariable(View)->InstanceVariable(WidgetTree"), "drawn into the window");
         assert!(b("RmsMenuBuild").contains("RmsHeroSkins(") && b("RmsMenuBuild").contains("RmsPicked(") && b("RmsMenuBuild").contains("RMS_Cvars.txt") && b("RmsCvEdit").contains("RMS_Cvars.txt"));
         assert!(b("RmsPicked").contains("RMS_Skins.txt") && b("RmsPickSave").contains("RMS_Skins.txt"), "the pick is remembered in the data folder");
         for f in ["K2_GetPawn", "InstanceVariable(SkinID in /Script/Marvel.MarvelBaseCharacter)", "GetHeroSkinIDPriorityArray", "MarvelSetMeshSkinID", "MarvelSetSkinIDPriorityArray", "GetAttachedActors",

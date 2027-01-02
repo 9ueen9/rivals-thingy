@@ -1,19 +1,41 @@
 local PC: Object</Script/Engine.PlayerController>
 local HasPc: Bool
-local Tree: Object</Script/UMG.WidgetTree>
-local RootW: Object</Script/UMG.Widget>
-local Scale: Object</Script/UMG.ScaleBox>
-LetBool InstanceVariable(RmsOpen) = False
-LetObj LocalVariable(Tree) = InstanceVariable(WidgetTree in /Script/UMG.UserWidget)
-LetObj LocalVariable(RootW) = LocalVariable(Tree)->InstanceVariable(RootWidget in /Script/UMG.WidgetTree)
-Let LocalVariable(Scale) = DynamicCast</Script/UMG.ScaleBox>(LocalVariable(RootW))
-LocalVariable(Scale)->FinalFunction /Script/UMG.PanelWidget:ClearChildren()
+local Views: Array<Object</Script/UMG.UserWidget>>
+local Count: Int
+local I: Int
+local More: Bool
+local One: Object</Script/UMG.UserWidget>
+local Has: Bool
+local Text: Str
+local Was: Bool
+ObjectConst(/Script/UMG.Default__WidgetBlueprintLibrary)->FinalFunction /Script/UMG.WidgetBlueprintLibrary:GetAllWidgetsOfClass(Self, LocalVariable(Views), ObjectConst(/Script/UMG.WidgetBlueprintGeneratedClass'/Game/Marvel/RivalsMods/WBP_RmsView.WBP_RmsView_C'), True)
+Let LocalVariable(Count) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Views))
+Let LocalVariable(I) = 0
+@loop:
+LetBool LocalVariable(More) = CallMath /Script/Engine.KismetMathLibrary:Less_IntInt(LocalVariable(I), LocalVariable(Count))
+Jump @gone unless LocalVariable(More)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Views), LocalVariable(I), LocalVariable(One))
+LocalVariable(One)->VirtualFunction RemoveFromParent()
+Let LocalVariable(I) = CallMath /Script/Engine.KismetMathLibrary:Add_IntInt(LocalVariable(I), 1)
+Jump @loop
+@gone:
+LetObj InstanceVariable(RmsView) = NoObject
 ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Clear(InstanceVariable(RmsBtns))
 ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Clear(InstanceVariable(RmsActs))
-VirtualFunction SetVisibility(ByteConst(1))
 LetObj LocalVariable(PC) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:GetPlayerController(Self, 0)
 LetBool LocalVariable(HasPc) = Cast<ObjectToBool>(LocalVariable(PC))
 Jump @done unless LocalVariable(HasPc)
+Let LocalVariable(Text) = ""
+LetBool LocalVariable(Has) = CallMath /Script/Marvel.MarvelFileUtil:CheckFileExist("RMS_Cursor.txt")
+Jump @read unless LocalVariable(Has)
+Let LocalVariable(Text) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("RMS_Cursor.txt")
+@read:
+LetBool LocalVariable(Was) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Text), "1")
+Jump @game unless LocalVariable(Was)
+LetBool LocalVariable(PC)->InstanceVariable(bShowMouseCursor in /Script/Engine.PlayerController) = True
+ObjectConst(/Script/UMG.Default__WidgetBlueprintLibrary)->FinalFunction /Script/UMG.WidgetBlueprintLibrary:SetInputMode_GameAndUIEx(LocalVariable(PC), NoObject, ByteConst(0), False, False)
+Jump @done
+@game:
 LetBool LocalVariable(PC)->InstanceVariable(bShowMouseCursor in /Script/Engine.PlayerController) = False
 ObjectConst(/Script/UMG.Default__WidgetBlueprintLibrary)->FinalFunction /Script/UMG.WidgetBlueprintLibrary:SetInputMode_GameOnly(LocalVariable(PC), False)
 @done:

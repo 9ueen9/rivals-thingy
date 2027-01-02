@@ -15,7 +15,6 @@ Let LocalVariable(H4) = CallMath /Script/Engine.KismetSystemLibrary:K2_SetTimer(
 Jump @fresh unless LocalVariable(Was)
 Jump @done
 @fresh:
-LetBool InstanceVariable(RmsOpen) = False
 LetBool InstanceVariable(RmsF8Down) = False
 LetObj LocalVariable(Tree) = InstanceVariable(WidgetTree in /Script/UMG.UserWidget)
 LetObj LocalVariable(RootW) = LocalVariable(Tree)->InstanceVariable(RootWidget in /Script/UMG.WidgetTree)

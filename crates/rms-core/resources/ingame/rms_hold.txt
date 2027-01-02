@@ -11,6 +11,12 @@ local HasPick: Bool
 local CurSkin: Int
 local Num: Str
 local Line: Str
+local Who: Str
+local Seenline: Str
+local Bits: Array<Str>
+local BitCount: Int
+local Same: Bool
+local Ok: Bool
 LetObj LocalVariable(PC) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:GetPlayerController(Self, 0)
 LetBool LocalVariable(HasPc) = Cast<ObjectToBool>(LocalVariable(PC))
 Jump @done unless LocalVariable(HasPc)
@@ -25,8 +31,29 @@ LetBool LocalVariable(Seen) = CallMath /Script/Engine.KismetMathLibrary:EqualEqu
 LetBool LocalVariable(NewPawn) = CallMath /Script/Engine.KismetMathLibrary:Not_PreBool(LocalVariable(Seen))
 Jump @pick unless LocalVariable(NewPawn)
 LetObj InstanceVariable(RmsOrigPawn) = LocalVariable(MChar)
+Let LocalVariable(Who) = CallMath /Script/Engine.KismetSystemLibrary:GetObjectName(LocalVariable(MChar))
+Let LocalVariable(Seenline) = ""
+LetBool LocalVariable(Same) = CallMath /Script/Marvel.MarvelFileUtil:CheckFileExist("RMS_Orig.txt")
+Jump @split unless LocalVariable(Same)
+Let LocalVariable(Seenline) = CallMath /Script/Marvel.MarvelFileUtil:LoadFromFile("RMS_Orig.txt")
+@split:
+Let LocalVariable(Bits) = CallMath /Script/Engine.KismetStringLibrary:ParseIntoArray(LocalVariable(Seenline), "|", True)
+Let LocalVariable(BitCount) = ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Length(LocalVariable(Bits))
+LetBool LocalVariable(Same) = CallMath /Script/Engine.KismetMathLibrary:GreaterEqual_IntInt(LocalVariable(BitCount), 2)
+Jump @first unless LocalVariable(Same)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Bits), 0, LocalVariable(Seenline))
+LetBool LocalVariable(Same) = CallMath /Script/Engine.KismetStringLibrary:EqualEqual_StrStr(LocalVariable(Seenline), LocalVariable(Who))
+Jump @first unless LocalVariable(Same)
+ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Get(LocalVariable(Bits), 1, LocalVariable(Seenline))
+Let InstanceVariable(RmsOrigSkin) = CallMath /Script/Engine.KismetStringLibrary:Conv_StringToInt(LocalVariable(Seenline))
+Jump @pick
+@first:
 Let LocalVariable(CurSkin) = LocalVariable(MChar)->InstanceVariable(SkinID in /Script/Marvel.MarvelBaseCharacter)
 Let InstanceVariable(RmsOrigSkin) = LocalVariable(CurSkin)
+Let LocalVariable(Num) = CallMath /Script/Engine.KismetStringLibrary:Conv_IntToString(LocalVariable(CurSkin))
+Let LocalVariable(Seenline) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Who), "|")
+Let LocalVariable(Seenline) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Seenline), LocalVariable(Num))
+LetBool LocalVariable(Ok) = CallMath /Script/Marvel.MarvelFileUtil:SaveToFile("RMS_Orig.txt", LocalVariable(Seenline), True)
 Let LocalVariable(Num) = CallMath /Script/Engine.KismetStringLibrary:Conv_IntToString(LocalVariable(HeroId))
 Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr("[RMS] playing hero ", LocalVariable(Num))
 Let LocalVariable(Line) = CallMath /Script/Engine.KismetStringLibrary:Concat_StrStr(LocalVariable(Line), ", own skin number ")

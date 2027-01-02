@@ -72,8 +72,10 @@ fn ingame_flow() {
     let menu = "/Game/Marvel/RivalsMods/WBP_RmsMenu";
     let made = at(&format!("asset save-as /Game/Marvel/ProjectSigeon/UI/WBP_SigeonArt --to {menu} --from RivalsSwapper_9999999_P --into RivalsSwapper_9999999_P"));
     assert!(at("move RivalsSwapper_9999999_P --package ") < made);
-    let vars: Vec<usize> = ["RmsOpen", "RmsF8Down", "RmsBtns", "RmsActs", "RmsOn", "RmsOrigPawn", "RmsOrigSkin", "RmsList", "RmsScroll"].iter().map(|v| at(&format!("asset add-variable {menu} --name {v} --type "))).collect();
+    let vars: Vec<usize> = ["RmsView", "RmsF8Down", "RmsBtns", "RmsActs", "RmsOn", "RmsOrigPawn", "RmsOrigSkin", "RmsList", "RmsScroll"].iter().map(|v| at(&format!("asset add-variable {menu} --name {v} --type "))).collect();
     assert!(made < vars[0] && vars.windows(2).all(|w| w[0] < w[1]), "{c:?}");
+    let window = at("asset save-as /Game/Marvel/ProjectSigeon/UI/WBP_SigeonArt --to /Game/Marvel/RivalsMods/WBP_RmsView --from RivalsSwapper_9999999_P --into RivalsSwapper_9999999_P");
+    assert!(window > made && window < at(&format!("assemble-script {menu} --new-function RmsLog ")), "the window exists before the scripts that name it");
     let table = at("asset table /Game/Marvel/Data/DataTable/HeroGallery/UISkinTable --from game");
     let brain: Vec<usize> = ["RmsLog", "RmsBeat", "RmsCvarLock", "RmsAdd", "RmsMkText", "RmsMkBtn", "RmsFmt", "RmsCvEdit", "RmsHeroSkins", "RmsPicked", "RmsPickSave", "RmsLive", "RmsHold", "RmsMenuBuild", "RmsMenuClose", "RmsMenuOpen", "RmsMenuToggle", "RmsClick", "RmsMenuKeys", "RmsBrainStart"].iter().map(|f| at(&format!("assemble-script {menu} --new-function {f} "))).collect();
     assert!(vars[8] < table && table < brain[0] && brain.windows(2).all(|w| w[0] < w[1]), "a menu function is written after the ones it calls");
@@ -83,13 +85,14 @@ fn ingame_flow() {
     // the menu goes into the UID panel: a slot, the widget, its place, then pps's widget there starts it
     let uid = "/Game/Marvel/UI/Blueprints/Login/WBP_UIDPanel";
     assert!(at(&format!("asset info {uid} --from RivalsSwapper_9999999_P")) > at("--export MountMods --text-file") && at(&format!("asset dump {uid} --from RivalsSwapper_9999999_P")) < at("uid-slot.json"));
-    let steps: Vec<usize> = ["uid-slot.json", "uid-widget.json", "uid-layout.json", "uid-back.json", "uid-fade.json"].iter().map(|f| at(f)).collect(); assert!(steps.windows(2).all(|w| w[0] < w[1]), "{c:?}");
+    let steps: Vec<usize> = ["uid-slot.json", "uid-widget.json", "uid-layout.json"].iter().map(|f| at(f)).collect(); assert!(steps.windows(2).all(|w| w[0] < w[1]), "{c:?}");
     let applied = |f: &str| fs::read_to_string(b.join(".applied").join(f)).unwrap();
     assert!(applied("uid-slot.json").contains("duplicate_exports") && applied("uid-slot.json").contains("CanvasPanelSlot_Rms"), "{}", applied("uid-slot.json"));
     let w = j(&applied("uid-widget.json")); let add = w.get("edits").and_then(|e| e.get("add_exports")).map(|a| a.arr()[0].clone()).unwrap();
     assert!(st(&add, "class") == "/Game/Marvel/RivalsMods/WBP_RmsMenu.WBP_RmsMenu_C" && add.get("outer").and_then(|x| x.int()) == Some(15), "inside the panel's widget tree: {add:?}");
     assert!(applied("uid-layout.json").contains("Slots[2]") && applied("uid-layout.json").contains("LayoutData.Anchors.Maximum.X"));
-    let hook = at("asset script /Game/Marvel/ProjectSigeon/UI/WBP_Sigeon --export Construct --as-text --from RivalsSwapper_9999999_P"); assert!(hook > steps[4] && at("assemble-script /Game/Marvel/ProjectSigeon/UI/WBP_Sigeon --export Construct --text-file") > hook, "the panel widget's script is read, then written, last");
+    let hook = at("asset script /Game/Marvel/ProjectSigeon/UI/WBP_Sigeon --export Construct --as-text --from RivalsSwapper_9999999_P"); assert!(!c.iter().any(|l| l.contains("uid-fade.json") || l.contains("uid-back.json")), "the panel's own look is left alone");
+    assert!(hook > steps[2] && at("assemble-script /Game/Marvel/ProjectSigeon/UI/WBP_Sigeon --export Construct --text-file") > hook, "the panel widget's script is read, then written, last");
     assert!(c.iter().filter(|l| l.contains("assemble-script")).all(|l| l.contains("--allow-unchecked") && l.contains("--into RivalsSwapper_9999999_P") && (l.contains("/Game/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader") || l.contains(menu) || l.contains("/Game/Marvel/ProjectSigeon/UI/WBP_Sigeon "))));
     assert!(c.iter().any(|l| l.contains("--signature () -> Dir: Str")) && c.iter().any(|l| l.contains("--signature (W: Int, H: Int, Mode: Int)")));
     let mm = fs::read_to_string(b.join(".scripts/MountMods.txt")).unwrap(); let ls: Vec<&str> = mm.lines().collect(); let i = ls.iter().position(|l| *l == "LocalVirtualFunction RmsStart()").expect("the hook is in MountMods"); assert!(ls[i + 1].starts_with("CallMulticastDelegate"), "{ls:?}");

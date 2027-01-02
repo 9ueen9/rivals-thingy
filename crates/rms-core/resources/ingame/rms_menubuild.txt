@@ -47,19 +47,24 @@ local IdxS: Str
 local HasC: Bool
 local Cvr: Str
 local Cap: Bool
+local View: Object</Script/UMG.UserWidget>
+local Made: Bool
+LetObj LocalVariable(View) = InstanceVariable(RmsView)
+LetBool LocalVariable(Made) = Cast<ObjectToBool>(LocalVariable(View))
+Jump @end unless LocalVariable(Made)
 LetBool LocalVariable(Kept) = Cast<ObjectToBool>(InstanceVariable(RmsList))
 Jump @noscroll unless LocalVariable(Kept)
 Let InstanceVariable(RmsScroll) = InstanceVariable(RmsList)->FinalFunction /Script/UMG.ScrollBox:GetScrollOffset()
 @noscroll:
 ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Clear(InstanceVariable(RmsBtns))
 ObjectConst(/Script/Engine.Default__KismetArrayLibrary)->FinalFunction /Script/Engine.KismetArrayLibrary:Array_Clear(InstanceVariable(RmsActs))
-LetObj LocalVariable(Tree) = InstanceVariable(WidgetTree in /Script/UMG.UserWidget)
+LetObj LocalVariable(Tree) = LocalVariable(View)->InstanceVariable(WidgetTree in /Script/UMG.UserWidget)
 LetObj LocalVariable(RootW) = LocalVariable(Tree)->InstanceVariable(RootWidget in /Script/UMG.WidgetTree)
 Let LocalVariable(Scale) = DynamicCast</Script/UMG.ScaleBox>(LocalVariable(RootW))
 LocalVariable(Scale)->FinalFunction /Script/UMG.PanelWidget:ClearChildren()
 LocalVariable(Scale)->FinalFunction /Script/UMG.ScaleBox:SetStretch(ByteConst(0))
 LocalVariable(Scale)->VirtualFunction SetVisibility(ByteConst(4))
-LetObj LocalVariable(Host) = Self
+LetObj LocalVariable(Host) = LocalVariable(View)
 LetObj LocalVariable(Raw) = ObjectConst(/Script/Engine.Default__GameplayStatics)->FinalFunction /Script/Engine.GameplayStatics:SpawnObject(ObjectConst(/Script/CoreUObject.Class'/Script/UMG.SizeBox'), LocalVariable(Host))
 Let LocalVariable(Size) = DynamicCast</Script/UMG.SizeBox>(LocalVariable(Raw))
 LocalVariable(Size)->FinalFunction /Script/UMG.SizeBox:SetWidthOverride(640.0f)
@@ -178,7 +183,8 @@ Jump @cloop
 LocalVirtualFunction RmsMkText(LocalVariable(Host), LocalVariable(Root), "No CVars yet. Add them on the F8 menu page of the app.")
 @cdone:
 LocalVirtualFunction RmsMkBtn(LocalVariable(Host), LocalVariable(Root), "Close (F8)", "close", False)
-VirtualFunction SetVisibility(ByteConst(4))
+LocalVariable(View)->VirtualFunction SetVisibility(ByteConst(4))
 LocalVirtualFunction RmsLog("[RMS] menu drawn")
+@end:
 Return Nothing
 EndOfScript
