@@ -24,6 +24,18 @@ pub fn skin_ids_in(doc: &V, out: &mut BTreeSet<String>) {
     }
 }
 
+/// the skins the game has a file of their own for: `.../Characters/<hero>/<skin>/<skin>_ChildBP.uasset` (a hero with forms also has `<skin>_10251_ChildBP`).
+/// The menu puts a skin on by handing the character that file, so only these can be chosen.
+pub fn body_ids<'a>(paths: impl Iterator<Item = &'a str>, out: &mut BTreeSet<String>) {
+    for p in paths {
+        let p = p.replace('\\', "/"); let parts: Vec<&str> = p.split('/').collect();
+        let [.., top, hero, skin, file] = parts.as_slice() else { continue };
+        if !top.eq_ignore_ascii_case("Characters") || !is_skin_id(skin) || !skin.starts_with(*hero) { continue; }
+        let Some(mid) = file.to_ascii_lowercase().strip_prefix(*skin).and_then(|r| r.strip_suffix("_childbp.uasset").map(String::from)) else { continue };
+        if mid.is_empty() || (mid.len() == 6 && mid.starts_with('_') && mid[1..].bytes().all(|c| c.is_ascii_digit())) { out.insert(skin.to_string()); }
+    }
+}
+
 /// a name as the menu can take it: plain ASCII without the characters the list and the script text are split by
 fn clean(t: &str) -> String {
     let s: String = t.chars().filter_map(|c| match c {
@@ -79,6 +91,13 @@ mod tests {
         let doc = json::parse(r#"{"row_struct":"S","rows":[{"__row":"1054001","Icon":"/Game/Marvel/Characters/1016/1016502/x_1016502"},{"__row":"r2","SkinID":1015100,"Price":1000000,"Code":"10151000 2011001"}]}"#).unwrap();
         let mut ids = BTreeSet::new(); skin_ids_in(&doc, &mut ids);
         assert_eq!(ids.into_iter().collect::<Vec<_>>(), ["1015100", "1016502", "1054001"]);
+    }
+    #[test] fn only_a_skins_own_body_file_counts() {
+        let files = ["Marvel/Content/Marvel/Characters/1014/1014504/1014504_ChildBP.uasset", "Marvel\\Content\\Marvel\\Characters\\1025\\1025001\\1025001_10251_ChildBP.uasset",
+            "Marvel/Content/Marvel/Characters/1014/1014504/1014504_ChildBP.uexp", "Marvel/Content/Marvel/Characters/1014/1014505/1014505_ShowBP.uasset", "Marvel/Content/Marvel/Characters/1016/1016001/1016001_PhantomSummoned_ChildBP.uasset",
+            "Marvel/Content/Marvel/Characters/1014/1014800/Weapons/1014800_ChildBP.uasset", "Marvel/Content/Marvel/Characters/Common/x/1014100_ChildBP.uasset"];
+        let mut ids = BTreeSet::new(); body_ids(files.into_iter(), &mut ids);
+        assert_eq!(ids.into_iter().collect::<Vec<_>>(), ["1014504", "1025001"]);
     }
     #[test] fn one_list_per_hero_with_the_default_first_and_names_that_cannot_break_the_script() {
         let ids: BTreeSet<String> = ["1016502", "1016100", "1054802"].iter().map(|s| s.to_string()).collect();

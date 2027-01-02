@@ -28,8 +28,8 @@ const MENU_CLASS: &str = "/Game/Marvel/RivalsMods/WBP_RmsMenu.WBP_RmsMenu_C";
 /// what F8 shows on screen: a second copy of the art widget, made and removed by the hidden menu widget
 const VIEW_ASSET: &str = "/Game/Marvel/RivalsMods/WBP_RmsView";
 /// (name, type) of the variables the menu widget's scripts keep their state in
-const MENU_VARS: [(&str, &str); 9] = [("RmsView", "Object</Script/UMG.UserWidget>"), ("RmsF8Down", "Bool"), ("RmsBtns", "Array<Object</Script/UMG.Button>>"), ("RmsActs", "Array<Str>"), ("RmsOn", "Bool"),
-    ("RmsOrigPawn", "Object</Script/Engine.Actor>"), ("RmsOrigSkin", "Int"), ("RmsList", "Object</Script/UMG.ScrollBox>"), ("RmsScroll", "Float")];
+const MENU_VARS: [(&str, &str); 10] = [("RmsView", "Object</Script/UMG.UserWidget>"), ("RmsF8Down", "Bool"), ("RmsBtns", "Array<Object</Script/UMG.Button>>"), ("RmsActs", "Array<Str>"), ("RmsOn", "Bool"),
+    ("RmsOrigPawn", "Object</Script/Engine.Actor>"), ("RmsOrigSkin", "Int"), ("RmsList", "Object</Script/UMG.ScrollBox>"), ("RmsScroll", "Float"), ("RmsTried", "Str")];
 /// pps's copy of the UID panel (the menu widget goes on its root canvas) and the widget pps already has there: its Construct also starts the menu (rms_uidhook.txt)
 const UID_ASSET: &str = "/Game/Marvel/UI/Blueprints/Login/WBP_UIDPanel";
 const UID_TREE: &str = "/Game/Marvel/UI/Blueprints/Login/WBP_UIDPanel.WBP_UIDPanel_C:WidgetTree";
@@ -288,16 +288,25 @@ fn id_names(app: &App) -> (HashMap<String, String>, HashMap<String, String>) {
     }
     (heroes, names)
 }
-/// the F8 menu's skins: which ones from the game's skin table (the name list when the table does not read), their names from the name list
+/// the F8 menu's skins: the ones the game has a body file for (its skin table, then the name list, when the files cannot be listed), their names from the name list
 fn hero_skins(app: &App, cli: &Cli) -> Result<Vec<(String, String)>, String> {
     let (heroes, names) = id_names(app);
-    let r = cli.run(&["asset", "table", skins::TABLE, "--from", "game"], true);
-    let mut ids = BTreeSet::new(); for d in &r.docs { skins::skin_ids_in(d, &mut ids); }
-    if ids.len() >= skins::TABLE_MIN { log(app, &format!("Read the game's skin table: {} skins", ids.len()), "ok"); }
-    else {
-        let why = if r.error.is_empty() { format!("it named only {} skins", ids.len()) } else { r.error.clone() };
-        log(app, &format!("The game's skin table was not used ({why}): the menu lists the skins the app's name list has", ), "warn");
-        ids = names.keys().cloned().collect();
+    let r = cli.run(&["asset", "list", "game", "--filter", "_ChildBP"], true);
+    let mut ids = BTreeSet::new(); for d in &r.docs { if let V::Arr(a) = d { skins::body_ids(a.iter().filter_map(|x| x.str()), &mut ids); } }
+    if ids.len() >= skins::TABLE_MIN {
+        log(app, &format!("The game has a skin file for {} skins", ids.len()), "ok");
+        ids.extend(names.keys().filter(|k| k.starts_with("1011")).cloned());      // the Hulk changes by his meshes, not by a skin file
+    } else {
+        let listed = if r.error.is_empty() { format!("it showed only {}", ids.len()) } else { r.error.clone() };
+        log(app, &format!("The game's skin files could not be listed ({listed}): some skins in the menu may not work"), "warn");
+        let r = cli.run(&["asset", "table", skins::TABLE, "--from", "game"], true);
+        ids = BTreeSet::new(); for d in &r.docs { skins::skin_ids_in(d, &mut ids); }
+        if ids.len() >= skins::TABLE_MIN { log(app, &format!("Read the game's skin table: {} skins", ids.len()), "ok"); }
+        else {
+            let why = if r.error.is_empty() { format!("it named only {} skins", ids.len()) } else { r.error.clone() };
+            log(app, &format!("The game's skin table was not used ({why}): the menu lists the skins the app's name list has", ), "warn");
+            ids = names.keys().cloned().collect();
+        }
     }
     let lists = skins::lists(&ids, &heroes, &names);
     if lists.is_empty() { return Err("No skins to list: neither the game's skin table nor the app's name list gave any.".into()); }
@@ -576,6 +585,7 @@ mod tests {
         assert!(b("RmsPicked").contains("RMS_Skins.txt") && b("RmsPickSave").contains("RMS_Skins.txt"), "the pick is remembered in the data folder");
         for f in ["K2_GetPawn", "InstanceVariable(SkinID in /Script/Marvel.MarvelBaseCharacter)", "GetHeroSkinIDPriorityArray", "MarvelSetMeshSkinID", "MarvelSetSkinIDPriorityArray", "GetAttachedActors",
                   "LoadAsset_Blocking", "GetSkeleton()", "SetSkeletalMeshAsset", "SetMaterial(0"] { assert!(b("RmsLive").contains(f), "a pick changes the character: {f}"); }
+        for f in ["LoadClassAsset_Blocking", "UpdateChildActor(", "GetAttachedActors", "K2_AttachToComponent", "RmsTried"] { assert!(b("RmsLive").contains(f), "the skin file goes on, and what was held is hung back: {f}"); }
         assert!(b("RmsHold").contains("RmsPicked(") && b("RmsHold").contains("RmsLive(") && b("RmsClick").contains("RmsPickSave(") && b("RmsClick").contains("RmsHold()"), "a click and a new spawn go the same way");
         assert!(!SCRIPTS.iter().any(|s| s.2.contains("RmsBrainStart") || s.0 == "RmsCvarLock"), "the menu is started by the UID panel, not by the lobby's loader");
     }

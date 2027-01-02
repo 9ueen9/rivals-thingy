@@ -34,6 +34,10 @@ fn ingame_flow() {
     let tables = base.join("tables"); fs::create_dir_all(&tables).unwrap(); std::env::set_var("FAKE_TABLES_DIR", &tables);
     let rows: Vec<String> = (100..160).flat_map(|n| [format!("{{\"__row\":\"1011{n}\"}}"), format!("{{\"__row\":\"1054{n}\"}}")]).collect();
     fs::write(tables.join("UISkinTable.json"), format!("{{\"rows\":[{}]}}", rows.join(","))).unwrap();
+    // and the game's files: the skins of two heroes that have a body file (what the menu lists), next to files that are not one
+    let mut files: Vec<String> = (100..160).flat_map(|n| [format!("Marvel/Content/Marvel/Characters/1014/1014{n}/1014{n}_ChildBP.uasset"), format!("Marvel/Content/Marvel/Characters/1054/1054{n}/1054{n}_ChildBP.uasset")]).collect();
+    files.push("Marvel/Content/Marvel/Characters/1054/1054999/1054999_ShowBP.uasset".into());
+    let assets = base.join("assets.txt"); fs::write(&assets, files.join("\n")).unwrap(); std::env::set_var("FAKE_ASSETS_FILE", &assets);
     // the mods: pps, an extra features mod, a mod that is neither, and two swaps (their files are real, in ~mods)
     put(&store, "pps_9999999_P", &["Marvel/Content/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader.uasset", "Marvel/Content/Marvel/ProjectSigeon/UI/WBP_Sigeon.uasset", "Marvel/Content/Marvel/UI/Blueprints/Login/WBP_UIDPanel.uasset"]);
     put(&store, "FOVv2_9999999_P", &["Marvel/Content/FOV/BP_FovSaveData.uasset", "Marvel/Content/FOV/WBP_FOVHeroSelectBootstrap.uasset", "Marvel/Content/FOV/Settings/FOV_SettingsRows.uasset"]); put(&store, "Other_9999999_P", &["O/o.uasset"]);
@@ -72,13 +76,13 @@ fn ingame_flow() {
     let menu = "/Game/Marvel/RivalsMods/WBP_RmsMenu";
     let made = at(&format!("asset save-as /Game/Marvel/ProjectSigeon/UI/WBP_SigeonArt --to {menu} --from RivalsSwapper_9999999_P --into RivalsSwapper_9999999_P"));
     assert!(at("move RivalsSwapper_9999999_P --package ") < made);
-    let vars: Vec<usize> = ["RmsView", "RmsF8Down", "RmsBtns", "RmsActs", "RmsOn", "RmsOrigPawn", "RmsOrigSkin", "RmsList", "RmsScroll"].iter().map(|v| at(&format!("asset add-variable {menu} --name {v} --type "))).collect();
+    let vars: Vec<usize> = ["RmsView", "RmsF8Down", "RmsBtns", "RmsActs", "RmsOn", "RmsOrigPawn", "RmsOrigSkin", "RmsList", "RmsScroll", "RmsTried"].iter().map(|v| at(&format!("asset add-variable {menu} --name {v} --type "))).collect();
     assert!(made < vars[0] && vars.windows(2).all(|w| w[0] < w[1]), "{c:?}");
     let window = at("asset save-as /Game/Marvel/ProjectSigeon/UI/WBP_SigeonArt --to /Game/Marvel/RivalsMods/WBP_RmsView --from RivalsSwapper_9999999_P --into RivalsSwapper_9999999_P");
     assert!(window > made && window < at(&format!("assemble-script {menu} --new-function RmsLog ")), "the window exists before the scripts that name it");
-    let table = at("asset table /Game/Marvel/Data/DataTable/HeroGallery/UISkinTable --from game");
+    let table = at("asset list game --filter _ChildBP"); assert!(!c.iter().any(|l| l.contains("asset table ")), "the files say which skins there are");
     let brain: Vec<usize> = ["RmsLog", "RmsBeat", "RmsCvarLock", "RmsAdd", "RmsMkText", "RmsMkBtn", "RmsFmt", "RmsCvEdit", "RmsHeroSkins", "RmsPicked", "RmsPickSave", "RmsLive", "RmsHold", "RmsMenuBuild", "RmsMenuClose", "RmsMenuOpen", "RmsMenuToggle", "RmsClick", "RmsMenuKeys", "RmsBrainStart"].iter().map(|f| at(&format!("assemble-script {menu} --new-function {f} "))).collect();
-    assert!(vars[8] < table && table < brain[0] && brain.windows(2).all(|w| w[0] < w[1]), "a menu function is written after the ones it calls");
+    assert!(vars[9] < table && table < brain[0] && brain.windows(2).all(|w| w[0] < w[1]), "a menu function is written after the ones it calls");
     let order: Vec<usize> = ["RmsLibDir", "RmsApply", "RmsSetRes", "RmsCvar", "RmsPoll", "RmsStart"].iter().map(|f| at(&format!("--new-function {f} "))).collect(); assert!(order.windows(2).all(|w| w[0] < w[1]) && order[0] > brain[19], "a function is written after the ones it calls");
     assert!(!c.iter().any(|l| l.contains("--new-function RmsCvarLock") && l.contains("SIG_ModLoader")), "the lock lives in the widget only");
     assert!(at("asset script /Game/Marvel/ProjectSigeon/Blueprints/SIG_ModLoader --export MountMods --as-text --from RivalsSwapper_9999999_P") > order[5] && at("--export MountMods --text-file") > at("--as-text"), "MountMods is read and rewritten after the loader's scripts");
@@ -99,7 +103,7 @@ fn ingame_flow() {
     assert!(!mm.contains('\r'), "no carriage returns in what the tool reads");
     assert!(fs::read_to_string(b.join(".scripts/RmsPoll.txt")).unwrap().contains("RMS_Cmd.txt"));
     assert!(fs::read_to_string(b.join(".scripts/RmsCvarLock.txt")).unwrap().contains("RMS_Cvars.txt") && fs::read_to_string(b.join(".scripts/RmsMenuKeys.txt")).unwrap().contains("F8"));
-    let sk = fs::read_to_string(b.join(".scripts/RmsHeroSkins.txt")).unwrap(); assert!(sk.contains("EqualEqual_IntInt(LocalVariable(HeroID), 1054)") && sk.contains("\"Hero 1011;1011001|Default;1011100|Skin 100;"), "the menu's skins come from the game's table: {sk}");
+    let sk = fs::read_to_string(b.join(".scripts/RmsHeroSkins.txt")).unwrap(); assert!(sk.contains("EqualEqual_IntInt(LocalVariable(HeroID), 1054)") && sk.contains("\"Hero 1014;1014001|Default;1014100|Skin 100;") && !sk.contains("1054999"), "the menu lists the skins the game has a body file for: {sk}");
     let hk = fs::read_to_string(b.join(".scripts/Construct.txt")).unwrap(); assert!(hk.contains("RmsBrainStart") && hk.contains("ExecuteUbergraph_WBP_Sigeon(799)") && !hk.contains('\r'), "{hk}");
     assert!(events.lock().unwrap().iter().any(|e| e.0 == "task:event:ingame" && st(&e.1, "line") == "The F8 menu lists 122 skins of 2 heroes"), "{:?}", events.lock().unwrap());
     let said = |line: &str| events.lock().unwrap().iter().any(|e| e.0 == "task:event:ingame" && st(&e.1, "line") == line);
@@ -107,8 +111,9 @@ fn ingame_flow() {
     assert!(c.iter().filter(|l| l.contains("mods move ") || l.starts_with("move ")).all(|l| l.matches("--package").count() == 1), "one file per move: {c:?}");
     // a file the Toolkit cannot follow keeps its name, and the others are still renamed
     assert!(bs(&call("ig:unbuild", "[]"), "ok"), "put back before building again");
-    std::env::set_var("FAKE_MOVE_FAIL", "WBP_FOVHeroSelectBootstrap"); let s = call("ig:build", "[]"); std::env::remove_var("FAKE_MOVE_FAIL"); assert_eq!(st(&s, "error"), "", "{s:?}");
+    std::env::set_var("FAKE_MOVE_FAIL", "WBP_FOVHeroSelectBootstrap"); std::env::remove_var("FAKE_ASSETS_FILE"); let s = call("ig:build", "[]"); std::env::remove_var("FAKE_MOVE_FAIL"); assert_eq!(st(&s, "error"), "", "{s:?}");
     assert!(b.join("Marvel/Content/FOV/WBP_FOVHeroSelectBootstrap.uasset").exists() && b.join(format!("{extra}/BP_SaveData.uasset")).exists() && b.join(format!("{extra}/Settings/Extra_SettingsRows.uasset")).exists());
+    assert!(said("The game's skin files could not be listed (it showed only 0): some skins in the menu may not work") && said("Read the game's skin table: 120 skins"), "the skin table is the fall back: {:?}", events.lock().unwrap());
     assert!(said("Gave 2 of the extra mod's 3 files generic names") && said("The file that would be WBP_HeroSelectBootstrap keeps its original name: a game screen that uses it could not be repointed safely, so it works as before"), "{:?}", events.lock().unwrap());
     let s = call("ig:state", "[]"); assert!(bs(&s, "exists") && s.get("built").and_then(|x| x.get("disabled")).map(|d| d.arr().len()) == Some(2));
     assert!(events.lock().unwrap().iter().any(|e| e.0 == "task:event:ingame" && st(&e.1, "line") == "Installed RivalsSwapper_9999999_P in the game's ~mods folder"));
